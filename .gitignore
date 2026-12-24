@@ -49,3 +49,6 @@ app.*.map.json
 
 # Personal settings, such as a tunnel address for a real iPhone
 /settings/personal.json
+
+# A Claude Code counter that changes with every prompt
+/.claude/handoff-nudge-state.json
