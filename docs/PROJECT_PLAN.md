@@ -1,0 +1,131 @@
+# Project plan
+
+Replace the native Android (Kotlin) and iOS (Swift) apps with one Flutter app that does what learners can do today.
+
+- What it must do: [feature checklist](FEATURE_CHECKLIST.md)
+- What our words mean: [glossary](../GLOSSARY.md)
+- Why we made the unusual choices: [decision records](adr/)
+
+## Agreed scope
+
+| Topic | Decision |
+|---|---|
+| Features | Match today's apps. New features wait until after launch |
+| Stores | An update to both live listings, starting at version 3.0.0 on both |
+| App IDs | Android `org.sherab.app`, iOS `org.sherab.app.stage` ([why](adr/0001-keep-stage-bundle-id-in-production.md)) |
+| Devices | Phones and tablets, Android 7 and iOS 16.4 or newer |
+| Design | One design for both platforms, based on the iOS app |
+| Languages | English, Tibetan, Traditional Chinese, Vietnamese |
+| Lessons | Web view, with video and discussion native ([why](adr/0002-lessons-stay-in-a-web-view.md)) |
+| Offline | Videos at launch. Text and problem lessons after |
+| Sign-in | Email and Google on both, Apple on iOS only |
+| Paid courses | Bought in the browser, with a remote switch to hide the button |
+| Backend | No new backend code for launch. Any exception is its own decision |
+| Native apps | Fixes only from now on |
+
+We assume the people who maintain the native apps will build this, that they are new to Flutter, and that there is no fixed date.
+
+## How the app is built
+
+- **One app, one folder per feature:** `auth`, `learn`, `course`, `lesson`, `discover`, `discussion`, `downloads`, `profile`, plus `core` for what they share. We don't copy the native apps' separate modules.
+- **Three layers in each feature:** screens, a Cubit that holds the screen's state, and a repository that talks to the server and the database. A Cubit plays the same part as a ViewModel. Screens never call the server directly.
+- **Storage:** one SQLite database through Drift for courses, downloads and unsent work. Sign-in tokens go in the phone's secure storage. Table design leaves room for offline lessons.
+- **Settings:** staging and production settings are in this repo. Signing keys and store credentials are only ever in GitHub secrets. The staging app has its own app ID, so both can be installed side by side.
+- **Languages:** text files live in this repo and start from the iOS translations, which we use as they are. Text with no translation shows in English; we don't fill gaps by machine. We bundle a Tibetan font and add Tibetan month and day names, because Flutter has none.
+
+## What the app needs from the backend
+
+It all exists today. These are the parts that are easy to get wrong:
+
+| Need | Detail |
+|---|---|
+| Custom endpoints | `/api/partners/`, `/api/courses/{id}/invite-instructions/`, `/api/course-schedule/v1/{id}/` |
+| Extra course fields | `purchase_link`, `duration`, `course_requirement`, `description`, `learning_outcomes`, `instructors` |
+| Web session | Lessons need a web session as well as the app's token. It comes from `/oauth2/login/` and must be renewed when it expires |
+| App identity | The server recognises our apps by the User-Agent format the native apps send. A different format silently turns off update prompts |
+| Buy switch | Entries in the LMS "Mobile configs" admin table, sent with the learner's course list. The app can only read it after sign-in, so each build also has a default |
+| Visible courses | My courses only lists courses marked as available on mobile |
+
+## Trials first
+
+Two throwaway apps answer the riskiest questions before we build screens. The code is deleted and only the answers are kept.
+
+**Trial A: lessons in a web view.** On a real Android phone and a real iPhone, against staging:
+- The learner's app sign-in carries into the lesson page, and an expired session renews without them noticing.
+- Text, problem, written assignment with a file, drag-and-drop, survey, library and Multilingual Text lessons all work.
+- Completion is detected exactly once for each.
+- Tibetan text and dark mode look right.
+
+We try the official Flutter web view first. It has no built-in way to add our completion script before the page loads. If that makes completion unreliable, we compare the main community package with a small native addition of our own.
+
+**Trial B: video.** On the same phones:
+- MP4, HLS and YouTube play, with transcripts, speed, quality and full screen.
+- Picture-in-picture works on both platforms for course videos.
+- A downloaded video plays in flight mode.
+- The position is remembered, and 80% watched is detected.
+
+We try a community player that supports picture-in-picture, because the official one doesn't appear to. If it isn't reliable, the choice is the official player without picture-in-picture, and we decide that together.
+
+## Build steps
+
+We build one step at a time and commit each step before starting the next. Each step ends with an app testers can install. A step is done when its checklist rows work on both platforms.
+
+| Step | What | Why here |
+|---|---|---|
+| 0 | Project setup, trials A and B, automatic checks and test builds | Finds the big problems first |
+| 1 | Sign-in, languages, theme | Everything else needs it |
+| 2 | Learn tab and course home | The way into lessons |
+| 3 | Lessons and video | The heart of the app, and the riskiest part |
+| 4 | Discover, enrol, Buy, invite-only | |
+| 5 | Dates, progress, certificates, discussions | |
+| 6 | Downloads, profile, calendar, settings, prompts | |
+| 7 | Beta, sign-off and launch | |
+
+## Quality
+
+- **On every change:** formatting, code analysis and tests of the app's logic. A failing check blocks the merge.
+- **Against staging, before each test build:** a few full runs covering sign-in, completing a lesson, and downloading then playing a video offline.
+- **On real devices, at the end of each step:** the checklist rows, in English and Tibetan, on a phone and a tablet.
+- **Crash reports** (Firebase Crashlytics) are on from the first test build.
+
+## Releases
+
+GitHub builds the app and sends it to TestFlight and Play internal testing. No release depends on one person's laptop.
+
+## Launch
+
+1. Every checklist row is ticked on both platforms.
+2. A two-week beta ends with no open crash or data-loss problem.
+3. The product owner signs off.
+4. Android goes to 20% of users, then everyone. iOS uses Apple's phased release.
+
+A store can pause a rollout, but it can't put the old app back on someone's phone. Until the rollout is complete, we keep the native apps ready to release as an emergency fix under a higher version number. The native repos are archived three months after launch.
+
+## Risks
+
+| Risk | What we do |
+|---|---|
+| Lesson completion is unreliable in the web view | Trial A, before anything else |
+| An Open edX upgrade changes the lesson page | The staging runs check completion before each release |
+| A store rejects the browser purchase | Hide Buy on that platform with the switch, then review the store's current rules |
+| The team is new to Flutter | Familiar structure, few packages, small steps |
+| Nobody checks the Tibetan text | Accepted for now. Learners can report mistakes through support |
+| Store privacy forms are out of date | Review both before the beta. They must cover account details and crash reports |
+
+## Things only a person can do
+
+| Task | Needed by |
+|---|---|
+| Install Flutter on each developer's computer | Step 0 |
+| Create a Firebase project for crash reports | Step 0 |
+| Register the new builds with Google and Apple sign-in | Step 1 |
+| Add signing keys and store credentials to GitHub secrets, and keep a safe backup of the Android key | First test build |
+| Add the Buy switch entries in the LMS admin | Step 4 |
+| Review the store privacy forms | Beta |
+| Run the checklist and sign off | Launch |
+
+## After launch, in order
+
+1. Offline text and problem lessons. Production first needs the offline setting that is already on the backend's staging branch.
+2. Push notifications and analytics.
+3. New features such as live classes, wishlist and notes.
