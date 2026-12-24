@@ -6,6 +6,7 @@ class AppSettings {
   const AppSettings._({
     required this.appName,
     required this.server,
+    required this.allowsHttp,
     required this.showsServer,
   });
 
@@ -20,16 +21,19 @@ class AppSettings {
         server: Uri.parse(
           localServer.isEmpty ? 'http://local.openedx.io:8000' : localServer,
         ),
+        allowsHttp: true,
         showsServer: true,
       ),
       'staging' => AppSettings._(
         appName: 'WB Academy Staging',
         server: Uri.parse('https://staging.sherab.org'),
+        allowsHttp: false,
         showsServer: true,
       ),
       'production' => AppSettings._(
         appName: 'WB Academy',
         server: Uri.parse('https://webuddhistacademy.com'),
+        allowsHttp: false,
         showsServer: false,
       ),
       _ => throw ArgumentError.value(
@@ -42,6 +46,10 @@ class AppSettings {
 
   final String appName;
   final Uri server;
+
+  /// Whether the app may use an unencrypted connection, which an Open edX on
+  /// the developer's computer needs.
+  final bool allowsHttp;
 
   /// Whether the app says which server it uses. Learners never see this.
   final bool showsServer;

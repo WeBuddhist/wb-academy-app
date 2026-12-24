@@ -1,17 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/server/server_check.dart';
 import '../core/settings/app_settings.dart';
 
 /// Placeholder until sign-in is built in stage 1.
+///
+/// Don't copy its shape. It calls the server directly only because it will be
+/// deleted: real screens go through a Cubit and a repository.
 class StartScreen extends StatelessWidget {
-  const StartScreen({
-    required this.settings,
-    required this.checkServer,
-    super.key,
-  });
+  const StartScreen({required this.settings, super.key});
 
   final AppSettings settings;
-  final Future<bool> Function(Uri server) checkServer;
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +37,7 @@ class StartScreen extends StatelessWidget {
                 ),
                 if (settings.showsServer) ...[
                   const SizedBox(height: 24),
-                  _ServerStatus(
-                    server: settings.server,
-                    checkServer: checkServer,
-                  ),
+                  _ServerStatus(server: settings.server),
                 ],
               ],
             ),
@@ -53,21 +49,20 @@ class StartScreen extends StatelessWidget {
 }
 
 class _ServerStatus extends StatefulWidget {
-  const _ServerStatus({required this.server, required this.checkServer});
+  const _ServerStatus({required this.server});
 
   final Uri server;
-  final Future<bool> Function(Uri server) checkServer;
 
   @override
   State<_ServerStatus> createState() => _ServerStatusState();
 }
 
 class _ServerStatusState extends State<_ServerStatus> {
-  late Future<bool> _reachable = widget.checkServer(widget.server);
+  late Future<bool> _reachable = isServerReachable(widget.server);
 
   void _checkAgain() {
     setState(() {
-      _reachable = widget.checkServer(widget.server);
+      _reachable = isServerReachable(widget.server);
     });
   }
 
