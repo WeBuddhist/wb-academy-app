@@ -299,12 +299,7 @@ The Flutter repository has no tests yet. The native apps' tests for enrolment me
 
 ## Further Notes
 
-**Not explicitly agreed yet.** These were filled in to make the spec complete and need a yes or no:
-
-1. The app gets its own sign-in application, not the iOS one.
-2. The repository stays public, under Apache 2.0. No licence has been added.
-3. A video finished offline is counted later (story 74).
-4. The testing seams above.
+**Licence.** The repository is public, under Apache 2.0, like the native apps. Translations, icons and scripts we reuse from them are under the same licence.
 
 **Depends on trials.** The web view and video packages are chosen by trials A and B. If either fails, the matching decisions here change before stage 1.
 
