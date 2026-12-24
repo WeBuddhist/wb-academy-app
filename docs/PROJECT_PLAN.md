@@ -121,6 +121,7 @@ A store can pause a rollout, but it can't put the old app back on someone's phon
 | Task | Needed by |
 |---|---|
 | Install Flutter on each developer's computer | Step 0a |
+| Make GitHub require the checks before anything merges to main | Step 0a, once the checks have run on GitHub |
 | Create the sign-in application on staging, and share its client ID | Step 0b |
 | Create a Firebase project for crash reports | First test build |
 | Register the new builds with Google and Apple sign-in | Step 1 |

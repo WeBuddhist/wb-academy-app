@@ -1,0 +1,103 @@
+# Running the app on your computer
+
+The app comes in three versions. All three can be on one phone.
+
+| Version | Server | Use it for |
+|---|---|---|
+| **local** | Open edX on your own computer | Everyday work, and trying backend changes |
+| **staging** | The staging site | Testing with real course content |
+| **production** | The live site | What learners get |
+
+## Set up once
+
+1. Install Flutter **3.50.4** from [flutter.dev](https://docs.flutter.dev/install/archive). The version must match exactly, or the project refuses to build.
+2. Install Xcode for iPhone, and Android Studio for Android.
+3. In this folder, run:
+
+   ```bash
+   flutter pub get
+   ```
+
+4. Only for a real iPhone: ask to join the WeBuddhist team on Apple Developer, then add your Apple account in Xcode, under Settings, Accounts. If Xcode reports a signing error, don't change the team or app ID in the project.
+
+## Run staging or production
+
+```bash
+flutter run --flavor staging
+```
+
+No local backend is needed.
+
+Use `--flavor production` for the live one, but **only on a simulator, an emulator or a spare phone**. It has the same ID as the real WB Academy app, so it replaces it. On Android that also erases the real app's sign-in and downloads.
+
+## Run local
+
+You need Docker, and an Open edX already set up with Tutor. If you are starting from nothing, run `tutor dev launch` once, then create an admin with `tutor dev do createuser --staff --superuser NAME EMAIL`. If you don't need a local backend, use staging.
+
+### 1. Start your Open edX
+
+```bash
+tutor dev start -d
+```
+
+It is ready when <http://local.openedx.io:8000/heartbeat> opens in your browser.
+
+### 2. Start the app
+
+**iPhone simulator**
+
+```bash
+flutter run --flavor local
+```
+
+**Android emulator, or an Android phone on a cable**
+
+First connect the phone's port 8000 to your computer's. Do this again whenever the phone or emulator restarts.
+
+```bash
+adb reverse tcp:8000 tcp:8000
+```
+
+```bash
+flutter run --flavor local
+```
+
+If `adb` isn't found, it is in `~/Library/Android/sdk/platform-tools`.
+
+**A real iPhone**
+
+An iPhone can't reach your computer by that address, so it needs a tunnel such as ngrok to port 8000. Copy `settings/personal.example.json` to `settings/personal.json`, put your full tunnel address in it, including `https://`, and run:
+
+```bash
+flutter run --flavor local --dart-define-from-file=settings/personal.json
+```
+
+Git ignores `settings/personal.json`, so your address stays on your computer.
+
+The screen should say **Server connected**. If it doesn't, check that the address on the screen is right and starts with `http://` or `https://`, and that the heartbeat page opens in your browser. Then tap **Check again**.
+
+## The sign-in application
+
+Signing in arrives in stage 1, and the lesson trial in stage 0b needs it too. Each server needs an entry that lets this app sign people in. On your local Open edX, one command creates it. Replace `YOUR_ADMIN` with your local admin's username:
+
+```bash
+tutor dev run lms ./manage.py lms create_dot_application --public --grant-type password --client-id wb-academy-flutter-local "WB Academy Flutter" YOUR_ADMIN
+```
+
+Everyone uses the same client ID locally, so nobody has to change a setting.
+
+## Before you commit
+
+These are the same checks GitHub runs:
+
+```bash
+dart format lib test
+```
+
+```bash
+flutter analyze
+```
+
+```bash
+flutter test
+```

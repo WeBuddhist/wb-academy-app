@@ -1,0 +1,29 @@
+name: wb_academy
+description: "The WeBuddhist Academy app for Android and iOS."
+publish_to: 'none'
+
+# Above the native apps' last versions (Android 1.0.14 build 15, iOS 2.1.4),
+# so the stores accept this app as an update to them.
+version: 3.0.0+16
+
+environment:
+  sdk: ^3.14.4
+  # Everyone, including GitHub, builds with exactly this version.
+  flutter: 3.50.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # What `flutter run` starts when no version is named.
+  default-flavor: local
+  assets:
+    - assets/images/
