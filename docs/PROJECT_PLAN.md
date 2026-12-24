@@ -39,6 +39,7 @@ It all exists today. These are the parts that are easy to get wrong:
 
 | Need | Detail |
 |---|---|
+| Sign-in application | Each server needs an entry for this app under OAuth applications in the LMS admin, with client type **Public** and grant type **Resource owner password-based**. Its client ID goes in our settings. No client secret is used |
 | Custom endpoints | `/api/partners/`, `/api/courses/{id}/invite-instructions/`, `/api/course-schedule/v1/{id}/` |
 | Extra course fields | `purchase_link`, `duration`, `course_requirement`, `description`, `learning_outcomes`, `instructors` |
 | Web session | Lessons need a web session as well as the app's token. It comes from `/oauth2/login/` and must be renewed when it expires |
@@ -72,7 +73,9 @@ We build one step at a time and commit each step before starting the next. Each 
 
 | Step | What | Why here |
 |---|---|---|
-| 0 | Project setup, trials A and B, automatic checks and test builds | Finds the big problems first |
+| 0a | Empty app that opens on both platforms, staging and production versions, automatic checks | Everything else is built on it |
+| 0b | Trial A: lessons in a web view | Finds the biggest problem first |
+| 0c | Trial B: video, then the first automatic test build | Finds the next biggest |
 | 1 | Sign-in, languages, theme | Everything else needs it |
 | 2 | Learn tab and course home | The way into lessons |
 | 3 | Lessons and video | The heart of the app, and the riskiest part |
@@ -116,11 +119,13 @@ A store can pause a rollout, but it can't put the old app back on someone's phon
 
 | Task | Needed by |
 |---|---|
-| Install Flutter on each developer's computer | Step 0 |
-| Create a Firebase project for crash reports | Step 0 |
+| Install Flutter on each developer's computer | Step 0a |
+| Create the sign-in application on staging, and share its client ID | Step 0b |
+| Create a Firebase project for crash reports | First test build |
 | Register the new builds with Google and Apple sign-in | Step 1 |
 | Add signing keys and store credentials to GitHub secrets, and keep a safe backup of the Android key | First test build |
 | Add the Buy switch entries in the LMS admin | Step 4 |
+| Create the sign-in application on production | Beta |
 | Review the store privacy forms | Beta |
 | Run the checklist and sign off | Launch |
 
