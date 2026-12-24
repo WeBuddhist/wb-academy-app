@@ -2,7 +2,8 @@
 
 Replace the native Android (Kotlin) and iOS (Swift) apps with one Flutter app that does what learners can do today.
 
-- What it must do: [feature checklist](FEATURE_CHECKLIST.md)
+- What we are building: [spec](SPEC.md)
+- What to tick off before launch: [feature checklist](FEATURE_CHECKLIST.md)
 - What our words mean: [glossary](../GLOSSARY.md)
 - Why we made the unusual choices: [decision records](adr/)
 
