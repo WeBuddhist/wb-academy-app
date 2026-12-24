@@ -152,6 +152,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 97. As a developer, I want crash reports from the first test build, so that I can fix problems testers don't report.
 98. As a tester, I want an installable app after every stage, so that I can check each part as it is built.
 99. As the product owner, I want one checklist to sign off, so that I know nothing was lost before we replace the old apps.
+100. As a developer, I want to run the app against the backend on my own computer, so that I can work without staging and try backend changes safely.
 
 ## Implementation Decisions
 
@@ -159,7 +160,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 
 - The app ships as an update to both live listings, as version 3.0.0 on both, with the live app IDs. The iOS ID contains the word "stage" and must stay that way (decision record 0001).
 - Nothing is carried over from the native apps' storage. On first opening, the app deletes what they left behind and shows sign-in.
-- The staging app has its own ID and name.
+- The app comes in three versions: **local**, **staging** and **production**. Each has its own app ID and name, so all three can be on one phone. Learners only ever get production.
 - Supported devices are phones and tablets on Android 7 and iOS 16.4 or newer.
 
 ### Shape of the code
@@ -237,7 +238,9 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 
 ### Settings, crash reports and releases
 
-- Staging and production settings are in the repository. Signing keys and store credentials are only in GitHub secrets.
+- Settings for all three versions are in the repository.
+- The local version talks to an Open edX running on the developer's own computer. It works from the Android emulator, an Android phone on a cable, and the iPhone simulator with no address to change. A real iPhone needs a tunnel, whose address goes in a personal file that git ignores.
+- Only the local version may use an unencrypted connection. Staging and production refuse one. Signing keys and store credentials are only in GitHub secrets.
 - Crash reports use Firebase Crashlytics. There is no push and no analytics.
 - GitHub checks every change, builds the app, and sends it to TestFlight and Play internal testing.
 - The app is built one stage at a time, and each stage is committed before the next begins.

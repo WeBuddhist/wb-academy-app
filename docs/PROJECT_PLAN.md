@@ -31,7 +31,7 @@ We assume the people who maintain the native apps will build this, that they are
 - **One app, one folder per feature:** `auth`, `learn`, `course`, `lesson`, `discover`, `discussion`, `downloads`, `profile`, plus `core` for what they share. We don't copy the native apps' separate modules.
 - **Three layers in each feature:** screens, a Cubit that holds the screen's state, and a repository that talks to the server and the database. A Cubit plays the same part as a ViewModel. Screens never call the server directly.
 - **Storage:** one SQLite database through Drift for courses, downloads and unsent work. Sign-in tokens go in the phone's secure storage. Table design leaves room for offline lessons.
-- **Settings:** staging and production settings are in this repo. Signing keys and store credentials are only ever in GitHub secrets. The staging app has its own app ID, so both can be installed side by side.
+- **Settings:** local, staging and production settings are in this repo. Signing keys and store credentials are only ever in GitHub secrets. Each version has its own app ID, so they can be installed side by side.
 - **Languages:** text files live in this repo and start from the iOS translations, which we use as they are. Text with no translation shows in English; we don't fill gaps by machine. We bundle a Tibetan font and add Tibetan month and day names, because Flutter has none.
 
 ## What the app needs from the backend
@@ -74,7 +74,7 @@ We build one step at a time and commit each step before starting the next. Each 
 
 | Step | What | Why here |
 |---|---|---|
-| 0a | Empty app that opens on both platforms, staging and production versions, automatic checks | Everything else is built on it |
+| 0a | Empty app that opens on both platforms, local, staging and production versions, a local setup guide, automatic checks | Everything else is built on it |
 | 0b | Trial A: lessons in a web view | Finds the biggest problem first |
 | 0c | Trial B: video, then the first automatic test build | Finds the next biggest |
 | 1 | Sign-in, languages, theme | Everything else needs it |
