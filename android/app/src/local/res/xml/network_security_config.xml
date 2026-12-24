@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the local version may use an unencrypted connection, and only to the local backend.
+     Android applies this to web views and native code. For Dart, see lib/core/server/https_only.dart. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">local.openedx.io</domain>
+    </domain-config>
+</network-security-config>

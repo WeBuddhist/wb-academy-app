@@ -1,0 +1,311 @@
+# Spec: one WB Academy app for Android and iOS
+
+This says **what** we are building. The [project plan](PROJECT_PLAN.md) says in what order, and the [feature checklist](FEATURE_CHECKLIST.md) is what gets ticked off before launch. If they disagree, this spec wins and the others get corrected.
+
+Words in bold are defined in the [glossary](../GLOSSARY.md). Codes such as (S2) point to checklist rows.
+
+## Problem Statement
+
+WB Academy has two separate mobile apps, one written in Kotlin for Android and one in Swift for iOS. Every feature and fix has to be built, tested and released twice, so the two apps drift apart. Today learners get different things depending on their phone: only iOS has picture-in-picture, only Android has a working update link, and only Android plays a downloaded video from the device while online.
+
+Working on them is also fragile. Settings and translations exist only on people's laptops, and neither app has an automated release.
+
+## Solution
+
+One Flutter app replaces both. It arrives as a normal update to the apps learners already have, does what they can do today, and behaves the same on both platforms.
+
+Learners sign in once after updating, download their videos again, and carry on. The team maintains one codebase, with its settings and translations in the repository and its releases built automatically.
+
+## User Stories
+
+### Updating from the current app
+
+1. As a learner with the current app, I want the new app to arrive as a normal update, so that I don't have to find and install another one. (G6)
+2. As a learner, I want the updated app to open at sign-in without crashing, so that I can get back to my courses. (G6)
+3. As a learner, I want files left by the old app deleted for me, so that they don't fill my phone. (G7)
+4. As a learner who hasn't updated, I want the old app to keep working, so that I can update when it suits me.
+
+### Signing in
+
+5. As a visitor, I want to search and browse courses before signing in, so that I can decide whether to join. (S1)
+6. As a learner, I want to sign in with my email or username and password, so that I can reach my courses. (S2)
+7. As a learner, I want to sign in with Google, so that I don't need another password. (S3)
+8. As an iPhone or iPad user, I want to sign in with Apple, so that I can keep my email private. (S4)
+9. As a visitor, I want to create an account in the app, so that I can start learning. (S5)
+10. As a visitor, I want mistakes in the sign-up form explained next to the field, so that I can fix them. (S5)
+11. As someone signing in with Google or Apple for the first time, I want to give only the missing details, so that joining is quick. (S6)
+12. As a learner, I want a password reset email, so that I can get back in when I forget it. (S7)
+13. As someone who joined with Apple on an iPhone, I want to set a password by email, so that I can also use an Android phone. (S7)
+14. As a visitor, I want to read the terms and privacy policy, so that I know what I'm agreeing to. (S8)
+15. As a learner, I want to stay signed in between visits, so that I don't sign in every time. (S9)
+16. As a learner, I want to log out and have my account data cleared, so that I can share or sell my phone safely. (S10)
+
+### Finding and joining courses
+
+17. As a visitor or learner, I want to scroll through the whole catalogue, so that I can see what is on offer. (D1)
+18. As a learner, I want to search courses, including invitation-only ones, so that I can find a course I've heard about. (D2)
+19. As a learner, I want to filter courses by **Partner** and see how many match, so that I can find courses from an institution I trust. (D3)
+20. As a learner, I want to read a course's duration, description, requirements, outcomes and instructors, so that I can tell whether it suits me. (D4)
+21. As a learner, I want to watch the intro video, so that I get a feel for the course. (D5)
+22. As a learner, I want to enrol in a free, open course with one tap, so that I can start at once. (D6)
+23. As a learner, I want to be told why I can't join a course, whether it is invitation-only, not open yet, closed or full, so that I'm not left guessing. (D7)
+24. As a learner, I want to read how to get an invitation, so that I know what to do next. (D8)
+25. As a learner, I want to buy a paid course in my browser after a clear warning that I'm leaving the app, so that I know where I'm paying. (D9)
+26. As a learner who has just paid, I want the course to be open when I return to the app, so that I can start learning. (D9)
+27. As a member of staff, I want to hide the Buy button on one platform without an app update, so that I can respond quickly to a store's rules. (D10)
+
+### My courses
+
+28. As a learner, I want my current course first, with a button to start or resume it, so that I can carry on quickly. (L1)
+29. As a learner, I want all my courses filtered by in progress, completed or expired, so that I can find an older one. (L2)
+30. As a learner, I want to pull down to refresh, so that I see the latest. (L3)
+31. As a learner without internet, I want to see my saved courses, so that I can still reach my downloads. (L4)
+32. As a learner with no courses yet, I want to be pointed to the catalogue, so that I know how to begin. (L2)
+
+### Inside a course
+
+33. As a learner, I want course home to show my completion, next video, next assignment and grades, so that I know what to do next. (C1)
+34. As a learner, I want to browse the course by all content, videos or assignments, so that I can find one kind of thing. (C2)
+35. As a learner, I want to hide sections I've completed, so that I can see what's left. (C2)
+36. As a learner, I want to be told when a course hasn't started or my access has expired, so that I understand why it won't open. (C3)
+37. As a learner, I want to see that a section is locked and go to its prerequisite, so that I can unlock it. (C4)
+38. As a learner, I want to see my overall progress and grade details, so that I know whether I'm passing. (C5)
+39. As a learner, I want to see **Course Dates**, so that I don't miss a deadline. (C6)
+40. As a learner who has fallen behind, I want to shift my deadlines when the course allows it, so that I can catch up. (C6)
+41. As a learner, I want to see each **Session** with its time, instructor, tools and notes, so that I can attend prepared. (C7)
+42. As a learner in another country, I want each **Session** time labelled with the course's time zone, so that I don't mistake it for my own. (C7)
+43. As a learner, I want to read handouts and announcements, so that I have everything the course staff shared. (C8)
+44. As a learner, I want to view a certificate I've earned, so that I can keep or share it. (C9)
+
+### Lessons
+
+45. As a learner, I want to read text lessons, so that I can study on my phone. (U1)
+46. As a learner, I want to switch a Multilingual Text lesson to another language, so that I can study in the one I know best. (U2)
+47. As a learner, I want to answer problems and see the result, so that I can check my understanding. (U3)
+48. As a learner, I want to complete a written assignment and attach a file, so that I don't need a computer. (U4)
+49. As a learner, I want drag-and-drop, survey and library lessons to work, so that I can finish the whole course in the app. (U5)
+50. As a learner, I want word cloud, external tool and peer instruction lessons to work on either platform, so that my phone doesn't decide what I can do. (U6)
+51. As a learner, I want a clear message and a browser link when a lesson can't be shown, so that I'm not stuck. (U7)
+52. As a learner, I want to move between lessons, see my position and go on to the next section, so that I can study without going back to the outline. (U8)
+53. As a learner, I want a lesson marked complete as soon as I finish it, so that I trust my progress. (U9)
+54. As a learner, I want only one recording to play at a time, so that sounds don't overlap. (U10)
+55. As a learner, I want lessons to be comfortable in dark mode, so that I can study at night. (U11)
+
+### Video
+
+56. As a learner, I want course and YouTube videos to play inside the app, so that I stay in the lesson. (V1)
+57. As a learner, I want to read a transcript in a language I choose, so that I can follow the teaching. (V2)
+58. As a learner, I want to change speed and quality, so that it suits me and my connection. (V3)
+59. As a learner, I want to watch full screen, so that I can see detail. (V4)
+60. As a learner, I want a video to continue from where I stopped, so that I don't search for my place. (V5)
+61. As a learner, I want a video marked complete once I've watched most of it, so that I don't have to sit through the credits. (V6)
+62. As a learner on either platform, I want picture-in-picture for course videos, so that I can take notes while I watch. (V7)
+
+### Discussions
+
+63. As a learner, I want to browse, filter and sort posts, so that I can find useful conversations. (F1)
+64. As a learner, I want to search posts, so that I can see whether my question was already answered. (F2)
+65. As a learner, I want to start a discussion or ask a question, so that I can get help. (F3)
+66. As a learner, I want to respond and comment, so that I can take part. (F4)
+67. As a learner, I want to vote for, follow and report posts, so that good posts stand out and bad ones are dealt with. (F5)
+68. As a learner, I want to open another learner's profile, so that I know who I'm talking to. (F6)
+
+### Downloads
+
+69. As a learner, I want to download the videos of a section or a whole course, so that I can study without internet. (O1)
+70. As a learner, I want to see, cancel and remove downloads and see the space they use, so that I stay in control of my storage. (O2)
+71. As a learner with limited data, I want downloads to wait for Wi-Fi and to choose their quality, so that I don't run up costs. (O3)
+72. As a learner without internet, I want to watch my downloaded videos, so that I can study anywhere. (O4)
+73. As a learner, I want a downloaded video to play from my phone even when I'm online, so that I don't pay for the data twice. (O4)
+74. As a learner who finished a video offline, I want it counted once I'm back online, so that my progress is right. (O4, V6)
+75. As a learner without internet, I want to be told which lessons need it, so that I don't think the app is broken. (O5)
+
+### Profile and settings
+
+76. As a learner, I want to view and edit my profile and photo, so that others see me the way I want. (P1)
+77. As a learner, I want to choose between a full and a limited profile, so that I control what others see. (P2)
+78. As a learner, I want the app in English, Tibetan, Traditional Chinese or Vietnamese, changing at once, so that I can use my own language. (P3)
+79. As a learner, I want messages from the server to match the language I chose, so that the app doesn't mix languages. (P3)
+80. As a learner, I want a light, dark or system theme that is remembered, so that I set it only once. (P4)
+81. As a learner, I want **Course Dates** in my phone's calendar, and to choose which courses, so that I see deadlines beside the rest of my life. (P5)
+82. As a learner, I want to turn calendar sync off and have its events removed, so that my calendar stays clean. (P5)
+83. As a learner, I want dates shown as "Tomorrow" or in full, so that they read the way I prefer. (P6)
+84. As a learner, I want to contact support and open the policy pages, so that I can get help. (P7)
+85. As a learner, I want to delete my account, so that I can leave completely. (P8)
+86. As a learner who joined with Google or Apple, I want help setting a password first, so that I can delete my account too. (P8)
+87. As a learner, I want to be told about a new version with a link that works, so that I can stay up to date. (P9)
+88. As a learner, I want to be asked to rate the app only after I've finished a video, so that I'm not interrupted. (P10)
+
+### Everywhere
+
+89. As a tablet user, I want every screen to fit my screen, upright or sideways, so that it isn't just a stretched phone app. (G1)
+90. As a Tibetan reader, I want stacked letters shown whole, so that I can read the text. (G2)
+91. As a learner who doesn't read English, I want every screen translated where a translation exists, so that I never hit a page I can't use. (G3)
+92. As a learner who uses a screen reader or large text, I want every screen to work with them, so that I can study too. (G4)
+93. As a learner with a poor connection, I want a clear message and a way to retry, so that I know what happened. (G5)
+
+### The team
+
+94. As a developer, I want settings and translations in the repository, so that I can build the app on any computer.
+95. As a developer, I want the staging and live apps side by side on one phone, so that I can test without losing my own app.
+96. As a developer, I want every change tested automatically, so that I find out quickly when I break something.
+97. As a developer, I want crash reports from the first test build, so that I can fix problems testers don't report.
+98. As a tester, I want an installable app after every stage, so that I can check each part as it is built.
+99. As the product owner, I want one checklist to sign off, so that I know nothing was lost before we replace the old apps.
+100. As a developer, I want to run the app against the backend on my own computer, so that I can work without staging and try backend changes safely.
+
+## Implementation Decisions
+
+### Replacing the current apps
+
+- The app ships as an update to both live listings, as version 3.0.0 on both, with the live app IDs. The iOS ID contains the word "stage" and must stay that way (decision record 0001).
+- Nothing is carried over from the native apps' storage. On first opening, the app deletes what they left behind and shows sign-in.
+- The app comes in three versions: **local**, **staging** and **production**. Each has its own app ID and name, so all three can be on one phone. Learners only ever get production.
+- Supported devices are phones and tablets on Android 7 and iOS 16.4 or newer.
+
+### Shape of the code
+
+- One app, with one folder per feature and a shared core. There are no separate packages.
+- Each feature has screens, a Cubit that holds a screen's state, and a repository. Screens never talk to the server or the database directly.
+- These parts have a small surface and hide the most detail:
+  - **Server client:** sends every request with the right token, language and app identity, renews the token, and turns failures into a few known kinds: offline, signed out, not allowed, update required, other.
+  - **Web session:** gives the lesson view a valid web session and renews it when needed.
+  - **Lesson view:** given a lesson, shows it and reports "completed" once. Nothing else knows how completion is detected.
+  - **Video player:** given a video, plays it from the device or the server, and reports its position and "watched". The player package is hidden behind it.
+  - **Downloads:** queues, pauses, resumes and deletes, respects the Wi-Fi setting, and reports the space used.
+  - **Unsent work:** keeps completions that couldn't be sent, and sends them when internet returns.
+
+### Signing in
+
+- Each server has its own sign-in application for this app, separate from the native apps', so it can be switched off alone. It is public and uses the password grant. The app never holds a client secret.
+- Signing in asks for a JWT, sent on every request. Tokens live in the phone's secure storage.
+- When a token expires, all waiting requests share one renewal and are retried once. If renewal fails, the learner is signed out with a message. If renewal works but the server still answers "not signed in", that means "not allowed" for that one request, and the learner stays signed in.
+- Google and Apple tokens are exchanged with the server for our own token. If no account exists yet, sign-up opens with the known details filled in.
+- The sign-up form is drawn from the fields the server describes, not fixed in the app.
+- Apple sign-in is offered on iOS only, because Android would need new backend code.
+- Deleting an account needs a password. The delete screen offers a "set a password first" email, for people who joined with Google or Apple.
+
+### Lessons and completion
+
+- Text, problems, written assignments, Multilingual Text and similar lessons are shown as the web page Open edX already renders. Only video and discussion are native (decision record 0002).
+- The lesson page needs a web session. The app gets one with its token, and renews it when the page answers "not signed in" or redirects to sign-in.
+- Completion is detected from the requests the page itself makes: completion published, problem checked, attempt submitted, or a written assignment's grade page saying it is complete. It is credited to the lesson that made the request, not to whichever lesson is on screen.
+- A Multilingual Text lesson is one lesson. Its translations, which the server lists as children, are not shown as separate lessons.
+- A unit that holds only a library is shown as the lessons inside that library.
+- Links that leave the site open in the browser.
+- The official Flutter web view is tried first. Trial A decides whether it stays.
+
+### Video
+
+- One player on both platforms for MP4 and HLS, plus a YouTube player. Trial B decides the package.
+- A downloaded copy always plays before a stream.
+- A video counts as watched at 80%, reported once.
+- Picture-in-picture covers course videos, not YouTube. There is no Chromecast.
+
+### Data on the device
+
+- One SQLite database, through Drift, holds courses, course structure, dates, progress, downloads, video positions and unsent work.
+- The design leaves room for offline text and problem lessons, so adding them needs no restructuring.
+- Saved data is shown first and refreshed when online.
+- Logging out clears account data.
+
+### Server contracts
+
+No new backend code is needed for launch. The app uses the standard Open edX APIs, plus:
+
+| Contract | What the app must handle |
+|---|---|
+| **Partner** list | Public. Contains only **Partners** marked as shown on mobile. Each has a name, a logo and the **Organization** used as the filter value |
+| Invite instructions | Public. HTML, or empty. Belongs to the **Partner**, not the course. When it is empty or can't be loaded, the app shows a default message with the support address |
+| **Session** list | Only for enrolled learners and staff. Others get the same "not signed in" answer as an expired token, so the app asks only when the learner is enrolled and never signs them out because of it. The list is empty for self-paced courses. Dates and times have no offset and come with the course's time zone. An end time before the start time means the next day |
+| Extra course fields | Purchase link, duration, requirements, description, outcomes and instructors. Any can be missing, and some contain HTML |
+| Joining a course | The server decides whether a learner can enrol. If that check fails, the Enrol button stays and the server's answer is shown |
+| Catalogue | Limited to 20 requests a minute per person, so search waits until typing pauses |
+| Buy switch | Values from the LMS admin, sent with the learner's course list. The app remembers the last value, and each build has a default for before sign-in |
+| Update prompts | Sent as response headers, or as an "update required" status. The server only recognises the User-Agent format the native apps send, so the app sends the same |
+| Image and link addresses | Some are relative and need the server's address added |
+
+- If **Sessions** can't be loaded, **Course Dates** still show.
+- The chosen language goes with every request.
+
+### Languages
+
+- English, Tibetan, Traditional Chinese and Vietnamese. Files start from the iOS translations and live in the repository.
+- Missing translations show in English. Nothing is filled in by machine.
+- A Tibetan font is bundled. Tibetan month and day names are added, because Flutter has none.
+- Dates follow the app's language, not the phone's.
+- Labels follow the glossary, so "Schools and Partners" becomes "Partners".
+
+### Settings, crash reports and releases
+
+- Settings for all three versions are in the repository.
+- The local version talks to an Open edX running on the developer's own computer. It works from the Android emulator, an Android phone on a cable, and the iPhone simulator with no address to change. A real iPhone needs a tunnel, whose address goes in a personal file that git ignores.
+- Only the local version may use an unencrypted connection. Staging and production refuse one. Signing keys and store credentials are only in GitHub secrets.
+- Crash reports use Firebase Crashlytics. There is no push and no analytics.
+- GitHub checks every change, builds the app, and sends it to TestFlight and Play internal testing.
+- The app is built one stage at a time, and each stage is committed before the next begins.
+
+## Testing Decisions
+
+**What makes a good test here:** it does what a learner does and checks what a learner sees. It doesn't know about Cubits, repositories or tables, so we can rearrange the code without rewriting tests.
+
+### The main seam: the whole app against a fake server
+
+Nearly all tests run the real app, through its screens, with only the network replaced. A fake LMS answers requests with recorded, cleaned-up responses from staging. The database is real and temporary. Phone features that can't run in a test (secure storage, web view, video player, calendar, Google and Apple sign-in) have simple stand-ins.
+
+This is one seam, at the highest point we can reach. It covers the server client, repositories, database, Cubits and screens together.
+
+It is also a deliberate change. The native apps' tests replace the layer just below each screen, and none uses a fake server, so a wrong assumption about the server can pass every test.
+
+Every feature is tested here. The cases that matter most:
+
+- An expired token during several requests at once leads to one renewal and no lost request.
+- Each reason a course can't be joined shows the right message.
+- The Buy switch hides the button on one platform only, before and after sign-in.
+- A learner who isn't enrolled opens a course's dates and stays signed in.
+- **Sessions** that run past midnight or over several days, or can't be loaded, show correctly beside **Course Dates**.
+- Multilingual Text and library units show the right number of lessons.
+- A video finished offline is sent once when internet returns.
+- Every screen opens in all four languages, in large text, on a phone and a tablet.
+
+### The second seam: real phones against staging
+
+A fake can't prove that a real lesson page or video works. Before each test build, a few full runs on real devices cover:
+
+- signing in;
+- completing one lesson of each kind;
+- downloading a video and playing it in flight mode;
+- before launch, installing over the live app.
+
+### Tested on its own
+
+The small script that detects completion runs inside a web page, so it has its own tests.
+
+### Prior art
+
+The Flutter repository has no tests yet. The native apps' tests for enrolment messages, **Session** times, date grouping, library completion and the completion script describe behaviour we are keeping. Their cases carry over, written for the new seam.
+
+## Out of Scope
+
+- Offline text and problem lessons (first after launch)
+- Push notifications and analytics
+- Live classes, wishlist and learner notes
+- Apple sign-in on Android
+- Facebook, Microsoft and SAML sign-in
+- In-app purchase
+- Chromecast
+- What's New, Programs, web-based Discover, Branch, Braze, and separate Downloads and Dates tabs
+- Web and desktop versions
+- New backend code
+- New features in the native apps, which get fixes only
+- Carrying sign-ins or downloads over from the native apps
+
+## Further Notes
+
+**Licence.** The repository is public, under Apache 2.0, like the native apps. Translations, icons and scripts we reuse from them are under the same licence.
+
+**Depends on trials.** The web view and video packages are chosen by trials A and B. If either fails, the matching decisions here change before stage 1.
+
+**Accepted risk.** Nobody reviews the Tibetan text for now.
+
+**Based on reading, not running.** The description of today's apps comes from their code. Where the checklist turns out to be wrong about today's behaviour, the real behaviour wins.
