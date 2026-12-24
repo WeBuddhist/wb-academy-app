@@ -20,6 +20,34 @@ The app comes in three versions. All three can be on one phone.
 
 4. Only for a real iPhone: ask to join the WeBuddhist team on Apple Developer, then add your Apple account in Xcode, under Settings, Accounts. If Xcode reports a signing error, don't change the team or app ID in the project.
 
+## Open a phone on your screen
+
+**iPhone simulator**
+
+```bash
+xcrun simctl boot "iPhone 18 Pro"
+```
+
+```bash
+open -a DeviceHub
+```
+
+Device Hub shows your simulators on the left and the open one on the right. It replaced the Simulator app in Xcode 27. On an older Xcode, use `open -a Simulator` instead.
+
+For the names of your other simulators, run `xcrun simctl list devices available`.
+
+**Android emulator**
+
+In Android Studio, open Device Manager and start a phone.
+
+**If both are open**
+
+Flutter asks which one to use. To choose it yourself, add its name to any `flutter run` command below:
+
+```bash
+flutter run --flavor staging -d "iPhone 18 Pro"
+```
+
 ## Run staging or production
 
 ```bash
