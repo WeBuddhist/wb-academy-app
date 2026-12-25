@@ -9,7 +9,7 @@ GitHub builds the staging app and sends it to testers: through TestFlight on iPh
 3. Choose what testers get: the app, or one of the trials.
 4. Press **Run workflow**. Apple needs some more time after the upload before testers see it.
 
-With **Send** switched off, GitHub only builds the app. The Android file is then kept for seven days on the page of that run. This repository is public, so anyone with a GitHub account can download it.
+With **Send** switched off, GitHub only builds the app, to show that it can. It never keeps a copy: this repository is public, so anyone could download it.
 
 If a run fails, start a new one. A repeated run has the same build number, and the stores refuse a number they have seen.
 
@@ -41,12 +41,18 @@ And its password, when asked:
 gh secret set ANDROID_UPLOAD_KEY_PASSWORD --env test-builds --repo WeBuddhist/wb-academy-app
 ```
 
-Then put the file and its password in the team's password manager, and delete the file from your computer.
+Then put the file and its password in the team's password manager. After the first upload below, delete the file from your computer.
 
 ### 3. Google Play
 
 1. In [Play Console](https://play.google.com/console), create an app called **WB Academy Staging**.
-2. Run the workflow with **Send** switched off, download the Android file, and upload it by hand under **Internal testing**. Google only accepts the first one this way. It also decides the app's ID, `org.webuddhist.academy.staging`.
+2. Google only accepts the first file by hand. Build it on your computer, and type the key's password when asked. If Flutter says it can't strip debug symbols, install **Android SDK Command-line Tools** in Android Studio, under **Settings**, **Languages & Frameworks**, **Android SDK**, **SDK Tools**.
+
+   ```bash
+   read -rs "ANDROID_UPLOAD_KEY_PASSWORD?Password: " && export ANDROID_UPLOAD_KEY_PASSWORD && ANDROID_UPLOAD_KEY_FILE=~/wb-academy-staging-upload.jks flutter build appbundle --release --flavor staging --build-number 100
+   ```
+
+   Upload `build/app/outputs/bundle/stagingRelease/app-staging-release.aab` under **Internal testing**. This also decides the app's ID, `org.webuddhist.academy.staging`.
 3. Finish what Play Console still asks for, until the app is no longer a draft. Add the testers' email addresses.
 4. In Google Cloud, switch on the **Google Play Android Developer API**, create a service account, and create a JSON key for it.
 5. In Play Console, under **Users and permissions**, invite that service account. Give it only this app, and only the permission to release to testing tracks.

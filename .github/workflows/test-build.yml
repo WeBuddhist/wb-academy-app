@@ -75,14 +75,6 @@ jobs:
           releaseFiles: build/app/outputs/bundle/stagingRelease/app-staging-release.aab
           track: internal
           status: completed
-      - name: Keep the file, for the first upload by hand
-        if: ${{ !inputs.send }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: android
-          path: build/app/outputs/bundle/stagingRelease/app-staging-release.aab
-          if-no-files-found: error
-          retention-days: 7
 
   ios:
     name: iPhone and iPad
