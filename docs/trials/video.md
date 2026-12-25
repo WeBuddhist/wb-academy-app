@@ -46,11 +46,13 @@ flutter test integration_test/video_trial_test.dart --flavor local
 
 An iPhone simulator has no small window, but an iPad simulator does. YouTube never starts in either, not even in Safari, so only a real iPhone can answer for YouTube.
 
+The device test doesn't pass on a real iPhone yet: the app can't sign in to the pretend server on the phone, and we don't know why. Try staging there instead.
+
 ## Answers
 
 ### Which player
 
-**Flutter's own player, `video_player`, with a small native part of ours for the small window.** This differs from the plan, which was to try a community player first, and to drop the small window if we took the official one. We don't have to drop it: our own part is about 140 lines on Android and 100 on iPhone, and it works on an Android emulator and an iPad simulator. iPhone simulators have no small window, so a real iPhone still has to show it.
+**Flutter's own player, `video_player`, with a small native part of ours for the small window.** This differs from the plan, which was to try a community player first, and to drop the small window if we took the official one. We don't have to drop it: our own part is about 140 lines on Android and 100 on iPhone, and it works on an Android emulator and an iPad simulator. iPhone simulators have no small window, but a real iPhone 16 opens it with the button.
 
 We compared three community players by reading their code and building each one into our app. None was played on a phone.
 
@@ -70,7 +72,7 @@ Android 17 emulator, iPhone 17 simulator and iPad Air simulator (iOS 27.3), with
 | Question | Answer |
 |---|---|
 | Do MP4 and HLS play? | Yes, on both |
-| Does YouTube play? | Yes on Android, with its own full screen. It stops when the learner leaves the lesson or the app. Not known for iPhone, see above |
+| Does YouTube play? | Yes on Android, with its own full screen. It stops when the learner leaves the lesson or the app. iPhone simulators can't play it, a real iPhone can, see below |
 | Do speed and quality work? | Yes, on both, and both are kept when the video opens another way. YouTube only lets learners change its quality in its own menu |
 | Does full screen work? | Yes, on both. An iPhone simulator turns sideways again when the learner then leaves the lesson, see the table for real phones |
 | Do transcripts follow the video? | Yes, on both. Tapping a line goes to that place |
@@ -103,32 +105,35 @@ From reading the player's code, and not tried:
 
 ### Against staging, on real phones
 
-Android: a Nokia 6.1 Plus with Android 10, on 25 December 2026. iPhone: still to do.
+Android: a Nokia 6.1 Plus with Android 10, on 25 December 2026. iPhone: an iPhone 16 with iOS 27.3.1, the same day.
 
 Two staging courses are enough to try everything. "Test New Xblock" has YouTube videos, and an HLS video with an English and a Tibetan transcript that we added for this trial. "WeBuddhist Influencer Masterclass - Triratna Edition" has MP4 videos.
 
 | Question | Android | iPhone |
 |---|---|---|
-| HLS plays | Yes, a public test film whose address was typed in Studio. None of the courses we opened had a video that Open edX itself had turned into HLS | |
-| MP4 plays | Yes | |
-| YouTube plays, and in full screen | Yes. It stops when the learner leaves the app | |
-| Transcripts follow the video | Yes, in English and Tibetan, and tapping a line goes to that place | |
-| The app stays upright after full screen, also after leaving the lesson | Yes, but this phone's auto-rotate was off. Try it once with it on | |
-| 0.5x and 2x speed | Yes | |
-| 360p on a weak connection | 360p plays on good Wi-Fi. A weak connection is not tried | |
-| The small window opens on leaving the app, and its buttons work | Yes. A video paused there is still paused back in the lesson | |
-| A video reaches 80% in the small window, and the server agrees | Yes | |
-| A downloaded video plays in flight mode | Yes with Wi-Fi and mobile data off. Flight mode itself is not tried | |
-| The position is kept after closing the app | Kept after leaving the lesson. Closing the app is not tried on this phone | |
-| What happens when headphones are unplugged | Not tried | |
-| What happens when a call comes in | Not tried | |
-| The screen stays on | Yes, 49 seconds of HLS on a phone that turns off after 30 | |
+| HLS plays | Yes, a public test film whose address was typed in Studio. None of the courses we opened had a video that Open edX itself had turned into HLS | Yes, the same film |
+| MP4 plays | Yes | Yes |
+| YouTube plays, and in full screen | Yes. It stops when the learner leaves the app | It plays. Its full screen is not tried |
+| Transcripts follow the video | Yes, in English and Tibetan, and tapping a line goes to that place | Yes, in English and Tibetan. Tapping a line is not tried |
+| The app stays upright after full screen, also after leaving the lesson | Yes, but this phone's auto-rotate was off. Try it once with it on | Yes |
+| 0.5x and 2x speed | Yes | Yes |
+| 360p on a weak connection | 360p plays on good Wi-Fi. A weak connection is not tried | 360p plays on good Wi-Fi. A weak connection is not tried |
+| The small window opens on leaving the app, and its buttons work | Yes. A video paused there is still paused back in the lesson | It opens with its button, and stays open over other apps. Opening by itself is not known yet, see below. Its own buttons are not tried |
+| A video reaches 80% in the small window, and the server agrees | Yes | Yes |
+| A downloaded video plays in flight mode | Yes with Wi-Fi and mobile data off. Flight mode itself is not tried | Yes with the internet switched off. A video that isn't downloaded doesn't play then |
+| The position is kept after closing the app | Kept after leaving the lesson. Closing the app is not tried on this phone | Yes |
+| What happens when headphones are unplugged | Not tried | Not tried |
+| What happens when a call comes in | Not tried | Not tried |
+| The screen stays on | Yes, 49 seconds of HLS on a phone that turns off after 30 | Not tried |
 
 This Nokia is the oldest Android phone tried so far.
+
+**Still to try on an iPhone:** swipe up to the home screen while a video plays. The small window should open by itself. When a computer opened another app instead, the video paused and no window came. iOS may only open it when a person leaves the app, but we haven't shown that.
 
 Found on the way, for step 3 of the plan:
 
 - **Staging offers an English transcript for videos that have none**, and then answers 404. The server's code adds English to the list without looking for the file. The trial shows "The transcript didn't load (404)", but the real app should treat that answer as "no transcript" and show nothing.
+- **Loading needs a sign.** While a video loads, the screen is black and the length says 0:00. On the iPhone this took several seconds.
 - **Downloads are large.** A video of 3 minutes and 15 seconds was 159 MB. Show the size before the download starts. For videos whose address was typed in Studio the server gives one file, no other qualities, and 0 as its size, so the app has to ask the file's own server.
 
 ## When the answers are in
