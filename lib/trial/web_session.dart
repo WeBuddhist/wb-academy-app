@@ -49,5 +49,7 @@ class WebSession {
     '${_cookie!.replaceAll(RegExp('; *(expires|max-age)=[^;]*', caseSensitive: false), '')}; Max-Age=0',
   );
 
-  Future<void> damage() => _put(_cookie!.replaceFirst('=', '=damaged'));
+  /// Spoils the signature at the end, as when the server changes its keys.
+  Future<void> damage() =>
+      _put(_cookie!.replaceFirst(RegExp(r'\|(?=[^|;]*(;|$))'), '|x'));
 }

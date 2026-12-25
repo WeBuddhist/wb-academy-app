@@ -75,11 +75,21 @@ Known limits, for step 3 of the plan:
 
 ### Against staging, 25 December 2026
 
-- **Signing in needs the form's length.** Dart sends a form in pieces without it, and staging then sees an empty form. The pretend server now does the same.
+iPhone 17 simulator (iOS 27.3) and Android 17 emulator, with a learner account made for testing. It had joined courses with text and problems only.
+
+| Question | Answer |
+|---|---|
+| Does signing in work? | Yes, on both. The app must send the form's length: Dart leaves it out, and staging then sees an empty form |
+| Do text and problems open and look right? | Yes, on both, with Tibetan, pictures and buttons. Sound players show, but were not played. See the blank page below |
+| Does each complete once, and does the server agree? | Yes, on both. On a course of about 200 lessons, asking the server took 6 seconds |
+| Does an answer survive a lost sign-in? | Yes, on both, for all three ways of losing it. The learner sees their result as usual |
+| Does a lesson open after a lost sign-in? | Yes, on both. After a damaged sign-in, staging sends the page to its sign-in site, and the app recovers |
+
+**A blank page, not explained yet.** On the iPhone simulator, the first lesson after installing stayed blank for over 15 seconds, although the page had arrived. It still counted as complete. This happened on the first two starts of a new simulator, and not in the nine fresh starts after that. Watch for it on real phones. If it happens there, step 3 must not show or count a lesson before the page is drawn.
 
 ### Against staging, on real phones
 
-To fill in. The pretend server only knows what we read in Open edX's code, so these are the answers that decide.
+To fill in. Simulators can't answer for real phones, and the test account has no course with the other kinds of lesson.
 
 | Lesson | Works | Completes once, and the server agrees | Sign-in lost while it is open |
 |---|---|---|---|

@@ -160,26 +160,41 @@ class FakeOpenEdx {
   static String? _sessionOf(HttpRequest request) =>
       _cookiesOf(request)['sessionid'];
 
-  /// Whether Open edX can read the session cookie: version 1, in four parts.
-  static bool _isReadable(String session) {
-    final parts = session.replaceAll(RegExp(r'^"|"$'), '').split('|');
-    return parts.length == 4 && parts.first == '1';
+  /// How the server refuses this request's sign-in: with one status for a page
+  /// and another for a request from an open page. Null when it is accepted.
+  ({int page, int request})? _refusalOf(HttpRequest request) {
+    final session = _sessionOf(request);
+    if (session == _session && session != null) return null;
+    List<String> partsOf(String? it) =>
+        (it ?? '').replaceAll('"', '').split('|');
+    final parts = partsOf(session);
+    if (session != null && (parts.length != 4 || parts.first != '1')) {
+      // Not a session cookie at all. Staging crashes on it.
+      return (page: 500, request: 500);
+    }
+    if (session != null &&
+        _session != null &&
+        parts[1] == partsOf(_session)[1]) {
+      // The right session with a wrong signature.
+      return (page: 302, request: 401);
+    }
+    return (page: 404, request: 403);
   }
 
   void _answerLessonPage(HttpRequest request) {
     final response = request.response;
     response.headers.contentType = ContentType.html;
-    final session = _sessionOf(request);
-    if (session != null && !_isReadable(session)) {
-      // A cookie Open edX can't read sends the learner to sign in elsewhere.
-      response.statusCode = HttpStatus.found;
-      response.headers.set(
-        'location',
-        address.replace(host: 'apps.${address.host}', path: '/authn/login'),
-      );
-    } else if (session == null || session != _session) {
-      response.statusCode = HttpStatus.notFound;
-      response.write('<h1>Page not found</h1>');
+    if (_refusalOf(request) case final refusal?) {
+      response.statusCode = refusal.page;
+      if (refusal.page == HttpStatus.found) {
+        // To sign in, on another site.
+        response.headers.set(
+          'location',
+          address.replace(host: 'apps.${address.host}', path: '/authn/login'),
+        );
+      } else {
+        response.write('<h1>Page not found</h1>');
+      }
     } else {
       final id = Uri.decodeComponent(request.uri.pathSegments.last);
       if (_cookiesOf(request)['csrftoken'] == null) {
@@ -197,11 +212,8 @@ class FakeOpenEdx {
     final segments = request.uri.pathSegments;
     final id = segments[3];
     final handler = segments.skip(5).join('/');
-    final session = _sessionOf(request);
-    if (session != null && !_isReadable(session)) {
-      response.statusCode = HttpStatus.unauthorized;
-    } else if (session == null || session != _session) {
-      response.statusCode = HttpStatus.forbidden;
+    if (_refusalOf(request) case final refusal?) {
+      response.statusCode = refusal.request;
       response.write('Unauthenticated');
     } else if (request.headers.value('x-csrftoken') !=
         _cookiesOf(request)['csrftoken']) {

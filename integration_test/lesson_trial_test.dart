@@ -104,7 +104,10 @@ void main() {
         'POST xmodule_handler/problem_check ${answers.request}',
         'POST xmodule_handler/problem_check 200',
       ]);
-      // The page never knew.
+      // The page never knew. It can hear its answer just after the app does.
+      for (var i = 0; i < 50 && openEdx.heardByPages.isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(openEdx.heardByPages, ['xmodule_handler/problem_check%20200']);
     });
 
