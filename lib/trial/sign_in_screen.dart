@@ -1,13 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'courses_screen.dart';
-import 'trial.dart';
 import 'trial_server.dart';
 
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({required this.trial, super.key});
+  const SignInScreen({
+    required this.title,
+    required this.server,
+    required this.openCourse,
+    super.key,
+  });
 
-  final Trial trial;
+  final String title;
+  final TrialServer server;
+
+  /// The screen for a course, which differs between the trials.
+  final Widget Function(Course) openCourse;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -32,12 +40,15 @@ class _SignInScreenState extends State<SignInScreen> {
       _problem = null;
     });
     try {
-      await widget.trial.server.signIn(_username.text.trim(), _password.text);
+      await widget.server.signIn(_username.text.trim(), _password.text);
       _password.clear();
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => CoursesScreen(trial: widget.trial),
+          builder: (_) => CoursesScreen(
+            server: widget.server,
+            openCourse: widget.openCourse,
+          ),
         ),
       );
     } on TrialProblem catch (problem) {
@@ -51,9 +62,9 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final server = widget.trial.server.settings.server;
+    final server = widget.server.settings.server;
     return Scaffold(
-      appBar: AppBar(title: const Text('Lesson trial')),
+      appBar: AppBar(title: Text(widget.title)),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [

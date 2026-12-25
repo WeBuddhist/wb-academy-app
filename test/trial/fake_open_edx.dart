@@ -1,14 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'fake_lesson_pages.dart';
+import 'fake_videos.dart';
 
 const courseId = 'course-v1:WBA+T1+2026';
 
 String block(String type, String name) =>
     'block-v1:WBA+T1+2026+type@$type+block@$name';
 
-/// The parts of Open edX that the lesson trial uses, for one learner whose
+/// The parts of Open edX that the trials use, for one learner whose
 /// password is `correct horse`.
 ///
 /// It is as strict as the real server about sign-ins, so a mistake there shows
@@ -17,7 +19,8 @@ String block(String type, String name) =>
 ///
 ///     dart run test/trial/fake_open_edx.dart
 class FakeOpenEdx {
-  FakeOpenEdx(this.address);
+  FakeOpenEdx(this.address, {Future<Uint8List> Function(String name)? media})
+    : _media = media ?? _mediaOnThisComputer;
 
   /// Where the app believes this server is.
   final Uri address;
@@ -46,6 +49,24 @@ class FakeOpenEdx {
   /// Makes the learner submit their answer to the open problem.
   bool learnerSubmits = false;
 
+  bool hasTranscripts = true;
+  bool talkIsAlsoOnYouTube = false;
+
+  /// Whether the connection is lost halfway through a file.
+  bool breaksOffDownloads = false;
+
+  /// What video players asked for, such as `talk_360p_0.ts`.
+  final mediaRequests = <String>[];
+
+  /// The completions the app sent, in order.
+  final completionRequests = <Object?>[];
+
+  /// Reads a file of `test/trial/media`.
+  final Future<Uint8List> Function(String name) _media;
+
+  static Future<Uint8List> _mediaOnThisComputer(String name) =>
+      File('test/trial/media/$name').readAsBytes();
+
   int _token = 0;
   String _validToken = '';
   String? _session;
@@ -65,6 +86,24 @@ class FakeOpenEdx {
       _answerLessonPage(request);
     } else if (path.contains('/handler/')) {
       _answerLessonRequest(request);
+    } else if (path.startsWith('/media/')) {
+      final name = request.uri.pathSegments.last;
+      mediaRequests.add(name);
+      final file = await _media(name);
+      if (breaksOffDownloads) {
+        response.contentLength = file.length;
+        final socket = await response.detachSocket();
+        socket.add(Uint8List.sublistView(file, 0, file.length ~/ 2));
+        await socket.flush();
+        socket.destroy();
+        return;
+      }
+      answerWithMedia(request, file);
+    } else if (path.startsWith('/transcripts/') && hasTranscripts) {
+      // Open to all, like the real address.
+      response.add(
+        utf8.encode(transcript(request.uri.queryParameters['lang'])),
+      );
     } else if (path == '/heard') {
       heardByPages.add(request.uri.query);
     } else if (path == '/learner-submits') {
@@ -73,7 +112,7 @@ class FakeOpenEdx {
       if (_sessionOf(request) == _session) _session = null;
     } else if (path.startsWith('/api/') || path == '/oauth2/login/') {
       if (request.headers.value('authorization') == 'JWT $_validToken') {
-        _answerApp(request);
+        _answerApp(request, body);
       } else {
         response.statusCode = HttpStatus.unauthorized;
         response.write('{"error_code": "token_expired"}');
@@ -110,7 +149,7 @@ class FakeOpenEdx {
     );
   }
 
-  void _answerApp(HttpRequest request) {
+  void _answerApp(HttpRequest request, String body) {
     final response = request.response;
     switch ((request.method, request.uri.path)) {
       case ('GET', '/api/mobile/v1/users/tashi/course_enrollments/'):
@@ -124,8 +163,14 @@ class FakeOpenEdx {
       case ('GET', '/api/mobile/v3/course_info/blocks/')
           when request.uri.queryParameters['course_id'] == courseId &&
               request.uri.queryParameters['username'] == 'tashi':
+        final details = request.uri.queryParameters['student_view_data'];
         response.headers.contentType = ContentType.json;
-        response.write(jsonEncode({'root': 'course', 'blocks': _blocks()}));
+        response.write(
+          jsonEncode({
+            'root': 'course',
+            'blocks': _blocks(withVideos: details == 'video'),
+          }),
+        );
       case ('POST', '/oauth2/login/'):
         webSessions++;
         _session = _valueOf(sessionCookie(webSessions));
@@ -134,6 +179,19 @@ class FakeOpenEdx {
           ..add('set-cookie', 'csrftoken=another; Path=/')
           ..add('set-cookie', 'openedx-language-preference=en; Path=/')
           ..add('set-cookie', sessionCookie(webSessions));
+      case ('POST', '/api/completion/v1/completion-batch'):
+        final sent = body.isEmpty ? null : jsonDecode(body);
+        completionRequests.add(sent);
+        if (sent case {
+          'username': 'tashi',
+          'course_key': courseId,
+          'blocks': final Map<String, Object?> blocks,
+        }) {
+          completed.addAll(blocks.keys);
+          response.write('{"detail": "ok"}');
+        } else {
+          response.statusCode = HttpStatus.badRequest;
+        }
       default:
         response.statusCode = HttpStatus.notFound;
     }
@@ -227,7 +285,7 @@ class FakeOpenEdx {
     pageRequests.add('${request.method} $handler ${response.statusCode}');
   }
 
-  Map<String, Object?> _blocks() {
+  Map<String, Object?> _blocks({bool withVideos = false}) {
     final blocks = <String, Object?>{};
     void add(
       String id,
@@ -240,6 +298,12 @@ class FakeOpenEdx {
       'display_name': name,
       'student_view_url': '$address/xblock/$id',
       'completion': completed.contains(id) ? 1.0 : 0.0,
+      if (withVideos && type == 'video')
+        'student_view_data': videoData(
+          id.split('@').last,
+          address,
+          talkIsAlsoOnYouTube: talkIsAlsoOnYouTube,
+        ),
       if (children.isNotEmpty) 'children': children,
     };
 
@@ -252,9 +316,15 @@ class FakeOpenEdx {
       block('multilingual_text', 'prayer'),
       block('library_content', 'pool'),
       block('openassessment', 'essay'),
+      block('video', 'chant'),
+      block('video', 'interview'),
+      block('video', 'website'),
     ]);
     add(block('html', 'intro'), 'html', 'Introduction');
     add(block('video', 'talk'), 'video', 'Talk');
+    add(block('video', 'chant'), 'video', 'Chant');
+    add(block('video', 'interview'), 'video', 'Interview');
+    add(block('video', 'website'), 'video', 'Website video');
     add(block('multilingual_text', 'prayer'), 'multilingual_text', 'Prayer', [
       block('html', 'tibetan'),
       block('html', 'english'),

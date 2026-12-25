@@ -11,7 +11,7 @@ import '../test/trial/fake_open_edx.dart';
 /// Runs the lesson trial with this phone's real web view, against a pretend
 /// Open edX on the phone itself:
 ///
-///     flutter test integration_test --flavor local
+///     flutter test integration_test/lesson_trial_test.dart --flavor local
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 

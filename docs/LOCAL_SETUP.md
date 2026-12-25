@@ -112,7 +112,7 @@ The screen should say **Server connected**. If it doesn't, check that the addres
 
 ## The sign-in application
 
-Signing in arrives in stage 1, and the lesson trial in stage 0b needs it too. Each server needs an entry that lets this app sign people in. On your local Open edX, one command creates it. Replace `YOUR_ADMIN` with your local admin's username:
+Signing in arrives in stage 1, and the [lesson](trials/lessons.md) and [video](trials/video.md) trials need it too. Each server needs an entry that lets this app sign people in. On your local Open edX, one command creates it. Replace `YOUR_ADMIN` with your local admin's username:
 
 ```bash
 tutor dev run lms ./manage.py lms create_dot_application --public --grant-type password --client-id wb-academy-flutter-local "WB Academy Flutter" YOUR_ADMIN

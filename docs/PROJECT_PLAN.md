@@ -70,7 +70,9 @@ How to run it, and the answers so far: [Trial A](trials/lessons.md).
 - A downloaded video plays in flight mode.
 - The position is remembered, and 80% watched is detected.
 
-We try a community player that supports picture-in-picture, because the official one doesn't appear to. If it isn't reliable, the choice is the official player without picture-in-picture, and we decide that together.
+We planned to try a community player first, because the official one has no picture-in-picture. We compared three of them by reading their code and building them into our app. Then we tried the official player with a small native part of our own instead, which adds picture-in-picture. It works on an Android emulator and an iPad simulator, and a real iPhone still has to show it. We decide together whether to keep it.
+
+How to run it, and the answers so far: [Trial B](trials/video.md).
 
 ## Build steps
 

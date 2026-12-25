@@ -255,7 +255,7 @@ class _LessonScreenState extends State<LessonScreen> {
   Future<void> _askServer() async {
     final agrees = await widget.trial.server.hasCompleted(
       widget.course,
-      widget.lesson,
+      widget.lesson.id,
     );
     _log('The server says ${agrees ? 'complete' : 'not complete'}');
     _result.serverAgrees = agrees;

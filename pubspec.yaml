@@ -20,6 +20,9 @@ dependencies:
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.14.1
   webview_flutter_wkwebview: ^3.27.2
+  # For the video trial, see docs/trials/video.md.
+  path_provider: ^2.1.7
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
@@ -38,3 +41,6 @@ flutter:
     # The lesson trial. Learners never get it.
     - path: assets/trial/
       flavors: [local, staging]
+    # For the video trial's test on a phone.
+    - path: test/trial/media/
+      flavors: [local]

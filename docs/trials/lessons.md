@@ -44,7 +44,7 @@ On Android, run `adb reverse tcp:8000 tcp:8000` first.
 The same pretend server tests the trial by itself in a phone's real web view:
 
 ```bash
-flutter test integration_test --flavor local
+flutter test integration_test/lesson_trial_test.dart --flavor local
 ```
 
 ## Answers
@@ -106,7 +106,7 @@ Also note how Tibetan and dark mode look on real lessons, and the oldest Android
 
 ## When the answers are in
 
-Delete the trial, or move what step 3 will reuse. All of it is here:
+Delete the trial, or move what step 3 will reuse. [The video trial](video.md#when-the-answers-are-in) shares most of these files, so delete both together. All of this one is here:
 
 - `lib/trial`, `test/trial`, `integration_test` and `assets/trial`, with its entry in `pubspec.yaml`
 - `.run/lesson-trial.run.xml`
