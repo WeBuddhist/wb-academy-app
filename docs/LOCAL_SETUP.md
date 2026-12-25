@@ -48,6 +48,12 @@ Flutter asks which one to use. To choose it yourself, add its name to any `flutt
 flutter run --flavor staging -d "iPhone 18 Pro"
 ```
 
+## Run from Android Studio
+
+Install Android Studio's **Flutter** plugin, then open this folder, not the `android` folder inside it. At the top, choose a phone, choose `local`, `staging` or `production`, and press Run. This works for Android and iPhone.
+
+What each version needs is below, including a warning about production. If you prefer commands, they are there too.
+
 ## Run staging or production
 
 ```bash
