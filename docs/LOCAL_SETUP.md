@@ -125,7 +125,7 @@ Everyone uses the same client ID locally, so nobody has to change a setting.
 These are the same checks GitHub runs:
 
 ```bash
-dart format lib test
+dart format lib test integration_test
 ```
 
 ```bash
@@ -135,3 +135,9 @@ flutter analyze
 ```bash
 flutter test
 ```
+
+```bash
+node --test test/trial/lesson_page_test.mjs
+```
+
+The last one tests the script inside lesson pages, and needs [Node](https://nodejs.org).

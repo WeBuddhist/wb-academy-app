@@ -59,3 +59,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // For LessonPagePlugin. The same version Flutter's web view uses.
+    implementation("androidx.webkit:webkit:1.15.0")
+}

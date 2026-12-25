@@ -60,6 +60,8 @@ Two throwaway apps answer the riskiest questions before we build screens. The co
 
 We try the official Flutter web view first. It has no built-in way to add our completion script before the page loads. If that makes completion unreliable, we compare the main community package with a small native addition of our own.
 
+How to run it, and the answers so far: [Trial A](trials/lessons.md).
+
 **Trial B: video.** On the same phones:
 - MP4, HLS and YouTube play, with transcripts, speed, quality and full screen.
 - Picture-in-picture works on both platforms for course videos.

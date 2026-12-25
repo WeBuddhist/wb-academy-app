@@ -6,6 +6,7 @@ import 'package:wb_academy/app.dart';
 import 'package:wb_academy/core/settings/app_settings.dart';
 
 import 'fake_lms.dart';
+import 'wait_for.dart';
 
 void main() {
   late FakeLms lms;
@@ -15,17 +16,6 @@ void main() {
   Future<void> openApp(WidgetTester tester, String version) async {
     startApp(AppSettings.forVersion(version));
     await tester.pump(Duration.zero);
-  }
-
-  /// Gives the app and the fake server real time to talk until [text] shows.
-  Future<void> waitFor(WidgetTester tester, String text) async {
-    for (var i = 0; i < 500 && find.text(text).evaluate().isEmpty; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-      await tester.pump();
-    }
-    expect(find.text(text), findsOneWidget);
   }
 
   testWidgets('learners see the app name and nothing about servers', (

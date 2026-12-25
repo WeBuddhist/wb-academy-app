@@ -6,6 +6,7 @@ class AppSettings {
   const AppSettings._({
     required this.appName,
     required this.server,
+    required this.clientId,
     required this.allowsHttp,
     required this.showsServer,
   });
@@ -21,18 +22,21 @@ class AppSettings {
         server: Uri.parse(
           localServer.isEmpty ? 'http://local.openedx.io:8000' : localServer,
         ),
+        clientId: 'wb-academy-flutter-local',
         allowsHttp: true,
         showsServer: true,
       ),
       'staging' => AppSettings._(
         appName: 'WB Academy Staging',
         server: Uri.parse('https://staging.sherab.org'),
+        clientId: 't4wl2xIDtveBhbB7uqSMGZ2EwTPpx6MEFGAgPyra',
         allowsHttp: false,
         showsServer: true,
       ),
       'production' => AppSettings._(
         appName: 'WB Academy',
         server: Uri.parse('https://webuddhistacademy.com'),
+        clientId: null,
         allowsHttp: false,
         showsServer: false,
       ),
@@ -46,6 +50,14 @@ class AppSettings {
 
   final String appName;
   final Uri server;
+
+  /// Names this app to the server when someone signs in. It is not a secret:
+  /// every installed copy contains it, and it opens nothing without a learner's
+  /// own password.
+  ///
+  /// Production has none until its sign-in application is created, which must
+  /// happen before the beta.
+  final String? clientId;
 
   /// Whether the app may use an unencrypted connection, which an Open edX on
   /// the developer's computer needs.

@@ -24,6 +24,11 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- For files in written assignments. Added for the lesson trial, see docs/trials/lessons.md. -->
+	<key>NSCameraUsageDescription</key>
+	<string>To take a photo or video for a written assignment.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>To record sound with a video for a written assignment.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

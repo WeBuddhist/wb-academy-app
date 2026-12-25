@@ -1,5 +1,7 @@
 import Flutter
 import UIKit
+import WebKit
+import webview_flutter_wkwebview
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -12,5 +14,66 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LessonPagePlugin") {
+      LessonPagePlugin.register(with: registrar)
+    }
+  }
+}
+
+/// What lesson pages need that Flutter's web view can't do.
+///
+/// Part of the lesson trial, see docs/trials/lessons.md. The Android twin is
+/// LessonPagePlugin.kt.
+class LessonPagePlugin: NSObject, FlutterPlugin {
+  private let registrar: FlutterPluginRegistrar
+
+  init(registrar: FlutterPluginRegistrar) {
+    self.registrar = registrar
+  }
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "wb_academy/lesson_page", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(LessonPagePlugin(registrar: registrar), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    let arguments = call.arguments as? [String: Any] ?? [:]
+    switch call.method {
+    case "addScript":
+      guard let id = arguments["webView"] as? Int64, let script = arguments["script"] as? String
+      else { return result(FlutterMethodNotImplemented) }
+      result(addScript(script, toWebView: id))
+    case "setCookie":
+      guard let url = (arguments["url"] as? String).flatMap(URL.init),
+        let cookie = arguments["cookie"] as? String
+      else { return result(FlutterMethodNotImplemented) }
+      setCookie(cookie, for: url, then: result)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  /// Runs `script` before the page's own scripts, on every page and frame
+  /// opened from now on.
+  private func addScript(_ script: String, toWebView id: Int64) -> Bool {
+    guard
+      let webView = FWFWebViewFlutterWKWebViewExternalAPI.webView(
+        forIdentifier: id, withPluginRegistrar: registrar)
+    else { return false }
+    webView.configuration.userContentController.addUserScript(
+      WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+    return true
+  }
+
+  /// Stores a cookie as the server wrote it, and answers once it is in place. A
+  /// page opened before that would look signed out.
+  private func setCookie(_ text: String, for url: URL, then result: @escaping FlutterResult) {
+    let headers = ["Set-Cookie": text]
+    guard let cookie = HTTPCookie.cookies(withResponseHeaderFields: headers, for: url).first else {
+      return result(
+        FlutterError(code: "refused", message: "The web view refused the cookie", details: nil))
+    }
+    WKWebsiteDataStore.default().httpCookieStore.setCookie(cookie) { result(nil) }
   }
 }

@@ -178,7 +178,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 ### Signing in
 
 - Each server has its own sign-in application for this app, separate from the native apps', so it can be switched off alone. It is public and uses the password grant. The app never holds a client secret.
-- Signing in asks for a JWT, sent on every request. Tokens live in the phone's secure storage.
+- Signing in asks for an asymmetric JWT, sent on every request. Renewing it must ask for one again: the server gives no web session for any other kind, so lessons would stop opening. Tokens live in the phone's secure storage.
 - When a token expires, all waiting requests share one renewal and are retried once. If renewal fails, the learner is signed out with a message. If renewal works but the server still answers "not signed in", that means "not allowed" for that one request, and the learner stays signed in.
 - Google and Apple tokens are exchanged with the server for our own token. If no account exists yet, sign-up opens with the known details filled in.
 - The sign-up form is drawn from the fields the server describes, not fixed in the app.
@@ -188,13 +188,23 @@ Learners sign in once after updating, download their videos again, and carry on.
 ### Lessons and completion
 
 - Text, problems, written assignments, Multilingual Text and similar lessons are shown as the web page Open edX already renders. Only video and discussion are native (decision record 0002).
-- The lesson page needs a web session. The app gets one with its token, and renews it when the page answers "not signed in" or redirects to sign-in.
-- Completion is detected from the requests the page itself makes: completion published, problem checked, attempt submitted, or a written assignment's grade page saying it is complete. It is credited to the lesson that made the request, not to whichever lesson is on screen.
-- A lesson's page loads only when the learner opens it. The page counts itself as viewed after a few seconds, even off screen, so loading the next one early would mark it complete unseen.
+- The lesson page needs a web session. The app gets one with its token, copies only the session cookie, unchanged, and keeps it until a page shows it no longer works.
+- A lost web session usually shows as "page not found", the same as a lesson that isn't there. It can also send the page to sign in, sometimes on another site. Either way the app signs in again and reloads once. If that doesn't help, it shows a message.
+- A web session can also be lost while a lesson is open. The app signs in again without reloading, and the failed request is repeated, so a typed answer isn't lost. The open page keeps its own `csrftoken` cookie: if that changes, the server refuses everything the page sends.
+- Completion is detected from the answers to the requests the page itself makes, following the server's own rules (table below). It is credited to the lesson that made the request, not to whichever lesson is on screen, and only once.
+- A lesson's page loads only when the learner opens it. The page counts itself as viewed after a few seconds, even off screen, so loading the next one early would mark it complete unseen. For the same reason, the page stops when the learner leaves it.
 - A Multilingual Text lesson is one lesson. Its translations, which the server lists as children, are not shown as separate lessons.
 - A unit that holds only a library is shown as the lessons inside that library.
 - Links that leave the site open in the browser.
 - The official Flutter web view is tried first. Trial A decides whether it stays.
+
+| Lesson | The server counts it as complete when |
+|---|---|
+| Text, Multilingual Text | its top and bottom have both been on screen, and five seconds have passed |
+| Problem | an answer is graded, right or wrong. "Closed" or "too soon" doesn't count, though it also answers 200 |
+| Written assignment | its final grade is in, which can be days later. Never, if it is worth no points |
+| Drag and drop | the first item is dropped or, where there is a Submit button, an attempt is submitted |
+| Survey, poll | a vote is accepted |
 
 ### Video
 

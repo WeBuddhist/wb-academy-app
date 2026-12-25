@@ -8,7 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// up here, so a test sees the app's real requests and never the internet.
 class FakeLms extends HttpOverrides {
   FakeLms._(this._server) {
-    _server.listen((request) => answer(request));
+    _server.listen((request) {
+      // An idle connection would outlive the test that made it.
+      request.response.persistentConnection = false;
+      answer(request);
+    });
   }
 
   /// Starts a healthy server that stops when the test ends. Call from `setUp`.
