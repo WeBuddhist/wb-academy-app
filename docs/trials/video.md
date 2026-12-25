@@ -65,7 +65,7 @@ We compared three community players by reading their code and building each one 
 
 ### Against the pretend server, 25 December 2026
 
-Android 17 emulator, iPhone 17 simulator and iPad Air simulator (iOS 27.3), with `video_player` 2.14.1.
+Android 17 emulator, iPhone 17 simulator and iPad Air simulator (iOS 27.3), with `video_player` 2.14.1. The device tests of both trials also pass on a real phone, a Nokia 6.1 Plus with Android 10. There the small window opens by itself too, although Android 8 to 11 do that in another way than newer versions.
 
 | Question | Answer |
 |---|---|
@@ -121,7 +121,7 @@ To fill in. We don't know yet which staging course has videos.
 | What happens when a call comes in | | |
 | The screen stays on | | |
 
-Also note the oldest Android phone tried. Android 8 to 11 open the small window in another way than newer ones.
+Also note the oldest Android phone tried.
 
 ## When the answers are in
 
