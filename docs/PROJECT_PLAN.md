@@ -70,7 +70,7 @@ How to run it, and the answers so far: [Trial A](trials/lessons.md).
 - A downloaded video plays in flight mode.
 - The position is remembered, and 80% watched is detected.
 
-We planned to try a community player first, because the official one has no picture-in-picture. We compared three of them by reading their code and building them into our app. Then we tried the official player with a small native part of our own instead, which adds picture-in-picture. It works on a real phone with Android 10 and on a real iPhone, where it still has to show that the window opens by itself. We decide together whether to keep it.
+We planned to try a community player first, because the official one has no picture-in-picture. We compared three of them by reading their code and building them into our app. Then we tried the official player with a small native part of our own instead, which adds picture-in-picture. It works on a real phone with Android 10 and on a real iPhone. We decide together whether to keep it.
 
 How to run it, and the answers so far: [Trial B](trials/video.md).
 

@@ -113,12 +113,12 @@ Two staging courses are enough to try everything. "Test New Xblock" has YouTube 
 |---|---|---|
 | HLS plays | Yes, a public test film whose address was typed in Studio. None of the courses we opened had a video that Open edX itself had turned into HLS | Yes, the same film |
 | MP4 plays | Yes | Yes |
-| YouTube plays, and in full screen | Yes. It stops when the learner leaves the app | It plays. Its full screen is not tried |
+| YouTube plays, and in full screen | Yes. It stops when the learner leaves the app | Yes, and its full screen turns with the phone. It stops when the learner leaves the app |
 | Transcripts follow the video | Yes, in English and Tibetan, and tapping a line goes to that place | Yes, in English and Tibetan. Tapping a line is not tried |
 | The app stays upright after full screen, also after leaving the lesson | Yes, but this phone's auto-rotate was off. Try it once with it on | Yes |
 | 0.5x and 2x speed | Yes | Yes |
 | 360p on a weak connection | 360p plays on good Wi-Fi. A weak connection is not tried | 360p plays on good Wi-Fi. A weak connection is not tried |
-| The small window opens on leaving the app, and its buttons work | Yes. A video paused there is still paused back in the lesson | It opens with its button, and stays open over other apps. Opening by itself is not known yet, see below. Its own buttons are not tried |
+| The small window opens on leaving the app, and its buttons work | Yes. A video paused there is still paused back in the lesson | Yes, also by itself, if the iPhone allows it, see below. Pausing and closing it work |
 | A video reaches 80% in the small window, and the server agrees | Yes | Yes |
 | A downloaded video plays in flight mode | Yes with Wi-Fi and mobile data off. Flight mode itself is not tried | Yes with the internet switched off. A video that isn't downloaded doesn't play then |
 | The position is kept after closing the app | Kept after leaving the lesson. Closing the app is not tried on this phone | Yes |
@@ -128,11 +128,13 @@ Two staging courses are enough to try everything. "Test New Xblock" has YouTube 
 
 This Nokia is the oldest Android phone tried so far.
 
-**Still to try on an iPhone:** swipe up to the home screen while a video plays. The small window should open by itself. When a computer opened another app instead, the video paused and no window came. iOS may only open it when a person leaves the app, but we haven't shown that.
+**An iPhone has its own setting for this**, in Settings, under General, Picture in Picture. With it switched off, the video stops when the learner leaves the app, and only the button in the lesson opens the small window. It was off on the iPhone we tried, so expect questions about it.
 
 Found on the way, for step 3 of the plan:
 
 - **Staging offers an English transcript for videos that have none**, and then answers 404. The server's code adds English to the list without looking for the file. The trial shows "The transcript didn't load (404)", but the real app should treat that answer as "no transcript" and show nothing.
+- **YouTube's full screen on an iPhone has a small window button.** The iPhone draws that full screen, not our app. YouTube forbids a small window, so find a way to switch the button off.
+- **On an iPhone the small window stays open after the learner comes back**, and covers the top of the lesson, with its Back button. Close it then.
 - **Loading needs a sign.** While a video loads, the screen is black and the length says 0:00. On the iPhone this took several seconds.
 - **Downloads are large.** A video of 3 minutes and 15 seconds was 159 MB. Show the size before the download starts. For videos whose address was typed in Studio the server gives one file, no other qualities, and 0 as its size, so the app has to ask the file's own server.
 
