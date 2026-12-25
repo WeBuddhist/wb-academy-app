@@ -87,7 +87,7 @@ We build one step at a time and commit each step before starting the next. Each 
 
 ## Quality
 
-- **On every change:** formatting, code analysis and tests of the app's logic. A failing check blocks the merge.
+- **On every change:** formatting, code analysis and tests of the app's logic. We push straight to `main`, so these run before each push, and GitHub runs them again after it with the Android and iOS builds. If one fails on GitHub, fixing it comes before any new work.
 - **Against staging, before each test build:** a few full runs covering sign-in, completing a lesson, and downloading then playing a video offline.
 - **On real devices, at the end of each step:** the checklist rows, in English and Tibetan, on a phone and a tablet.
 - **Crash reports** (Firebase Crashlytics) are on from the first test build.
@@ -121,7 +121,6 @@ A store can pause a rollout, but it can't put the old app back on someone's phon
 | Task | Needed by |
 |---|---|
 | Install Flutter on each developer's computer | Step 0a |
-| Make GitHub require the checks before anything merges to main | Step 0a, once the checks have run on GitHub |
 | Create the sign-in application on staging, and share its client ID | Step 0b |
 | Create a Firebase project for crash reports | First test build |
 | Register the new builds with Google and Apple sign-in | Step 1 |
