@@ -190,6 +190,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - Text, problems, written assignments, Multilingual Text and similar lessons are shown as the web page Open edX already renders. Only video and discussion are native (decision record 0002).
 - The lesson page needs a web session. The app gets one with its token, and renews it when the page answers "not signed in" or redirects to sign-in.
 - Completion is detected from the requests the page itself makes: completion published, problem checked, attempt submitted, or a written assignment's grade page saying it is complete. It is credited to the lesson that made the request, not to whichever lesson is on screen.
+- A lesson's page loads only when the learner opens it. The page counts itself as viewed after a few seconds, even off screen, so loading the next one early would mark it complete unseen.
 - A Multilingual Text lesson is one lesson. Its translations, which the server lists as children, are not shown as separate lessons.
 - A unit that holds only a library is shown as the lessons inside that library.
 - Links that leave the site open in the browser.
@@ -302,7 +303,7 @@ The Flutter repository has no tests yet. The native apps' tests for enrolment me
 
 ## Further Notes
 
-**Licence.** The repository is public, under Apache 2.0, like the native apps. Translations, icons and scripts we reuse from them are under the same licence.
+**Licence.** The repository is public, under Apache 2.0, like the native apps. Icons and scripts we reuse from them are under the same licence. Translations that come from Open edX are under CC BY-SA 4.0, which asks us to credit them and share our changes to them under the same terms.
 
 **Depends on trials.** The web view and video packages are chosen by trials A and B. If either fails, the matching decisions here change before stage 1.
 
