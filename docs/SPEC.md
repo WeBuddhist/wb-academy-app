@@ -180,6 +180,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - Each server has its own sign-in application for this app, separate from the native apps', so it can be switched off alone. It is public and uses the password grant. The app never holds a client secret.
 - Signing in asks for an asymmetric JWT, sent on every request. Renewing it must ask for one again: the server gives no web session for any other kind, so lessons would stop opening. Tokens live in the phone's secure storage.
 - When a token expires, all waiting requests share one renewal and are retried once. If renewal fails, the learner is signed out with a message. If renewal works but the server still answers "not signed in", that means "not allowed" for that one request, and the learner stays signed in.
+- Every form is sent with its length. Dart leaves it out unless told, and the server then sees an empty form. Only `invalid_grant` means a wrong password; any other refusal is about the app, and says so.
 - Google and Apple tokens are exchanged with the server for our own token. If no account exists yet, sign-up opens with the known details filled in.
 - The sign-up form is drawn from the fields the server describes, not fixed in the app.
 - Apple sign-in is offered on iOS only, because Android would need new backend code.

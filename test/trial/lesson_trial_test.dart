@@ -80,6 +80,18 @@ void main() {
     await waitFor(tester, 'Wrong email or password');
   });
 
+  testWidgets("doesn't blame the password when the server refuses the app", (
+    tester,
+  ) async {
+    openEdx.refusesApp = true;
+    await signIn(tester);
+
+    await waitFor(
+      tester,
+      'The server refused this app: unsupported_grant_type',
+    );
+  });
+
   testWidgets('says when there is no internet', (tester) async {
     lms.online = false;
 

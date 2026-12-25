@@ -73,6 +73,10 @@ Known limits, for step 3 of the plan:
 - If the sign-in is damaged, not just lost, while a written assignment is open, the page can't load its next section until the lesson is opened again. We know this from the code. It should be very rare.
 - A link to another page of our own site is stopped too. We still have to decide where it should open.
 
+### Against staging, 25 December 2026
+
+- **Signing in needs the form's length.** Dart sends a form in pieces without it, and staging then sees an empty form. The pretend server now does the same.
+
 ### Against staging, on real phones
 
 To fill in. The pretend server only knows what we read in Open edX's code, so these are the answers that decide.

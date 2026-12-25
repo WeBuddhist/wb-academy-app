@@ -40,6 +40,9 @@ class FakeOpenEdx {
   /// Whether the server refuses to renew the app's sign-in.
   bool forgetsLearner = false;
 
+  /// Whether the server refuses this app, whoever the learner is.
+  bool refusesApp = false;
+
   /// Makes the learner submit their answer to the open problem.
   bool learnerSubmits = false;
 
@@ -51,7 +54,9 @@ class FakeOpenEdx {
   void expireToken() => _validToken = '';
 
   Future<void> answer(HttpRequest request) async {
-    final body = await utf8.decodeStream(request);
+    final sent = await utf8.decodeStream(request);
+    // Like the real server, sees nothing in a form that doesn't say its length.
+    final body = request.contentLength > 0 ? sent : '';
     final path = request.uri.path;
     final response = request.response;
     if (path == '/oauth2/access_token') {
@@ -81,6 +86,11 @@ class FakeOpenEdx {
 
   void _answerSignIn(Map<String, String> form, HttpResponse response) {
     tokenRequests.add(form);
+    if (form.isEmpty || refusesApp) {
+      response.statusCode = HttpStatus.badRequest;
+      response.write('{"error": "unsupported_grant_type"}');
+      return;
+    }
     final accepted = form['grant_type'] == 'password'
         ? form['password'] == 'correct horse'
         : form['refresh_token'] == 'refresh-$_token' && !forgetsLearner;

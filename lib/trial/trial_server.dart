@@ -221,7 +221,11 @@ class TrialServer {
       // Lesson pages only accept a sign-in that began with an asymmetric JWT.
       form: {...form, 'token_type': 'jwt', 'asymmetric_jwt': 'true'},
     );
-    if (answer.status == HttpStatus.badRequest) return false;
+    if (answer.status == HttpStatus.badRequest) {
+      final error = (jsonDecode(answer.body) as Map)['error'];
+      if (error == 'invalid_grant') return false;
+      throw TrialProblem('The server refused this app: $error');
+    }
     if (answer.status != HttpStatus.ok) {
       throw TrialProblem('The server answered ${answer.status}');
     }
@@ -247,7 +251,10 @@ class TrialServer {
           'x-www-form-urlencoded',
           charset: 'utf-8',
         );
-        request.write(Uri(queryParameters: form).query);
+        final body = utf8.encode(Uri(queryParameters: form).query);
+        // Without its length, Open edX sees an empty form.
+        request.contentLength = body.length;
+        request.add(body);
       }
       final response = await request.close();
       return _Answer(
