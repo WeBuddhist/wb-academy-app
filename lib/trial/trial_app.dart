@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../core/server/https_only.dart';
@@ -16,9 +14,7 @@ void startLessonTrial(AppSettings settings) {
   if (settings.clientId == null) {
     throw ArgumentError('Run the trial with --flavor staging or local');
   }
-  if (!settings.allowsHttp) {
-    HttpOverrides.global = HttpsOnly(HttpOverrides.current);
-  }
+  HttpsOnly.enforce(settings);
   runApp(_TrialApp(Trial(settings)));
 }
 

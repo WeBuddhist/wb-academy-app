@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../settings/app_settings.dart';
+
 /// Refuses unencrypted requests made with Dart's [HttpClient], including
 /// redirects and requests made by packages. Web views and native code follow
 /// Android's and iOS's own rules instead.
@@ -9,7 +11,14 @@ import 'dart:io';
 /// - raw sockets;
 /// - a new isolate, which doesn't inherit this and must set it again.
 class HttpsOnly extends HttpOverrides {
-  HttpsOnly(this._previous);
+  HttpsOnly._(this._previous);
+
+  /// Applies this rule from now on, unless [settings] allows unencrypted
+  /// connections. Call it before the app starts.
+  static void enforce(AppSettings settings) {
+    if (settings.allowsHttp) return;
+    HttpOverrides.global = HttpsOnly._(HttpOverrides.current);
+  }
 
   final HttpOverrides? _previous;
 

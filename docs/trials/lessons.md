@@ -58,10 +58,10 @@ Android 17 emulator and iPhone 18 Pro simulator (iOS 27.3), with `webview_flutte
 | Is Flutter's own web view enough? | Yes, with a small native part of our own on each platform |
 | Why the native part? | On Android, Flutter's own way of setting a cookie changes the characters in Open edX's session cookie, so the server can't read it. The native part also adds our script before the page's own |
 | Does adding the script early matter? | Yes, for a request the page makes at once. Without it, Android missed 1 of 6 and iPhone missed all 6. With it, neither missed any. Real text lessons wait five seconds, so they are less at risk |
-| Why not the community package? | Not tried. Its last stable version is from 2024 and, from reading its code, doesn't build with our Android tools. Only a test version might. Our native part is about 60 lines on each platform |
+| Why not the community package? | Compared on paper only, not tried. Its last stable version is from 2024 and, from reading its code, doesn't build with our Android tools. Only a test version might. Our native part is about 60 lines on each platform |
 | Does the app's sign-in carry into the page? | Yes, on both |
 | Is a lost sign-in renewed unnoticed? | Yes, on both, whether it ended on the server, was missing from the phone or was damaged. This holds when opening a lesson, and when submitting an answer in an open one |
-| Is a lesson counted once? | Yes, also when the page reports a lesson and its translation separately |
+| Is a lesson counted once? | Yes, once each time it is opened, also when the page reports a lesson and its translation separately. The app ignores repeats, so only the list of events shows whether a page reported twice |
 | Can a learner attach a file? | Yes on Android. Not tried on iPhone |
 | Do pop-up questions work? | Yes, on both |
 | Do links stay out of the lesson? | Yes, on both. Opening them in the browser is not built yet |
@@ -70,7 +70,8 @@ Android 17 emulator and iPhone 18 Pro simulator (iOS 27.3), with `webview_flutte
 Known limits, for step 3 of the plan:
 
 - A written assignment worth no points looks complete to the app, but never is on the server.
-- If the sign-in is damaged, not just lost, while a written assignment is open, the page can't load its next section until the lesson is opened again. We know this from the code. It should be very rare.
+- If the sign-in is damaged, not just lost, while a written assignment is open, the page can't load the section it asks for. Trying again should work, because the server also removes the damaged sign-in. We know this from the code and haven't tried it. It should be very rare.
+- A graded written assignment reports itself again each time it is opened, so step 3 must not count it again.
 - A link to another page of our own site is stopped too. We still have to decide where it should open.
 
 ### Against staging, 25 December 2026
@@ -81,11 +82,11 @@ iPhone 17 simulator (iOS 27.3) and Android 17 emulator, with a learner account m
 |---|---|
 | Does signing in work? | Yes, on both. The app must send the form's length: Dart leaves it out, and staging then sees an empty form |
 | Do text and problems open and look right? | Yes, on both, with Tibetan, pictures and buttons. Sound players show, but were not played. See the blank page below |
-| Does each complete once, and does the server agree? | Yes, on both. On a course of about 200 lessons, asking the server took 6 seconds |
+| Does each complete once, and does the server agree? | Yes, on both. The events show one report from each lesson. On a course of about 200 lessons, asking the server took 6 seconds |
 | Does an answer survive a lost sign-in? | Yes, on both, for all three ways of losing it. The learner sees their result as usual |
-| Does a lesson open after a lost sign-in? | Yes, on both. After a damaged sign-in, staging sends the page to its sign-in site, and the app recovers |
+| Does a lesson open after a lost sign-in? | Yes, on both. After a damaged sign-in, staging sends the page to its sign-in site, and the app recovers. The trial looks like a browser to the server. If step 3 gives lesson pages our app's identity, the server should answer 401 instead, so test this again |
 
-**A blank page, not explained yet.** On the iPhone simulator, the first lesson after installing stayed blank for over 15 seconds, although the page had arrived. It still counted as complete. This happened on the first two starts of a new simulator, and not in the nine fresh starts after that. Watch for it on real phones. If it happens there, step 3 must not show or count a lesson before the page is drawn.
+**A blank page, not explained yet.** On the iPhone simulator, the first lesson after installing stayed blank for over 15 seconds, although the page had arrived. The first time, it still counted as complete. This happened on the first two starts of a new simulator, and not in the nine fresh starts after that. Watch for it on real phones. If it happens there, step 3 must not show or count a lesson before the page is drawn.
 
 ### Against staging, on real phones
 
@@ -113,4 +114,7 @@ Delete the trial, or move what step 3 will reuse. All of it is here:
 - `LessonPagePlugin.kt`, its line in `AppActivity.kt`, and `androidx.webkit` in `android/app/build.gradle.kts`
 - `LessonPagePlugin` in `ios/Runner/AppDelegate.swift`
 - The camera and microphone texts in `ios/Runner/Info.plist`
-- The web view and file packages in `pubspec.yaml`
+- The web view, file and `integration_test` packages in `pubspec.yaml`
+- The word `integration_test` in the `dart format` commands, in `.github/workflows/checks.yml` and `docs/LOCAL_SETUP.md`
+
+The pretend server's answers are written by hand, and that hid a sign-in bug. If step 1 or step 3 reuses it, replace them with cleaned-up answers recorded from staging, as the spec asks.

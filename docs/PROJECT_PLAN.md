@@ -60,6 +60,8 @@ Two throwaway apps answer the riskiest questions before we build screens. The co
 
 We try the official Flutter web view first. It has no built-in way to add our completion script before the page loads. If that makes completion unreliable, we compare the main community package with a small native addition of our own.
 
+Without the script in time, some completions were missed, so we chose our own addition. The community package was compared on paper only, because its stable version doesn't seem to build with our Android tools.
+
 How to run it, and the answers so far: [Trial A](trials/lessons.md).
 
 **Trial B: video.** On the same phones:
