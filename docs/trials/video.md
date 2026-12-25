@@ -103,25 +103,33 @@ From reading the player's code, and not tried:
 
 ### Against staging, on real phones
 
-To fill in. We don't know yet which staging course has videos.
+Android: a Nokia 6.1 Plus with Android 10, on 25 December 2026. iPhone: still to do.
+
+Two staging courses are enough to try everything. "Test New Xblock" has YouTube videos, and an HLS video with an English and a Tibetan transcript that we added for this trial. "WeBuddhist Influencer Masterclass - Triratna Edition" has MP4 videos.
 
 | Question | Android | iPhone |
 |---|---|---|
-| HLS plays | | |
-| MP4 plays | | |
-| YouTube plays, and in full screen | | |
-| The app stays upright after full screen, also after leaving the lesson | | |
-| 0.5x and 2x speed | | |
-| 360p on a weak connection | | |
-| The small window opens on leaving the app, and its buttons work | | |
-| A video reaches 80% in the small window, and the server agrees | | |
-| A downloaded video plays in flight mode | | |
-| The position is kept after closing the app | | |
-| What happens when headphones are unplugged | | |
-| What happens when a call comes in | | |
-| The screen stays on | | |
+| HLS plays | Yes, a public test film whose address was typed in Studio. None of the courses we opened had a video that Open edX itself had turned into HLS | |
+| MP4 plays | Yes | |
+| YouTube plays, and in full screen | Yes. It stops when the learner leaves the app | |
+| Transcripts follow the video | Yes, in English and Tibetan, and tapping a line goes to that place | |
+| The app stays upright after full screen, also after leaving the lesson | Yes, but this phone's auto-rotate was off. Try it once with it on | |
+| 0.5x and 2x speed | Yes | |
+| 360p on a weak connection | 360p plays on good Wi-Fi. A weak connection is not tried | |
+| The small window opens on leaving the app, and its buttons work | Yes. A video paused there is still paused back in the lesson | |
+| A video reaches 80% in the small window, and the server agrees | Yes | |
+| A downloaded video plays in flight mode | Yes with Wi-Fi and mobile data off. Flight mode itself is not tried | |
+| The position is kept after closing the app | Kept after leaving the lesson. Closing the app is not tried on this phone | |
+| What happens when headphones are unplugged | Not tried | |
+| What happens when a call comes in | Not tried | |
+| The screen stays on | Yes, 49 seconds of HLS on a phone that turns off after 30 | |
 
-Also note the oldest Android phone tried.
+This Nokia is the oldest Android phone tried so far.
+
+Found on the way, for step 3 of the plan:
+
+- **Staging offers an English transcript for videos that have none**, and then answers 404. The server's code adds English to the list without looking for the file. The trial shows "The transcript didn't load (404)", but the real app should treat that answer as "no transcript" and show nothing.
+- **Downloads are large.** A video of 3 minutes and 15 seconds was 159 MB. Show the size before the download starts. For videos whose address was typed in Studio the server gives one file, no other qualities, and 0 as its size, so the app has to ask the file's own server.
 
 ## When the answers are in
 
