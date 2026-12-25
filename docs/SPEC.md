@@ -209,7 +209,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 
 ### Video
 
-- One player on both platforms for MP4 and HLS, plus a YouTube player. [Trial B](trials/video.md) decides the package. So far that is Flutter's own `video_player` with a small native part of ours for picture-in-picture, and a page of our own around YouTube's player.
+- One player on both platforms for MP4 and HLS, plus a YouTube player. As decided after [Trial B](trials/video.md), that is Flutter's own `video_player` with a small native part of ours for picture-in-picture, and a page of our own around YouTube's player.
 - A downloaded copy always plays before a stream.
 - A video counts as watched at 80%, reported once.
 - Picture-in-picture covers course videos, not YouTube. There is no Chromecast.

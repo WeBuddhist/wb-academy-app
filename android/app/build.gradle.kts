@@ -4,6 +4,9 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Only GitHub has the key for test builds. See docs/TEST_BUILDS.md.
+val uploadKeyFile: String? = System.getenv("ANDROID_UPLOAD_KEY_FILE")
+
 android {
     namespace = "org.webuddhist.academy"
     compileSdk = flutter.compileSdkVersion
@@ -41,11 +44,21 @@ android {
         }
     }
 
+    signingConfigs {
+        if (uploadKeyFile != null) {
+            create("upload") {
+                storeFile = file(uploadKeyFile)
+                storePassword = System.getenv("ANDROID_UPLOAD_KEY_PASSWORD")
+                keyAlias = "upload"
+                keyPassword = System.getenv("ANDROID_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Not store-ready: release builds use the debug key until the
-            // automatic test builds are set up in stage 0c.
-            signingConfig = signingConfigs.getByName("debug")
+            // On a developer's computer the debug key will do. Google Play refuses it.
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }
 }

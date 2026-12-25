@@ -70,7 +70,7 @@ How to run it, and the answers so far: [Trial A](trials/lessons.md).
 - A downloaded video plays in flight mode.
 - The position is remembered, and 80% watched is detected.
 
-We planned to try a community player first, because the official one has no picture-in-picture. We compared three of them by reading their code and building them into our app. Then we tried the official player with a small native part of our own instead, which adds picture-in-picture. It works on a real phone with Android 10 and on a real iPhone. We decide together whether to keep it.
+We planned to try a community player first, because the official one has no picture-in-picture. We compared three of them by reading their code and building them into our app. Then we tried the official player with a small native part of our own instead, which adds picture-in-picture. It works on a real phone with Android 10 and on a real iPhone. We decided on 25 December 2026 to keep it.
 
 How to run it, and the answers so far: [Trial B](trials/video.md).
 
@@ -100,7 +100,7 @@ We build one step at a time and commit each step before starting the next. Each 
 
 ## Releases
 
-GitHub builds the app and sends it to TestFlight and Play internal testing. No release depends on one person's laptop.
+GitHub builds the app and sends it to TestFlight and Play internal testing. No release depends on one person's laptop. How to send one, and how to set it up: [Test builds](TEST_BUILDS.md).
 
 ## Launch
 
