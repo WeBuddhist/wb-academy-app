@@ -6,7 +6,7 @@ A throwaway app that plays real course videos and shows what we learn about each
 
 You need a staging course marked as available on mobile, with at least one uploaded video and one YouTube video, and a learner account that has joined it.
 
-In Android Studio, choose a phone, choose **video-trial** and press Run. Or run:
+Run:
 
 ```bash
 flutter run --flavor staging -t lib/trial/main_video.dart
@@ -142,7 +142,6 @@ Found on the way, for step 3 of the plan:
 
 Both trials share most files, so delete them together, or move what step 3 will reuse. This list adds to the one for [the lesson trial](lessons.md#when-the-answers-are-in):
 
-- `.run/video-trial.run.xml`
 - `SmallWindowPlugin.kt`, its lines in `AppActivity.kt`, and `supportsPictureInPicture` in `AndroidManifest.xml`
 - `SmallWindowPlugin` in `ios/Runner/AppDelegate.swift`
 - `UIBackgroundModes` in `ios/Runner/Info.plist`
