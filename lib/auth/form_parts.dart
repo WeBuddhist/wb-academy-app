@@ -78,16 +78,19 @@ class PasswordField extends StatefulWidget {
   const PasswordField({
     required this.controller,
     required this.enabled,
-    required this.autofillHint,
     required this.decoration,
+    this.isNew = false,
     this.onSubmitted,
     super.key,
   });
 
   final TextEditingController controller;
   final bool enabled;
-  final String autofillHint;
   final InputDecoration decoration;
+
+  /// Whether someone chooses a password here, instead of giving the one they
+  /// have.
+  final bool isNew;
   final VoidCallback? onSubmitted;
 
   @override
@@ -109,7 +112,13 @@ class _PasswordFieldState extends State<PasswordField> {
       enableSuggestions: false,
       smartDashesType: SmartDashesType.disabled,
       smartQuotesType: SmartQuotesType.disabled,
-      autofillHints: [widget.autofillHint],
+      autofillHints: [
+        // For a new password beside a username, an iPhone offers a strong one.
+        // It then clears the field before each letter someone types instead.
+        widget.isNew && Theme.of(context).platform != TargetPlatform.iOS
+            ? AutofillHints.newPassword
+            : AutofillHints.password,
+      ],
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => widget.onSubmitted?.call(),
       decoration: widget.decoration.copyWith(

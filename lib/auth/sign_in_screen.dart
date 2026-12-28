@@ -106,7 +106,6 @@ class _FormState extends State<_Form> {
           PasswordField(
             controller: _password,
             enabled: !state.busy,
-            autofillHint: AutofillHints.password,
             onSubmitted: _signIn,
             decoration: InputDecoration(
               labelText: texts.authorizationSignInPassword,

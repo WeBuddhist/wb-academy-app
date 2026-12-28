@@ -271,7 +271,7 @@ class _QuestionState extends State<_Question> {
         return PasswordField(
           controller: answer,
           enabled: widget.enabled,
-          autofillHint: AutofillHints.newPassword,
+          isNew: true,
           decoration: decoration,
         );
       case SignUpFieldKind.longText:

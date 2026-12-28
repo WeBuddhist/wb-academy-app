@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -200,6 +201,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(longField(goals).hitTestable(), findsOneWidget);
   });
+
+  // Only a real iPhone clears the field, so this checks what the app asks of it.
+  testWidgets(
+    'an iPhone is not asked for a strong password, which clears what is typed',
+    (tester) async {
+      await openSignUpScreen(tester);
+      await waitFor(tester, 'Full Name');
+      await tester.showKeyboard(field('Password'));
+
+      final autofill = tester.testTextInput.setClientArgs!['autofill'] as Map;
+      expect(
+        autofill['hints'],
+        defaultTargetPlatform == TargetPlatform.iOS
+            ? ['password']
+            : ['newPassword'],
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 
   testWidgets('spaces around the answers do no harm, even in the password', (
     tester,
