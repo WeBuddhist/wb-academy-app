@@ -76,13 +76,13 @@ How to run it, and the answers so far: [Trial B](trials/video.md).
 
 ## Build steps
 
-We build one step at a time and commit each step before starting the next. Each step ends with an app testers can install. A step is done when its checklist rows work on both platforms.
+We build one step at a time and commit each step before starting the next. Each step ends with an app we can run and try. We send it to testers once there is enough to test. A step is done when its checklist rows work on both platforms.
 
 | Step | What | Why here |
 |---|---|---|
 | 0a | Empty app that opens on both platforms, local, staging and production versions, a local setup guide, automatic checks | Everything else is built on it |
 | 0b | Trial A: lessons in a web view | Finds the biggest problem first |
-| 0c | Trial B: video, then the first automatic test build | Finds the next biggest |
+| 0c | Trial B: video, and a button on GitHub that makes test builds | Finds the next biggest |
 | 1 | Sign-in, languages, theme | Everything else needs it |
 | 2 | Learn tab and course home | The way into lessons |
 | 3 | Lessons and video | The heart of the app, and the riskiest part |
@@ -96,7 +96,7 @@ We build one step at a time and commit each step before starting the next. Each 
 - **On every change:** formatting, code analysis and tests of the app's logic. We push straight to `main`, so these run before each push, and GitHub runs them again after it with the Android and iOS builds. If one fails on GitHub, fixing it comes before any new work.
 - **Against staging, before each test build:** a few full runs covering sign-in, completing a lesson, and downloading then playing a video offline.
 - **On real devices, at the end of each step:** the checklist rows, in English and Tibetan, on a phone and a tablet.
-- **Crash reports** (Firebase Crashlytics) are on from the first test build.
+- **Crash reports:** we decide before the beta whether to use Firebase Crashlytics.
 
 ## Releases
 
@@ -120,7 +120,7 @@ A store can pause a rollout, but it can't put the old app back on someone's phon
 | A store rejects the browser purchase | Hide Buy on that platform with the switch, then review the store's current rules |
 | The team is new to Flutter | Familiar structure, few packages, small steps |
 | Nobody checks the Tibetan text | Accepted for now. Learners can report mistakes through support |
-| Store privacy forms are out of date | Review both before the beta. They must cover account details and crash reports |
+| Store privacy forms are out of date | Review both before the beta. They must cover account details and, if we use them, crash reports |
 
 ## Things only a person can do
 
@@ -128,7 +128,7 @@ A store can pause a rollout, but it can't put the old app back on someone's phon
 |---|---|
 | Install Flutter on each developer's computer | Step 0a |
 | Create the sign-in application on staging, and share its client ID | Step 0b |
-| Create a Firebase project for crash reports | First test build |
+| Decide on crash reports and, if we want them, create a Firebase project | Beta |
 | Register the new builds with Google and Apple sign-in | Step 1 |
 | Add signing keys and store credentials to GitHub secrets, and keep a safe backup of the Android key | First test build |
 | Add the Buy switch entries in the LMS admin | Step 4 |

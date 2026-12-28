@@ -149,8 +149,8 @@ Learners sign in once after updating, download their videos again, and carry on.
 94. As a developer, I want settings and translations in the repository, so that I can build the app on any computer.
 95. As a developer, I want the staging and live apps side by side on one phone, so that I can test without losing my own app.
 96. As a developer, I want every change tested automatically, so that I find out quickly when I break something.
-97. As a developer, I want crash reports from the first test build, so that I can fix problems testers don't report.
-98. As a tester, I want an installable app after every stage, so that I can check each part as it is built.
+97. As a developer, I want crash reports from the beta on, if we decide to use them, so that I can fix problems testers don't report.
+98. As a tester, I want to install the app once there is enough to test, so that my time isn't wasted on empty screens.
 99. As the product owner, I want one checklist to sign off, so that I know nothing was lost before we replace the old apps.
 100. As a developer, I want to run the app against the backend on my own computer, so that I can work without staging and try backend changes safely.
 
@@ -253,8 +253,8 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 - Settings for all three versions are in the repository.
 - The local version talks to an Open edX running on the developer's own computer. It works from the Android emulator, an Android phone on a cable, and the iPhone simulator with no address to change. A real iPhone needs a tunnel, whose address goes in a personal file that git ignores.
 - Only the local version may use an unencrypted connection. Staging and production refuse one. Signing keys and store credentials are only in GitHub secrets.
-- Crash reports use Firebase Crashlytics. There is no push and no analytics.
-- GitHub checks every change, builds the app, and sends it to TestFlight and Play internal testing.
+- We decide on crash reports before the beta. If we want them, we use Firebase Crashlytics. There is no push and no analytics.
+- GitHub checks every change. When someone asks for a test build, it builds the app and sends it to TestFlight and Play internal testing.
 - The app is built one stage at a time, and each stage is committed before the next begins.
 
 ## Testing Decisions

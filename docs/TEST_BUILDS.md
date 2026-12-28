@@ -15,6 +15,8 @@ If a run fails, start a new one. A repeated run has the same build number, and t
 
 ## Set it up once
 
+**Not done yet.** We do this once there is enough in the app to test.
+
 A person has to do this, because it needs the team's accounts. All secrets go in GitHub, never in a file here, a chat or an email.
 
 ### 1. GitHub
@@ -84,8 +86,10 @@ gh secret set APP_STORE_CONNECT_ISSUER_ID --env test-builds --repo WeBuddhist/wb
 
 ### 5. Firebase, for crash reports
 
+Only if we decide to use crash reports. We decide before the beta.
+
 1. In [Firebase](https://console.firebase.google.com), create a project, with Google Analytics switched off.
 2. Add an Android app and an iOS app, both with the ID `org.webuddhist.academy.staging`.
 3. Download `google-services.json` and `GoogleService-Info.plist`. These two aren't secret: every copy of the app contains them.
 
-**Still to build:** crash reports themselves. They need these two files, and they have to be in before the first test build goes out.
+The app doesn't send crash reports yet. Building that needs these two files.
