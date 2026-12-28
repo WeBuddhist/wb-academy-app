@@ -1,0 +1,254 @@
+{
+ "method": "post",
+ "submit_url": "/api/user/v1/account/registration/",
+ "fields": [
+  {
+   "name": "name",
+   "label": "全名",
+   "type": "text",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "此姓名将显示在所有您获得的证书上。",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "max_length": 255
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "username",
+   "label": "公开用户名",
+   "type": "text",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "您在课程学习中显示的姓名，一旦提交将无法更改。",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "min_length": 2,
+    "max_length": 30
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "email",
+   "label": "邮箱",
+   "type": "email",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "您将以此邮箱登录。",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "min_length": 3,
+    "max_length": 254
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "password",
+   "label": "密码",
+   "type": "password",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "Your password must contain at least 8 characters.",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "min_length": 8,
+    "max_length": 75
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "year_of_birth",
+   "label": "出生年份",
+   "type": "select",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": "",
+   "options": [
+    {
+     "value": "",
+     "name": "--",
+     "default": true
+    },
+    {
+     "value": "2026",
+     "name": "2026",
+     "default": false
+    },
+    {
+     "value": "2025",
+     "name": "2025",
+     "default": false
+    },
+    {
+     "value": "2024",
+     "name": "2024",
+     "default": false
+    }
+   ]
+  },
+  {
+   "name": "level_of_education",
+   "label": "最高受教育程度",
+   "type": "select",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {
+    "required": "选择您已完成的最高学历"
+   },
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": "",
+   "options": [
+    {
+     "value": "",
+     "name": "--",
+     "default": true
+    },
+    {
+     "value": "p",
+     "name": "博士",
+     "default": false
+    },
+    {
+     "value": "m",
+     "name": "硕士",
+     "default": false
+    },
+    {
+     "value": "b",
+     "name": "学士",
+     "default": false
+    },
+    {
+     "value": "a",
+     "name": "肄业证书",
+     "default": false
+    },
+    {
+     "value": "hs",
+     "name": "高中",
+     "default": false
+    },
+    {
+     "value": "jhs",
+     "name": "初中",
+     "default": false
+    },
+    {
+     "value": "el",
+     "name": "小学",
+     "default": false
+    },
+    {
+     "value": "none",
+     "name": "未受正规教育",
+     "default": false
+    },
+    {
+     "value": "other",
+     "name": "其他教育程度",
+     "default": false
+    }
+   ]
+  },
+  {
+   "name": "gender",
+   "label": "性别",
+   "type": "select",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": "",
+   "options": [
+    {
+     "value": "",
+     "name": "--",
+     "default": true
+    },
+    {
+     "value": "m",
+     "name": "男",
+     "default": false
+    },
+    {
+     "value": "f",
+     "name": "女",
+     "default": false
+    },
+    {
+     "value": "o",
+     "name": "其他/不想说",
+     "default": false
+    }
+   ]
+  },
+  {
+   "name": "mailing_address",
+   "label": "邮寄地址",
+   "type": "textarea",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {
+    "required": "输入您的邮寄地址"
+   },
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "goals",
+   "label": "告诉我们您为何对WeBuddhist Academy感兴趣",
+   "type": "textarea",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {
+    "required": "告诉我们你的目标"
+   },
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  }
+ ]
+}

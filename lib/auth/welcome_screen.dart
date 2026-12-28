@@ -7,18 +7,18 @@ import '../core/settings/preferences_cubit.dart';
 import '../l10n/texts.dart';
 import 'server_status.dart';
 import 'sign_in_screen.dart';
+import 'sign_up_screen.dart';
 import 'signed_out_page.dart';
 
 /// The first screen for someone who isn't signed in.
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({required this.settings, super.key});
-
-  final AppSettings settings;
+  const WelcomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final texts = Texts.of(context);
+    final settings = context.read<AppSettings>();
     final language = context.watch<PreferencesCubit>().state.language;
     return SignedOutPage(
       top: Align(
@@ -60,6 +60,11 @@ class WelcomeScreen extends StatelessWidget {
           FilledButton(
             onPressed: () => Navigator.of(context).push(SignInScreen.route()),
             child: Text(texts.coreSignInLogInBtn),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).push(SignUpScreen.route()),
+            child: Text(texts.authorizationSignUpCreateAccountBtn),
           ),
           if (settings.showsServer) ...[
             const SizedBox(height: 24),

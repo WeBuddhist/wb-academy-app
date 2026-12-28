@@ -55,10 +55,20 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
       border: border(colors.outline),
       enabledBorder: border(colors.outline),
       focusedBorder: border(colors.secondary, 2),
+      helperMaxLines: 6,
+      errorMaxLines: 6,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
+        shape: const RoundedRectangleBorder(borderRadius: corners),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        foregroundColor: colors.onSurface,
+        side: BorderSide(color: colors.outline, width: 1.5),
         shape: const RoundedRectangleBorder(borderRadius: corners),
       ),
     ),

@@ -67,12 +67,39 @@ Future<void> _walk(
   await tap(find.byIcon(Icons.language));
   await tap(find.byIcon(Icons.check));
 
+  // Creating an account.
+  final create = find.text(texts.authorizationSignUpCreateAccountBtn);
+  await tester.ensureVisible(create);
+  await tester.tap(create);
+  await waitUntil(tester, () => find.byType(TextField).evaluate().isNotEmpty);
+  await check();
+  await tap(find.text(texts.authorizationSignUpShowFields));
+  await tap(find.byIcon(Icons.arrow_drop_down).first);
+  await tap(find.byIcon(Icons.check));
+  await tap(find.byType(FilledButton));
+  expect(find.text(texts.authorizationSignUpMissing), findsNWidgets(4));
+  await tap(find.byType(BackButton));
+
   await tap(find.text(texts.coreSignInLogInBtn));
   await tap(find.byType(FilledButton));
   expect(
     find.text(texts.authorizationSignInEnterEmailOrUsername),
     findsOneWidget,
   );
+
+  // Asking for a new password.
+  await tap(find.text(texts.authorizationSignInForgotPassBtn));
+  await tap(find.byType(FilledButton));
+  expect(
+    find.text(texts.authorizationErrorInvalidEmailAddress),
+    findsOneWidget,
+  );
+  await tester.enterText(find.byType(TextField), 'tashi@example.org');
+  await tester.ensureVisible(find.byType(FilledButton));
+  await tester.tap(find.byType(FilledButton));
+  await waitFor(tester, texts.authorizationForgotCheckTitle);
+  await check();
+  await tap(find.byType(FilledButton));
 
   await tester.enterText(find.byType(TextField).first, 'tashi');
   await tester.enterText(find.byType(TextField).last, 'wrong');

@@ -45,10 +45,12 @@ To build or change the app, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 This works today:
 
 - **Sign in:** use your email or username, and stay signed in between visits.
+- **Create an account:** the app asks for what our site needs, and signs you in.
+- **Reset your password:** get an email with a link to choose a new one.
 - **Choose a language:** English, Tibetan, Traditional Chinese or Vietnamese. Text that nobody has translated yet shows in English.
 - **Choose a theme:** light, dark, or the same as your phone.
 
-Next come creating an account, signing in with Google or Apple, courses, lessons, video downloads, discussions and certificates. The [plan](docs/PROJECT_PLAN.md#build-steps) has the order.
+Next come signing in with Google or Apple, courses, lessons, video downloads, discussions and certificates. The [plan](docs/PROJECT_PLAN.md#build-steps) has the order.
 
 ## Requirements
 

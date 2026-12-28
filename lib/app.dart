@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'auth/account_repository.dart';
 import 'auth/auth_cubit.dart';
 import 'auth/auth_repository.dart';
 import 'auth/sign_in_screen.dart';
@@ -23,14 +24,17 @@ Future<void> startApp(AppSettings settings) async {
   addTibetanDates();
   addLicences();
   final preferences = await PreferencesCubit.open();
-  final auth = AuthRepository(
-    ServerClient(settings, language: () => preferences.state.language.code),
+  final server = ServerClient(
+    settings,
+    language: () => preferences.state.language.code,
   );
   runApp(
     MultiBlocProvider(
       providers: [
+        RepositoryProvider.value(value: settings),
+        RepositoryProvider(create: (_) => AccountRepository(server)),
         BlocProvider(create: (_) => preferences),
-        BlocProvider(create: (_) => AuthCubit(auth)..open()),
+        BlocProvider(create: (_) => AuthCubit(AuthRepository(server))..open()),
       ],
       child: WbAcademyApp(settings: settings),
     ),
@@ -94,12 +98,14 @@ class _WbAcademyAppState extends State<WbAcademyApp>
           // Whoever signs in or out leaves the screens of before.
           navigator.popUntil((route) => route.isFirst);
           if (state is SignedOut && state.ended) {
-            navigator.push(SignInScreen.route(signInEnded: true));
+            navigator.push(
+              SignInScreen.route(reason: SignInReason.signInEnded),
+            );
           }
         },
         builder: (_, state) => switch (state) {
           AuthOpening() => const Scaffold(),
-          SignedOut() => WelcomeScreen(settings: widget.settings),
+          SignedOut() => const WelcomeScreen(),
           SignedIn(:final learner) => HomeScreen(learner: learner),
         },
       ),

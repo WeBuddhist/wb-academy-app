@@ -51,6 +51,9 @@ class AppSettings {
   final String appName;
   final Uri server;
 
+  /// The page that says what happens with a learner's details.
+  Uri get privacyPage => server.resolve('/privacy');
+
   /// Names this app to the server when someone signs in. It is not a secret:
   /// every installed copy contains it, and it opens nothing without a learner's
   /// own password.

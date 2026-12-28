@@ -1,0 +1,254 @@
+{
+ "method": "post",
+ "submit_url": "/api/user/v1/account/registration/",
+ "fields": [
+  {
+   "name": "name",
+   "label": "Họ và tên",
+   "type": "text",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "Tên này sẽ được sử dụng trên mọi chứng chỉ mà bạn kiếm được.",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "max_length": 255
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "username",
+   "label": "Tên tài khoản công khai",
+   "type": "text",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "Tên sẽ nhận dạng bạn trong các khóa học của bạn. Nó không thể thay đổi sau này.",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "min_length": 2,
+    "max_length": 30
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "email",
+   "label": "Email",
+   "type": "email",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "Đây là những gì bạn sẽ sử dụng để đăng nhập.",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "min_length": 3,
+    "max_length": 254
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "password",
+   "label": "Mật khẩu",
+   "type": "password",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "Your password must contain ít nhất 8 ký tự.",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "min_length": 8,
+    "max_length": 75
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "year_of_birth",
+   "label": "Năm sinh",
+   "type": "select",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": "",
+   "options": [
+    {
+     "value": "",
+     "name": "--",
+     "default": true
+    },
+    {
+     "value": "2026",
+     "name": "2026",
+     "default": false
+    },
+    {
+     "value": "2025",
+     "name": "2025",
+     "default": false
+    },
+    {
+     "value": "2024",
+     "name": "2024",
+     "default": false
+    }
+   ]
+  },
+  {
+   "name": "level_of_education",
+   "label": "Trình độ học vấn cao nhất đã hoàn thành",
+   "type": "select",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {
+    "required": "Chọn trình độ học vấn cao nhất mà bạn đã hoàn thành"
+   },
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": "",
+   "options": [
+    {
+     "value": "",
+     "name": "--",
+     "default": true
+    },
+    {
+     "value": "p",
+     "name": "tiến sĩ",
+     "default": false
+    },
+    {
+     "value": "m",
+     "name": "Bằng thạc sĩ hoặc chuyên nghiệp",
+     "default": false
+    },
+    {
+     "value": "b",
+     "name": "Bằng cử nhân",
+     "default": false
+    },
+    {
+     "value": "a",
+     "name": "bằng cao đẳng",
+     "default": false
+    },
+    {
+     "value": "hs",
+     "name": "Trường trung học cơ sở",
+     "default": false
+    },
+    {
+     "value": "jhs",
+     "name": "Trung học cơ sở/trung học cơ sở/trung học cơ sở",
+     "default": false
+    },
+    {
+     "value": "el",
+     "name": "Trường tiểu học/tiểu học",
+     "default": false
+    },
+    {
+     "value": "none",
+     "name": "Không có giáo dục chính quy",
+     "default": false
+    },
+    {
+     "value": "other",
+     "name": "Giáo dục khác",
+     "default": false
+    }
+   ]
+  },
+  {
+   "name": "gender",
+   "label": "Giới tính",
+   "type": "select",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": "",
+   "options": [
+    {
+     "value": "",
+     "name": "--",
+     "default": true
+    },
+    {
+     "value": "m",
+     "name": "Nam giới",
+     "default": false
+    },
+    {
+     "value": "f",
+     "name": "Nữ giới",
+     "default": false
+    },
+    {
+     "value": "o",
+     "name": "Khác/Không muốn nói",
+     "default": false
+    }
+   ]
+  },
+  {
+   "name": "mailing_address",
+   "label": "Địa chỉ gửi thư",
+   "type": "textarea",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {
+    "required": "Nhập địa chỉ gửi thư của bạn"
+   },
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "goals",
+   "label": "Hãy cho chúng tôi biết lý do bạn quan tâm đến WeBuddhist Academy",
+   "type": "textarea",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {
+    "required": "Hãy cho chúng tôi biết mục tiêu của bạn"
+   },
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  }
+ ]
+}

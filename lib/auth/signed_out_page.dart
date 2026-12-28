@@ -2,10 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/brand.dart';
 
-/// The layout of every screen for someone who isn't signed in: [top] stays at
-/// the top, and [child] is in the middle and scrolls if it doesn't fit.
+/// The layout of every screen for someone who isn't signed in: [top], a back
+/// button if not said otherwise, stays at the top. [child] is in the middle and
+/// scrolls if it doesn't fit.
 class SignedOutPage extends StatelessWidget {
-  const SignedOutPage({required this.top, required this.child, super.key});
+  const SignedOutPage({
+    this.top = const Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: BackButton(),
+    ),
+    required this.child,
+    super.key,
+  });
 
   final Widget top;
   final Widget child;

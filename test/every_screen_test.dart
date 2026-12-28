@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'easy_to_tap.dart';
 import 'real_fonts.dart';
 import 'walk_every_screen.dart';
 
@@ -20,10 +21,7 @@ void main() {
         'everything fits',
         screen: screen,
         textScale: textScale,
-        check: (tester) async {
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        },
+        check: expectEasyToTap,
       );
     });
   }

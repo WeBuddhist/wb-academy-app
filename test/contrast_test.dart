@@ -13,7 +13,7 @@ void main() {
     'text is easy to read',
     // Large enough that nothing scrolls: text that is half scrolled away can't
     // be measured.
-    screen: const Size(1024, 768),
+    screen: const Size(1024, 4000),
     textScale: 1,
     check: (tester) =>
         expectLater(tester, meetsGuideline(textContrastGuideline)),

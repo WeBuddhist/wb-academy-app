@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../easy_to_tap.dart';
 import '../fake_accounts.dart';
 import '../fake_lms.dart';
 import '../open_app.dart';
+import '../voice_over.dart';
 import '../wait_for.dart';
 import 'sign_in_steps.dart';
 
@@ -128,6 +130,39 @@ void main() {
     expect(find.text('Sign in'), findsOneWidget);
   });
 
+  testWidgets('a screen reader on an iPhone says what is wrong', (
+    tester,
+  ) async {
+    useVoiceOver(tester);
+    await openSignInScreen(tester);
+    await signIn(tester, username: '', password: '');
+    await tester.pump();
+    expect(announced(tester), ['Enter your email or username']);
+    await signIn(tester, password: '');
+    await tester.pump();
+    expect(announced(tester), ['Enter your password']);
+
+    await signIn(tester, password: 'wrong');
+    await waitFor(tester, 'Wrong email, username or password');
+    await tester.pump();
+    expect(announced(tester), ['Wrong email, username or password']);
+  });
+
+  testWidgets('the keyboard leaves a visible password as it was typed', (
+    tester,
+  ) async {
+    await openSignInScreen(tester);
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pump();
+    await tester.showKeyboard(find.widgetWithText(TextField, 'Password'));
+
+    final keyboard = tester.testTextInput.setClientArgs!;
+    expect(keyboard['smartQuotesType'], '0');
+    expect(keyboard['smartDashesType'], '0');
+    expect(keyboard['autocorrect'], isFalse);
+    expect(keyboard['enableSuggestions'], isFalse);
+  });
+
   testWidgets('a learner can see the password they typed', (tester) async {
     await openSignInScreen(tester);
     bool hidden() => tester
@@ -205,8 +240,7 @@ void main() {
 
       Future<void> check() async {
         expect(tester.takeException(), isNull);
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectEasyToTap(tester);
       }
 
       Future<void> tap(Finder finder) async {

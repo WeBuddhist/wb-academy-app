@@ -1,0 +1,254 @@
+{
+ "method": "post",
+ "submit_url": "/api/user/v1/account/registration/",
+ "fields": [
+  {
+   "name": "name",
+   "label": "Full Name",
+   "type": "text",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "This name will be used on any certificates that you earn.",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "max_length": 255
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "username",
+   "label": "Public Username",
+   "type": "text",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "The name that will identify you in your courses. It cannot be changed later.",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "min_length": 2,
+    "max_length": 30
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "email",
+   "label": "Email",
+   "type": "email",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "This is what you will use to login.",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "min_length": 3,
+    "max_length": 254
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "password",
+   "label": "Password",
+   "type": "password",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "Your password must contain at least 8 characters.",
+   "exposed": true,
+   "required": true,
+   "restrictions": {
+    "min_length": 8,
+    "max_length": 75
+   },
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "year_of_birth",
+   "label": "Year of birth",
+   "type": "select",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": "",
+   "options": [
+    {
+     "value": "",
+     "name": "--",
+     "default": true
+    },
+    {
+     "value": "2026",
+     "name": "2026",
+     "default": false
+    },
+    {
+     "value": "2025",
+     "name": "2025",
+     "default": false
+    },
+    {
+     "value": "2024",
+     "name": "2024",
+     "default": false
+    }
+   ]
+  },
+  {
+   "name": "level_of_education",
+   "label": "Highest level of education completed",
+   "type": "select",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {
+    "required": "Select the highest level of education you have completed"
+   },
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": "",
+   "options": [
+    {
+     "value": "",
+     "name": "--",
+     "default": true
+    },
+    {
+     "value": "p",
+     "name": "Doctorate",
+     "default": false
+    },
+    {
+     "value": "m",
+     "name": "Master's or professional degree",
+     "default": false
+    },
+    {
+     "value": "b",
+     "name": "Bachelor's degree",
+     "default": false
+    },
+    {
+     "value": "a",
+     "name": "Associate degree",
+     "default": false
+    },
+    {
+     "value": "hs",
+     "name": "Secondary/high school",
+     "default": false
+    },
+    {
+     "value": "jhs",
+     "name": "Junior secondary/junior high/middle school",
+     "default": false
+    },
+    {
+     "value": "el",
+     "name": "Elementary/primary school",
+     "default": false
+    },
+    {
+     "value": "none",
+     "name": "No formal education",
+     "default": false
+    },
+    {
+     "value": "other",
+     "name": "Other education",
+     "default": false
+    }
+   ]
+  },
+  {
+   "name": "gender",
+   "label": "Gender",
+   "type": "select",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {},
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": "",
+   "options": [
+    {
+     "value": "",
+     "name": "--",
+     "default": true
+    },
+    {
+     "value": "m",
+     "name": "Male",
+     "default": false
+    },
+    {
+     "value": "f",
+     "name": "Female",
+     "default": false
+    },
+    {
+     "value": "o",
+     "name": "Other/Prefer Not to Say",
+     "default": false
+    }
+   ]
+  },
+  {
+   "name": "mailing_address",
+   "label": "Mailing address",
+   "type": "textarea",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {
+    "required": "Enter your mailing address"
+   },
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  },
+  {
+   "name": "goals",
+   "label": "Tell us why you're interested in WeBuddhist Academy",
+   "type": "textarea",
+   "defaultValue": "",
+   "placeholder": "",
+   "instructions": "",
+   "exposed": false,
+   "required": false,
+   "restrictions": {},
+   "errorMessages": {
+    "required": "Tell us your goals"
+   },
+   "supplementalLink": "",
+   "supplementalText": "",
+   "loginIssueSupportLink": ""
+  }
+ ]
+}

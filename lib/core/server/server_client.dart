@@ -18,6 +18,7 @@ class TokensRefused implements Exception {
 }
 
 /// Talks to Open edX as the learner who is signed in, and keeps them signed in.
+/// Also asks for what someone can have without signing in.
 class ServerClient {
   ServerClient(this._settings, {required String Function() language})
     : _connection = ServerConnection(_settings.server, language: language);
@@ -85,6 +86,14 @@ class ServerClient {
       _ => throw ServerFailure.other,
     };
   }
+
+  /// Sends what anyone may ask, such as for a new account, and returns the
+  /// answer whatever its status. Throws [ServerFailure] if there is none.
+  Future<ServerAnswer> sendAsVisitor(
+    String method,
+    String path, {
+    Map<String, String>? form,
+  }) => _connection.send(method, path, form: form);
 
   Future<ServerAnswer> _sendAs(SignInTokens tokens, String path) => _connection
       .send('GET', path, headers: {'Authorization': 'JWT ${tokens.access}'});

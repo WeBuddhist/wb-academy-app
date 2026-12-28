@@ -2,12 +2,27 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-/// The part of Open edX that signs learners in, with one account: Tashi, whose
-/// password is `correct horse`.
+/// The part of Open edX that knows learners. It begins with one account: Tashi,
+/// whose password is `correct horse`.
 ///
 /// It is as strict as the real server, so a mistake there shows up here. Its
 /// answers were compared with staging's on 28 December 2026.
 class FakeAccounts {
+  final _accounts = [
+    (
+      username: 'tashi',
+      email: 'tashi@example.org',
+      password: 'correct horse',
+      name: 'Tashi Dolma བཀྲ་ཤིས།',
+    ),
+  ];
+
+  /// The sign-up form, if it should differ from staging's.
+  List<Map<String, Object?>>? signUpFields;
+
+  /// The forms sent to make an account, in order.
+  final signUps = <Map<String, String>>[];
+
   /// The forms sent to the sign-in address, in order.
   final tokenRequests = <Map<String, String>>[];
 
@@ -17,6 +32,14 @@ class FakeAccounts {
   /// The address of each request and the language it asked for. Leaves out the
   /// check for testers, which isn't a request of the app itself.
   final languages = <(String, String?)>[];
+
+  /// The addresses that asked for an email to reset their password.
+  final passwordResets = <String>[];
+
+  /// Whether the server had too many requests for a reset or a new account. It
+  /// allows one reset a minute and sixty new accounts a week for each internet
+  /// connection, and two resets an hour for each address.
+  bool hadTooMany = false;
 
   /// How many requests were answered for the signed-in learner.
   int visits = 0;
@@ -33,6 +56,7 @@ class FakeAccounts {
   /// Holds back the answers to requests for a new token until it completes.
   Completer<void>? holdsTokens;
 
+  ({String username, String email, String password, String name})? _signedIn;
   int _token = 0;
   String _validToken = '';
   String _refreshToken = '';
@@ -64,6 +88,30 @@ class FakeAccounts {
       case '/oauth2/revoke_token/':
         revoked.add(form['token'] ?? '');
         if (form['token'] == _refreshToken) forgetsLearner = true;
+      case '/user_api/v1/account/registration/':
+        response.write(
+          jsonEncode({
+            'fields': _signUpFields(request.headers.value('accept-language')),
+          }),
+        );
+      case '/api/user/v1/account/registration/':
+        signUps.add(form);
+        final (:status, :body) = _newAccount(form);
+        response
+          ..statusCode = status
+          ..write(jsonEncode(body));
+      case '/password_reset/':
+        if (hadTooMany) {
+          response.statusCode = HttpStatus.forbidden;
+          response.write(
+            '{"success": false, "value": "Your previous request is in '
+            'progress, please try again in a few moments."}',
+          );
+        } else {
+          // The same answer whether or not someone has this address.
+          passwordResets.add(form['email'] ?? '');
+          response.write('{"success": true, "value": "<h2>Done</h2>"}');
+        }
       case '/api/mobile/v1/my_user_info':
         if (allowsLearner &&
             _validToken.isNotEmpty &&
@@ -83,22 +131,91 @@ class FakeAccounts {
     await response.close();
   }
 
+  List<Object?> _signUpFields(String? language) {
+    if (signUpFields case final fields?) return fields;
+    final form = File('test/sign_up_forms/$language.json').readAsStringSync();
+    return (jsonDecode(form) as Map)['fields'] as List<Object?>;
+  }
+
+  ({int status, Map<String, Object?> body}) _newAccount(
+    Map<String, String> form,
+  ) {
+    if (hadTooMany) {
+      return (status: 403, body: {'error_code': 'forbidden-request'});
+    }
+    List<Object?> says(String message) => [
+      {'user_message': message},
+    ];
+    // Drops the spaces around every answer, even around a password.
+    String sent(String name) => (form[name] ?? '').trim();
+
+    // Looks for these before anything else.
+    final taken = {
+      if (_accounts.any((account) => account.email == sent('email')))
+        'email': says('This email is already associated with an account'),
+      if (_accounts.any((account) => account.username == sent('username')))
+        'username': says('It looks like this username is already taken'),
+    };
+    if (taken.isNotEmpty) {
+      return (
+        status: 409,
+        body: {...taken, 'error_code': 'duplicate-email-username'},
+      );
+    }
+    final wrong = {
+      if (!RegExp(r'^[\w-]{2,30}$').hasMatch(sent('username')))
+        'username': says('Usernames can only contain letters and numerals'),
+      if (!sent('email').contains('@'))
+        'email': says('A properly formatted e-mail is required'),
+      if (sent('password').length < 8)
+        'password': says('This password is too short.'),
+      if (sent('password') == 'password')
+        'password': says('This password is too common.'),
+      if (sent('name').isEmpty)
+        'name': says('Your legal name must be a minimum of one character long'),
+      if (sent('goals') == '?') 'goals': says('Tell us a little more'),
+      for (final field in signUpFields ?? <Map<String, Object?>>[])
+        if (field['required'] == true && sent('${field['name']}').isEmpty)
+          '${field['name']}': says('You are missing this'),
+    };
+    if (wrong.isNotEmpty) {
+      return (status: 400, body: {...wrong, 'error_code': 'validation-error'});
+    }
+    _accounts.add((
+      username: sent('username'),
+      email: sent('email'),
+      password: sent('password'),
+      name: sent('name'),
+    ));
+    return (status: 200, body: {'success': true});
+  }
+
   ({int status, String body}) _newTokens(Map<String, String> form) {
     if (form['client_id'] == null ||
         form['token_type'] != 'jwt' ||
         form['asymmetric_jwt'] != 'true') {
       return (status: 400, body: '{"error": "unsupported_grant_type"}');
     }
-    final accepted = form['grant_type'] == 'password'
-        ? {'tashi', 'tashi@example.org'}.contains(form['username']) &&
-              form['password'] == 'correct horse'
-        : form['refresh_token'] == _refreshToken && !forgetsLearner;
-    if (!accepted) return (status: 400, body: '{"error": "invalid_grant"}');
+    if (form['grant_type'] == 'password') {
+      _signedIn = _accounts
+          .where(
+            (account) =>
+                {account.username, account.email}.contains(form['username']) &&
+                account.password == form['password'],
+          )
+          .firstOrNull;
+    } else if (form['refresh_token'] != _refreshToken || forgetsLearner) {
+      _signedIn = null;
+    }
+    final learner = _signedIn;
+    if (learner == null) {
+      return (status: 400, body: '{"error": "invalid_grant"}');
+    }
     _token++;
     forgetsLearner = false;
     final claims = {
-      'preferred_username': 'tashi',
-      'name': 'Tashi Dolma བཀྲ་ཤིས།',
+      'preferred_username': learner.username,
+      'name': learner.name,
       'version': _token,
     };
     // A JWT leaves out the padding at the end.

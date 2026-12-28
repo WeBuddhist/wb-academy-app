@@ -1,9 +1,24 @@
 {
   "@@locale": "en",
+  "authorizationErrorInvalidEmailAddress": "Invalid email address",
+  "authorizationForgotCheckDescription": "We have sent password recovery instructions to your email",
+  "authorizationForgotCheckTitle": "Check your email",
+  "authorizationForgotDescription": "Please enter your log-in or recovery email address below and we will send you an email with instructions.",
+  "authorizationForgotRequest": "Reset password",
+  "authorizationForgotTitle": "Forgot password",
+  "authorizationForgotTooManyTries": "Please wait a minute, then try again. You can get two emails an hour.",
+  "@authorizationForgotTooManyTries": {
+    "description": "Shown when the server refuses another email to reset a password. It sends one a minute to each internet connection and two an hour to each address."
+  },
+  "authorizationSignInAccountReady": "Your account is ready. Please sign in.",
+  "@authorizationSignInAccountReady": {
+    "description": "Shown when an account was made but the app could not sign in to it by itself."
+  },
   "authorizationSignInAppRefused": "This app can't sign in to the server right now",
   "@authorizationSignInAppRefused": {
     "description": "Shown when the server refuses the app itself, whoever the learner is."
   },
+  "authorizationSignInEmail": "Email",
   "authorizationSignInEmailOrUsername": "Email or username",
   "authorizationSignInEnded": "Your sign-in has ended. Please sign in again.",
   "@authorizationSignInEnded": {
@@ -17,13 +32,10 @@
   "@authorizationSignInEnterPassword": {
     "description": "Shown under the field when it was left empty."
   },
+  "authorizationSignInForgotPassBtn": "Forgot password?",
   "authorizationSignInHidePassword": "Hide password",
   "@authorizationSignInHidePassword": {
     "description": "Read aloud by screen readers for the eye button."
-  },
-  "authorizationSignInInProgress": "Signing in",
-  "@authorizationSignInInProgress": {
-    "description": "Read aloud by screen readers while the learner waits."
   },
   "authorizationSignInPassword": "Password",
   "authorizationSignInTooManyTries": "Too many tries. Wait a minute, then try again",
@@ -35,13 +47,48 @@
   "@authorizationSignInWrongPassword": {
     "description": "Shown when sign-in is refused."
   },
+  "authorizationSignUpCreateAccountBtn": "Create account",
+  "authorizationSignUpHideFields": "Hide optional fields",
+  "authorizationSignUpMissing": "Please fill this in",
+  "@authorizationSignUpMissing": {
+    "description": "Shown under a field of the sign-up form that was left empty."
+  },
+  "authorizationSignUpShowFields": "Show optional fields",
+  "authorizationSignUpSubtitle": "Create an account to start learning today!",
+  "authorizationSignUpTooLong": "Use no more than {count} characters",
+  "@authorizationSignUpTooLong": {
+    "description": "Shown under a field of the sign-up form.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authorizationSignUpTooManyTries": "Too many tries. Please try again later",
+  "@authorizationSignUpTooManyTries": {
+    "description": "Shown when the server takes no more new accounts from this internet connection. It can last for days."
+  },
+  "authorizationSignUpTooShort": "Use at least {count} characters",
+  "@authorizationSignUpTooShort": {
+    "description": "Shown under a field of the sign-up form.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "authorizationStartupInfoMessage": "Buddhist studies, Tibetan language, and global skills made accessible anywhere.",
+  "coreAccessibilityPleaseWait": "Please wait",
+  "@coreAccessibilityPleaseWait": {
+    "description": "Read aloud by screen readers while the app sends something."
+  },
   "coreAccessibilityShowPassword": "Show password",
   "coreAlertCancel": "Cancel",
   "coreAlertLogout": "Log out",
   "coreErrorSlowOrNoInternetConnection": "Slow or no internet connection",
   "coreErrorUnknownError": "Something went wrong",
   "coreSignInLogInBtn": "Sign in",
+  "coreViewSnackbarTryAgainBtn": "Try Again",
   "learnHello": "Hello, {name}",
   "@learnHello": {
     "description": "Greets the learner by name.",
@@ -53,6 +100,7 @@
   },
   "profileLogoutAlertText": "Are you sure you want to log out?",
   "profileLogoutAlertTitle": "Confirm log out",
+  "profilePrivacy": "Privacy policy",
   "profileSettingsLanguageTitle": "Language",
   "@profileSettingsLanguageTitle": {
     "description": "Names the setting for the language of the app."
