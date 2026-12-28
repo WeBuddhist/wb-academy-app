@@ -1,0 +1,175 @@
+import 'dart:async';
+
+import '../settings/app_settings.dart';
+import 'server_connection.dart';
+import 'sign_in_tokens.dart';
+import 'token_store.dart';
+
+/// The server refused to give tokens. [reason] is its own short code, such as
+/// `invalid_grant`, if it gave one.
+class TokensRefused implements Exception {
+  const TokensRefused(this.status, this.reason);
+
+  final int status;
+  final String? reason;
+
+  /// Whether the server refuses the learner, and not this app or everyone.
+  bool get isAboutLearner => reason == 'invalid_grant';
+}
+
+/// Talks to Open edX as the learner who is signed in, and keeps them signed in.
+class ServerClient {
+  ServerClient(this._settings)
+    : _connection = ServerConnection(_settings.server);
+
+  final AppSettings _settings;
+  final ServerConnection _connection;
+  final _store = TokenStore();
+  final _ended = StreamController<void>.broadcast();
+
+  SignInTokens? _tokens;
+  Future<void>? _renewal;
+
+  /// Changes when someone starts to sign in, gives up or logs out. Whatever
+  /// the server still answers to an earlier attempt is then too late.
+  Object _attempt = Object();
+
+  /// Tells when the learner's sign-in has ended without them logging out.
+  Stream<void> get signInEnded => _ended.stream;
+
+  /// Finds out who was signed in when the app was last open, if anyone.
+  Future<SignInTokens?> restore() async => _tokens = await _store.read();
+
+  /// Signs in with [proof], such as a username and password.
+  ///
+  /// Throws [TokensRefused] or [ServerFailure]. It is
+  /// [ServerFailure.signedOut] if this attempt was given up meanwhile.
+  Future<SignInTokens> signIn(Map<String, String> proof) async {
+    final attempt = _attempt = Object();
+    final tokens = await _requestTokens(proof);
+    if (!identical(attempt, _attempt)) {
+      unawaited(_revoke(tokens));
+      throw ServerFailure.signedOut;
+    }
+    _tokens = tokens;
+    await _store.write(tokens);
+    return tokens;
+  }
+
+  /// Gives up a [signIn] that is still waiting. Afterwards it does nothing.
+  void cancelSignIn() => _attempt = Object();
+
+  /// Works without internet too. The server is told if it can be reached.
+  Future<void> signOut() async {
+    final tokens = _tokens;
+    await _forget();
+    if (tokens != null) unawaited(_revoke(tokens));
+  }
+
+  /// Asks the server for [path] and returns the JSON of its answer.
+  ///
+  /// Throws [ServerFailure]. An expired sign-in is renewed first, and requests
+  /// that find it expired together share that renewal.
+  Future<Object?> get(String path) async {
+    final used = _tokens;
+    if (used == null) throw ServerFailure.signedOut;
+    var answer = await _sendAs(used, path);
+    if (answer.status == 401) {
+      final renewed = await _renewed(used);
+      answer = await _sendAs(renewed, path);
+    }
+    return switch (answer.status) {
+      200 => answer.json ?? (throw ServerFailure.other),
+      // Also what the server answers to a learner it knows but doesn't allow.
+      401 || 403 => throw ServerFailure.notAllowed,
+      _ => throw ServerFailure.other,
+    };
+  }
+
+  Future<ServerAnswer> _sendAs(SignInTokens tokens, String path) => _connection
+      .send('GET', path, headers: {'Authorization': 'JWT ${tokens.access}'});
+
+  /// What to use instead of [expired], for the same learner.
+  Future<SignInTokens> _renewed(SignInTokens expired) async {
+    if (identical(_tokens, expired)) {
+      final renewal = _renewal ??= _renew(expired);
+      try {
+        await renewal;
+      } finally {
+        if (identical(_renewal, renewal)) _renewal = null;
+      }
+    }
+    final tokens = _tokens;
+    if (tokens == null || tokens.username != expired.username) {
+      throw ServerFailure.signedOut;
+    }
+    return tokens;
+  }
+
+  Future<void> _renew(SignInTokens expired) async {
+    final SignInTokens renewed;
+    try {
+      renewed = await _requestTokens({
+        'grant_type': 'refresh_token',
+        'refresh_token': expired.refresh,
+      });
+    } on TokensRefused catch (refusal) {
+      if (!refusal.isAboutLearner) throw ServerFailure.other;
+      if (identical(_tokens, expired)) {
+        await _forget();
+        _ended.add(null);
+      }
+      throw ServerFailure.signedOut;
+    }
+    if (!identical(_tokens, expired)) {
+      // The learner logged out meanwhile.
+      unawaited(_revoke(renewed));
+      throw ServerFailure.signedOut;
+    }
+    _tokens = renewed;
+    await _store.write(renewed);
+  }
+
+  Future<void> _forget() async {
+    cancelSignIn();
+    _tokens = null;
+    _renewal = null;
+    await _store.clear();
+  }
+
+  Future<void> _revoke(SignInTokens tokens) async {
+    try {
+      await _connection.send(
+        'POST',
+        '/oauth2/revoke_token/',
+        form: {
+          'token': tokens.refresh,
+          'token_type_hint': 'refresh_token',
+          'client_id': ?_settings.clientId,
+        },
+      );
+    } on ServerFailure {
+      // The phone has forgotten it already.
+    }
+  }
+
+  Future<SignInTokens> _requestTokens(Map<String, String> proof) async {
+    final answer = await _connection.send(
+      'POST',
+      '/oauth2/access_token',
+      form: {
+        ...proof,
+        'client_id': ?_settings.clientId,
+        // Lesson pages only accept a sign-in that began with an asymmetric JWT.
+        'token_type': 'jwt',
+        'asymmetric_jwt': 'true',
+      },
+    );
+    final json = answer.json;
+    if (answer.status != 200) {
+      final reason = json is Map ? json['error'] : null;
+      throw TokensRefused(answer.status, reason is String ? reason : null);
+    }
+    return SignInTokens.fromJson(json) ?? (throw ServerFailure.other);
+  }
+}

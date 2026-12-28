@@ -179,7 +179,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 
 - Each server has its own sign-in application for this app, separate from the native apps', so it can be switched off alone. It is public and uses the password grant. The app never holds a client secret.
 - Signing in asks for an asymmetric JWT, sent on every request. Renewing it must ask for one again: the server gives no web session for a symmetric one, so lessons would stop opening. Tokens live in the phone's secure storage.
-- When a token expires, all waiting requests share one renewal and are retried once. If renewal fails, the learner is signed out with a message. If renewal works but the server still answers "not signed in", that means "not allowed" for that one request, and the learner stays signed in.
+- When a token expires, all waiting requests share one renewal and are retried once. If the server says the sign-in has ended, the learner is signed out with a message. Any other trouble, such as no internet or a mistake on the server, signs nobody out. One case can't be told apart: a renewal token works once, so if the server's answer gets lost on the way, the learner has to sign in again. If renewal works but the server still answers "not signed in", that means "not allowed" for that one request, and the learner stays signed in.
 - Every form is sent with its length. Dart leaves it out unless told, and the server then sees an empty form. Only `invalid_grant` means a wrong password. Any other refusal gets its own message and never blames the password: the server can also refuse the app itself, with a 400 or a 401, or refuse too many attempts.
 - Google and Apple tokens are exchanged with the server for our own token. If no account exists yet, sign-up opens with the known details filled in.
 - The sign-up form is drawn from the fields the server describes, not fixed in the app.
@@ -234,7 +234,7 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 | Joining a course | The server decides whether a learner can enrol. If that check fails, the Enrol button stays and the server's answer is shown |
 | Catalogue | Limited to 20 requests a minute per person, so search waits until typing pauses |
 | Buy switch | Values from the LMS admin, sent with the learner's course list. The app remembers the last value, and each build has a default for before sign-in |
-| Update prompts | Sent as response headers, or as an "update required" status. The server only recognises the User-Agent format the native apps send, so the app sends the same |
+| Update prompts | Sent as response headers, or as an "update required" status. The server only recognises the User-Agent format the native apps send, so the app sends the same. This comes with step 6 |
 | Image and link addresses | Some are relative and need the server's address added |
 
 - If **Sessions** can't be loaded, **Course Dates** still show.

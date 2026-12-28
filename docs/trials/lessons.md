@@ -108,13 +108,12 @@ Also note how Tibetan and dark mode look on real lessons, and the oldest Android
 
 Delete the trial, or move what step 3 will reuse. [The video trial](video.md#when-the-answers-are-in) shares most of these files, so delete both together. All of this one is here:
 
-- `lib/trial`, `test/trial`, `integration_test` and `assets/trial`, with its entry in `pubspec.yaml`
+- `lib/trial`, `test/trial`, `integration_test/lesson_trial_test.dart` and `assets/trial`, with its entry in `pubspec.yaml`
 - `.run/lesson-trial.run.xml`
 - The `node` step in `.github/workflows/checks.yml`, and the same command in `docs/LOCAL_SETUP.md`
 - `LessonPagePlugin.kt`, its line in `AppActivity.kt`, and `androidx.webkit` in `android/app/build.gradle.kts`
 - `LessonPagePlugin` in `ios/Runner/AppDelegate.swift`
 - The camera and microphone texts in `ios/Runner/Info.plist`
-- The web view, file and `integration_test` packages in `pubspec.yaml`
-- The word `integration_test` in the `dart format` commands, in `.github/workflows/checks.yml` and `docs/LOCAL_SETUP.md`
+- The web view and file packages in `pubspec.yaml`
 
-The pretend server's answers are written by hand, and that hid a sign-in bug. If step 1 or step 3 reuses it, replace them with cleaned-up answers recorded from staging, as the spec asks.
+The pretend server's answers are written by hand, and that hid a sign-in bug. Step 1 has its own pretend server for signing in, compared with staging. If step 3 reuses this one, replace its answers with cleaned-up answers recorded from staging, as the spec asks.

@@ -17,3 +17,14 @@ Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
     await tester.pump();
   }
 }
+
+/// Gives requests that are on their way time to be answered, for tests that
+/// expect nothing to change.
+Future<void> letRequestsFinish(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+}

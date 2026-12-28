@@ -2,28 +2,25 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wb_academy/app.dart';
-import 'package:wb_academy/core/settings/app_settings.dart';
 
 import 'fake_lms.dart';
+import 'open_app.dart';
 import 'wait_for.dart';
 
 void main() {
   late FakeLms lms;
 
-  setUp(() async => lms = await FakeLms.start());
-
-  Future<void> openApp(WidgetTester tester, String version) async {
-    startApp(AppSettings.forVersion(version));
-    await tester.pump(Duration.zero);
-  }
+  setUp(() async {
+    useNewPhone();
+    lms = await FakeLms.start();
+  });
 
   testWidgets('learners see the app name and nothing about servers', (
     tester,
   ) async {
     await openApp(tester, 'production');
 
-    expect(find.text('WB Academy'), findsOneWidget);
+    await waitFor(tester, 'WB Academy');
     expect(
       find.textContaining(RegExp('server', caseSensitive: false)),
       findsNothing,
@@ -35,7 +32,7 @@ void main() {
   testWidgets('testers see that they are on staging', (tester) async {
     await openApp(tester, 'staging');
 
-    expect(find.text('WB Academy Staging'), findsOneWidget);
+    await waitFor(tester, 'WB Academy Staging');
     await waitFor(tester, 'Server connected');
     expect(lms.connections, ['https://staging.sherab.org']);
   });
@@ -68,12 +65,9 @@ void main() {
   testWidgets('a server that never answers is not reachable', (tester) async {
     lms.answer = (request) {};
     await openApp(tester, 'staging');
+    await waitFor(tester, 'Checking the server…');
     // Real time for the request to arrive, then the app's own time limit.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
-    await tester.pump();
-    expect(find.text('Checking the server…'), findsOneWidget);
+    await letRequestsFinish(tester);
 
     await tester.pump(const Duration(seconds: 10));
 

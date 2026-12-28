@@ -112,7 +112,7 @@ The screen should say **Server connected**. If it doesn't, check that the addres
 
 ## The sign-in application
 
-Signing in arrives in stage 1, and the [lesson](trials/lessons.md) and [video](trials/video.md) trials need it too. Each server needs an entry that lets this app sign people in. On your local Open edX, one command creates it. Replace `YOUR_ADMIN` with your local admin's username:
+Each server needs an entry that lets this app sign people in. On your local Open edX, one command creates it. Replace `YOUR_ADMIN` with your local admin's username:
 
 ```bash
 tutor dev run lms ./manage.py lms create_dot_application --public --grant-type password --client-id wb-academy-flutter-local "WB Academy Flutter" YOUR_ADMIN
@@ -141,3 +141,9 @@ node --test test/trial/lesson_page_test.mjs
 ```
 
 The last one tests the script inside lesson pages, and needs [Node](https://nodejs.org).
+
+These tests replace the phone's secure storage with a stand-in. After changing how the app keeps a sign-in, also run this one on an open Android emulator and an iPhone simulator. It needs no server:
+
+```bash
+flutter test integration_test/sign_in_test.dart --flavor local
+```
