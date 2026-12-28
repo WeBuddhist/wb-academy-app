@@ -1,5 +1,27 @@
 {
   "@@locale": "en",
+  "authorizationContinueWithProvider": "Continue with {provider}",
+  "@authorizationContinueWithProvider": {
+    "description": "On a button for signing in with an account from somewhere else. The provider is Google or Apple. Apple allows only its own wording, which is on developer.apple.com under 'Sign in with Apple'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "authorizationErrorAccountNotRegistered": "This {provider} account is not linked with any {appName} account. Please register.",
+  "@authorizationErrorAccountNotRegistered": {
+    "description": "Above the sign-up form, for someone who signed in with Google or Apple for the first time",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "authorizationErrorDisabledAccount": "Your account is disabled. Please contact customer support for assistance.",
   "authorizationErrorInvalidEmailAddress": "Invalid email address",
   "authorizationForgotCheckDescription": "We have sent password recovery instructions to your email",
   "authorizationForgotCheckTitle": "Check your email",
@@ -10,6 +32,7 @@
   "@authorizationForgotTooManyTries": {
     "description": "Shown when the server refuses another email to reset a password. It allows one try a minute from each internet connection and two an hour for each address, and counts the tries it refuses."
   },
+  "authorizationOr": "Or",
   "authorizationSignInAccountReady": "Your account is ready. Please sign in.",
   "@authorizationSignInAccountReady": {
     "description": "Shown when an account was made but the app could not sign in to it by itself."
@@ -46,6 +69,15 @@
   "authorizationSignInWrongPassword": "Wrong email, username or password",
   "@authorizationSignInWrongPassword": {
     "description": "Shown when sign-in is refused."
+  },
+  "authorizationSignUpAccountRefused": "We couldn't check your {provider} account. Please go back and try again.",
+  "@authorizationSignUpAccountRefused": {
+    "description": "When someone creates an account with Google or Apple, and too much time has passed since they chose it",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
   },
   "authorizationSignUpCreateAccountBtn": "Create account",
   "authorizationSignUpHideFields": "Hide optional fields",

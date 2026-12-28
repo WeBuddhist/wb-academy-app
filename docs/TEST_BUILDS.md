@@ -68,7 +68,7 @@ gh secret set GOOGLE_PLAY_SERVICE_ACCOUNT --env test-builds --repo WeBuddhist/wb
 
 ### 4. Apple
 
-1. In [Apple Developer](https://developer.apple.com/account/resources/identifiers/list), register the app ID `org.webuddhist.academy.staging`.
+1. In [Apple Developer](https://developer.apple.com/account/resources/identifiers/list), register the app ID `org.webuddhist.academy.staging`, with **Sign in with Apple** switched on.
 2. In [App Store Connect](https://appstoreconnect.apple.com), create an app with that ID, called **WB Academy Staging**.
 3. Under **TestFlight**, create an internal group with automatic distribution, and add the testers.
 4. Under **Users and Access**, **Integrations**, create a **team key** with the role **Admin**. Apple only signs apps for a key with that role. It can do almost anything in the team's account, so keep it nowhere but GitHub.

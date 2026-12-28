@@ -1,5 +1,6 @@
 import '../core/server/server_client.dart';
 import '../core/server/server_connection.dart';
+import 'provider_account.dart';
 import 'sign_up_form.dart';
 
 /// Why the server didn't do what a visitor asked.
@@ -10,6 +11,11 @@ class AnswersRefused implements Exception {
   const AnswersRefused(this.reasons);
 
   final Map<String, Refused> reasons;
+}
+
+/// The server can't check the account that someone wanted to sign up with.
+class ProviderAccountRefused implements Exception {
+  const ProviderAccountRefused();
 }
 
 /// Makes accounts, and helps learners back into theirs.
@@ -26,13 +32,20 @@ class AccountRepository {
     return fields;
   }
 
-  /// Throws [AnswersRefused] or [AccountProblem] if there is no new account.
-  Future<void> createAccount(Map<String, String> answers) async {
-    final answer = await _send(
-      'POST',
-      '/api/user/v1/account/registration/',
-      answers,
-    );
+  /// Makes an account for someone who signs in with [account], or else with the
+  /// password among the [answers].
+  ///
+  /// Throws [AnswersRefused], [ProviderAccountRefused] or [AccountProblem] if
+  /// there is no new account.
+  Future<void> createAccount(
+    Map<String, String> answers, {
+    ProviderAccount? account,
+  }) async {
+    final answer = await _send('POST', '/api/user/v1/account/registration/', {
+      ...answers,
+      'provider': ?account?.provider.serverName,
+      'access_token': ?account?.token,
+    });
     final json = answer.json;
     if (json is Map) {
       if (answer.status == 200 && json['success'] == true) return;
@@ -44,6 +57,9 @@ class AccountRepository {
           if (value case [{'user_message': final String reason}, ...])
             '$key': Refused(reason),
       };
+      if (reasons.containsKey('access_token')) {
+        throw const ProviderAccountRefused();
+      }
       if (reasons.isNotEmpty) throw AnswersRefused(reasons);
     }
     throw AccountProblem.other;

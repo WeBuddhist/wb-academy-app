@@ -8,6 +8,10 @@ import '../core/settings/app_settings.dart';
 import '../l10n/texts.dart';
 import 'account_problem_text.dart';
 import 'form_parts.dart';
+import 'phone_accounts.dart';
+import 'provider_account.dart';
+import 'provider_buttons.dart';
+import 'provider_sign_in_cubit.dart';
 import 'sign_in_screen.dart';
 import 'sign_up_cubit.dart';
 import 'sign_up_form.dart';
@@ -16,22 +20,47 @@ import 'signed_out_page.dart';
 class SignUpScreen extends StatelessWidget {
   const SignUpScreen._();
 
-  static Route<void> route() => MaterialPageRoute<void>(
-    builder: (_) => BlocProvider(
-      create: (context) => SignUpCubit(context.read(), context.read())..open(),
-      child: const SignUpScreen._(),
-    ),
-  );
+  /// Opens the screen for someone who will sign in with [account], or else with
+  /// a password they choose there.
+  static Route<void> route({ProviderAccount? account}) =>
+      MaterialPageRoute<void>(
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (context) =>
+                  SignUpCubit(context.read(), context.read(), account: account)
+                    ..open(),
+            ),
+            BlocProvider(
+              create: (context) =>
+                  ProviderSignInCubit(context.read(), context.read()),
+            ),
+          ],
+          child: const SignUpScreen._(),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final state = context.watch<SignUpCubit>().state;
+    final account = context.read<SignUpCubit>().account;
     return SignedOutPage(
       child: FormCard(
         title: texts.authorizationSignUpCreateAccountBtn,
-        message: texts.authorizationSignUpSubtitle,
+        message: switch (account) {
+          final account? => texts.authorizationErrorAccountNotRegistered(
+            account.provider.title,
+            context.read<AppSettings>().appName,
+          ),
+          null => texts.authorizationSignUpSubtitle,
+        },
         children: [
+          if (account == null &&
+              context.read<PhoneAccounts>().providers.isNotEmpty) ...[
+            ProviderButtons(enabled: !state.busy || state.fields == null),
+            const OrDivider(),
+          ],
           if (state.fields case final fields?)
             _Form(fields: fields)
           else if (state.problem case final problem?) ...[
@@ -66,9 +95,18 @@ class _Form extends StatefulWidget {
 }
 
 class _FormState extends State<_Form> {
+  late final _account = context.read<SignUpCubit>().account;
   late final _answers = {
     for (final field in widget.fields)
-      field.name: TextEditingController(text: field.initial),
+      field.name: TextEditingController(
+        text:
+            switch (field.name) {
+              'name' => _account?.name,
+              'email' => _account?.email,
+              _ => null,
+            } ??
+            field.initial,
+      ),
   };
   late final _places = {
     for (final field in widget.fields) field.name: GlobalKey(),
@@ -130,13 +168,15 @@ class _FormState extends State<_Form> {
     return BlocConsumer<SignUpCubit, SignUpState>(
       listener: _onChange,
       builder: (context, state) {
+        final enabled =
+            !state.busy && !context.watch<ProviderSignInCubit>().state.busy;
         Widget question(SignUpField field) => Padding(
           key: _places[field.name],
           padding: const EdgeInsets.only(bottom: 18),
           child: _Question(
             field: field,
             answer: _answers[field.name]!,
-            enabled: !state.busy,
+            enabled: enabled,
             mistake: switch (state.mistakes[field.name]) {
               final mistake? => _explain(mistake, texts),
               null => null,
@@ -177,18 +217,22 @@ class _FormState extends State<_Form> {
                 problem,
                 tooManyTries: texts.authorizationSignUpTooManyTries,
               ),
+            if (_account case final account? when state.providerAccountRefused)
+              ProblemText(
+                texts.authorizationSignUpAccountRefused(account.provider.title),
+              ),
             const SizedBox(height: 12),
             SendButton(
               label: texts.authorizationSignUpCreateAccountBtn,
               busy: state.busy,
-              onPressed: _create,
+              onPressed: enabled ? _create : null,
             ),
             const SizedBox(height: 12),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               children: [
                 TextButton(
-                  onPressed: state.busy ? null : _signIn,
+                  onPressed: enabled ? _signIn : null,
                   child: Text(texts.coreSignInLogInBtn),
                 ),
                 TextButton(

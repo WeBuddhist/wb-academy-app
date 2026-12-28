@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'auth/account_repository.dart';
 import 'auth/auth_cubit.dart';
 import 'auth/auth_repository.dart';
+import 'auth/phone_accounts.dart';
 import 'auth/sign_in_screen.dart';
 import 'auth/welcome_screen.dart';
 import 'core/licences.dart';
@@ -33,6 +34,7 @@ Future<void> startApp(AppSettings settings) async {
       providers: [
         RepositoryProvider.value(value: settings),
         RepositoryProvider(create: (_) => AccountRepository(server)),
+        RepositoryProvider(create: (_) => PhoneAccounts(settings)),
         BlocProvider(create: (_) => preferences),
         BlocProvider(create: (_) => AuthCubit(AuthRepository(server))..open()),
       ],

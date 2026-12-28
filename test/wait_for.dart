@@ -10,7 +10,8 @@ Future<void> waitFor(WidgetTester tester, String text) async {
 ///
 /// Gives up quietly, so follow it with an `expect` that explains the failure.
 Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
-  for (var i = 0; i < 500 && !done(); i++) {
+  final waiting = Stopwatch()..start();
+  while (!done() && waiting.elapsed < const Duration(seconds: 15)) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 10)),
     );

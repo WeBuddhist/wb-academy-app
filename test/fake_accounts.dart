@@ -6,7 +6,8 @@ import 'dart:io';
 /// whose password is `correct horse`.
 ///
 /// It is as strict as the real server, so a mistake there shows up here. Its
-/// answers were compared with staging's on 28 December 2026.
+/// answers were compared with staging's on 28 December 2026, except when Google
+/// or Apple confirm an account. Those follow the server's code.
 class FakeAccounts {
   final _accounts = [
     (
@@ -16,6 +17,16 @@ class FakeAccounts {
       name: 'Tashi Dolma བཀྲ་ཤིས།',
     ),
   ];
+
+  /// Whose account each token of Google or Apple is for, by the server's name for
+  /// the company. The real server asks the company itself.
+  final providerTokens = <(String backend, String token), String>{};
+
+  /// The username of whoever signs in with each of those accounts.
+  final linked = <(String backend, String email), String>{};
+
+  /// The usernames of the accounts that staff switched off.
+  final disabled = <String>{};
 
   /// The sign-up form, if it should differ from staging's.
   List<Map<String, Object?>>? signUpFields;
@@ -81,6 +92,15 @@ class FakeAccounts {
       case '/oauth2/access_token':
         tokenRequests.add(form);
         final (:status, :body) = tokenAnswer ?? _newTokens(form);
+        await holdsTokens?.future;
+        response
+          ..statusCode = status
+          ..write(body);
+      case '/oauth2/exchange_access_token/google-oauth2/' ||
+          '/oauth2/exchange_access_token/apple-id/':
+        tokenRequests.add(form);
+        final (:status, :body) =
+            tokenAnswer ?? _exchange(request.uri.pathSegments[2], form);
         await holdsTokens?.future;
         response
           ..statusCode = status
@@ -162,14 +182,16 @@ class FakeAccounts {
         body: {...taken, 'error_code': 'duplicate-email-username'},
       );
     }
+    final provider = form['provider'];
     final wrong = {
       if (!RegExp(r'^[\w-]{2,30}$').hasMatch(sent('username')))
         'username': says('Usernames can only contain letters and numerals'),
       if (!sent('email').contains('@'))
         'email': says('A properly formatted e-mail is required'),
-      if (sent('password').length < 8)
+      // Makes up a password for someone who joins with another account.
+      if (provider == null && sent('password').length < 8)
         'password': says('This password is too short.'),
-      if (sent('password') == 'password')
+      if (provider == null && sent('password') == 'password')
         'password': says('This password is too common.'),
       if (sent('name').isEmpty)
         'name': says('Your legal name must be a minimum of one character long'),
@@ -181,6 +203,21 @@ class FakeAccounts {
     if (wrong.isNotEmpty) {
       return (status: 400, body: {...wrong, 'error_code': 'validation-error'});
     }
+    if (provider != null) {
+      final email = providerTokens[(provider, form['access_token'])];
+      if (email == null || linked.containsKey((provider, email))) {
+        return (
+          status: 400,
+          body: {
+            'access_token': says('The provided access_token is not valid.'),
+            'error_code': email == null
+                ? 'tpa-invalid-access-token'
+                : 'tpa-token-already-associated',
+          },
+        );
+      }
+      linked[(provider, email)] = sent('username');
+    }
     _accounts.add((
       username: sent('username'),
       email: sent('email'),
@@ -190,10 +227,40 @@ class FakeAccounts {
     return (status: 200, body: {'success': true});
   }
 
+  ({int status, String body}) _exchange(
+    String backend,
+    Map<String, String> form,
+  ) {
+    if (form['client_id'] == null) {
+      return (status: 400, body: '{"error": "invalid_request"}');
+    }
+    final email = providerTokens[(backend, form['access_token'])];
+    // Someone with the same email is the same learner.
+    final username =
+        linked[(backend, email)] ??
+        _accounts
+            .where((account) => account.email == email)
+            .firstOrNull
+            ?.username;
+    if (email == null || username == null) {
+      // The same answer for a bad token and for someone new.
+      return (
+        status: 400,
+        body:
+            '{"error": "invalid_grant", '
+            '"error_description": "access_token is not valid"}',
+      );
+    }
+    if (disabled.contains(username)) {
+      return (status: 403, body: '{"error": "account_disabled"}');
+    }
+    linked[(backend, email)] = username;
+    _signedIn = _accounts.firstWhere((account) => account.username == username);
+    return _tokensForLearner(form);
+  }
+
   ({int status, String body}) _newTokens(Map<String, String> form) {
-    if (form['client_id'] == null ||
-        form['token_type'] != 'jwt' ||
-        form['asymmetric_jwt'] != 'true') {
+    if (form['client_id'] == null) {
       return (status: 400, body: '{"error": "unsupported_grant_type"}');
     }
     if (form['grant_type'] == 'password') {
@@ -206,6 +273,14 @@ class FakeAccounts {
           .firstOrNull;
     } else if (form['refresh_token'] != _refreshToken || forgetsLearner) {
       _signedIn = null;
+    }
+    return _tokensForLearner(form);
+  }
+
+  ({int status, String body}) _tokensForLearner(Map<String, String> form) {
+    // The real server gives another kind of token, which opens no lessons.
+    if (form['token_type'] != 'jwt' || form['asymmetric_jwt'] != 'true') {
+      return (status: 400, body: '{"error": "unsupported_grant_type"}');
     }
     final learner = _signedIn;
     if (learner == null) {

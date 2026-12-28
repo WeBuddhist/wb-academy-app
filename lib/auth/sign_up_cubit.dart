@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'account_repository.dart';
 import 'auth_cubit.dart';
 import 'auth_repository.dart';
+import 'provider_account.dart';
 import 'sign_up_form.dart';
 
 class SignUpState {
@@ -11,6 +12,7 @@ class SignUpState {
     this.busy = false,
     this.mistakes = const {},
     this.problem,
+    this.providerAccountRefused = false,
     this.accountReady = false,
   });
 
@@ -23,22 +25,35 @@ class SignUpState {
   final Map<String, SignUpMistake> mistakes;
   final AccountProblem? problem;
 
+  /// Whether the server can't check the account the learner signs up with.
+  final bool providerAccountRefused;
+
   /// Whether the account was made but signing in to it didn't work.
   final bool accountReady;
 }
 
 class SignUpCubit extends Cubit<SignUpState> {
-  SignUpCubit(this._accounts, this._auth) : super(const SignUpState());
+  SignUpCubit(this._accounts, this._auth, {this.account})
+    : super(const SignUpState());
 
   final AccountRepository _accounts;
   final AuthCubit _auth;
+
+  /// What the learner will sign in with, if not with a password.
+  final ProviderAccount? account;
 
   /// Asks the server for the form. Call again if it doesn't work.
   Future<void> open() async {
     emit(const SignUpState(busy: true));
     SignUpState next;
     try {
-      next = SignUpState(fields: await _accounts.signUpForm());
+      next = SignUpState(
+        fields: [
+          for (final field in await _accounts.signUpForm())
+            if (account == null || field.kind != SignUpFieldKind.password)
+              field,
+        ],
+      );
     } on AccountProblem catch (problem) {
       next = SignUpState(problem: problem);
     }
@@ -68,14 +83,21 @@ class SignUpCubit extends Cubit<SignUpState> {
       await _accounts.createAccount({
         for (final MapEntry(:key, :value) in answers.entries)
           if (value.isNotEmpty) key: value,
-      });
+      }, account: account);
       // The learner may have left meanwhile.
       if (isClosed) return;
       // On success the app replaces this screen, so it stays busy until then.
-      await _auth.signIn(answers['email'] ?? '', answers['password'] ?? '');
+      if (account case final account?) {
+        final isKnown = await _auth.signInWith(account);
+        if (!isKnown) throw SignInProblem.other;
+      } else {
+        await _auth.signIn(answers['email'] ?? '', answers['password'] ?? '');
+      }
       return;
     } on AnswersRefused catch (refusal) {
       next = SignUpState(fields: fields, mistakes: refusal.reasons);
+    } on ProviderAccountRefused {
+      next = SignUpState(fields: fields, providerAccountRefused: true);
     } on AccountProblem catch (problem) {
       next = SignUpState(fields: fields, problem: problem);
     } on SignInProblem {

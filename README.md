@@ -50,7 +50,7 @@ This works today:
 - **Choose a language:** English, Tibetan, Traditional Chinese or Vietnamese. Text that nobody has translated yet shows in English.
 - **Choose a theme:** light, dark, or the same as your phone.
 
-Next come signing in with Google or Apple, courses, lessons, video downloads, discussions and certificates. The [plan](docs/PROJECT_PLAN.md#build-steps) has the order.
+Signing in with Google, or on an iPhone with Apple, is ready in the app and being set up. Next come courses, lessons, video downloads, discussions and certificates. The [plan](docs/PROJECT_PLAN.md#build-steps) has the order.
 
 ## Requirements
 

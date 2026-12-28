@@ -127,6 +127,11 @@ jobs:
             exit 1
           fi
           echo "$KEY" > "$RUNNER_TEMP/key.p8"
+          # Without this, the unsigned app doesn't say that it uses Sign in with
+          # Apple, and the button wouldn't work.
+          codesign --force --sign - \
+            --entitlements ios/Runner/Runner.entitlements \
+            build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
           xcodebuild -exportArchive \
             -archivePath build/ios/archive/Runner.xcarchive \
             -exportOptionsPlist ios/TestFlight.plist \

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'auth_repository.dart';
+import 'provider_account.dart';
 
 sealed class AuthState {
   const AuthState();
@@ -50,6 +51,15 @@ class AuthCubit extends Cubit<AuthState> {
   /// Throws a [SignInProblem] if it doesn't work.
   Future<void> signIn(String username, String password) async =>
       _welcome(await _repository.signIn(username, password));
+
+  /// Returns whether anyone here has this [account]. If not, nothing changes.
+  ///
+  /// Throws a [SignInProblem] if it doesn't work.
+  Future<bool> signInWith(ProviderAccount account) async {
+    final learner = await _repository.signInWith(account);
+    if (learner != null) _welcome(learner);
+    return learner != null;
+  }
 
   void cancelSignIn() => _repository.cancelSignIn();
 

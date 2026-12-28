@@ -7,6 +7,9 @@ class AppSettings {
     required this.appName,
     required this.server,
     required this.clientId,
+    required this.googleServerId,
+    required this.googleIPhoneId,
+    required this.offersApple,
     required this.allowsHttp,
     required this.showsServer,
   });
@@ -23,6 +26,9 @@ class AppSettings {
           localServer.isEmpty ? 'http://local.openedx.io:8000' : localServer,
         ),
         clientId: 'wb-academy-flutter-local',
+        googleServerId: null,
+        googleIPhoneId: null,
+        offersApple: false,
         allowsHttp: true,
         showsServer: true,
       ),
@@ -30,6 +36,11 @@ class AppSettings {
         appName: 'WB Academy Staging',
         server: Uri.parse('https://staging.sherab.org'),
         clientId: 't4wl2xIDtveBhbB7uqSMGZ2EwTPpx6MEFGAgPyra',
+        googleServerId:
+            '876675082745-unuv1l1cl2onqe46jme6gopp07ieps4i'
+            '.apps.googleusercontent.com',
+        googleIPhoneId: null,
+        offersApple: true,
         allowsHttp: false,
         showsServer: true,
       ),
@@ -37,6 +48,9 @@ class AppSettings {
         appName: 'WB Academy',
         server: Uri.parse('https://webuddhistacademy.com'),
         clientId: null,
+        googleServerId: null,
+        googleIPhoneId: null,
+        offersApple: false,
         allowsHttp: false,
         showsServer: false,
       ),
@@ -61,6 +75,18 @@ class AppSettings {
   /// Production has none until its sign-in application is created, which must
   /// happen before the beta.
   final String? clientId;
+
+  /// Names the server's website to Google, which an Android phone needs to ask
+  /// for a Google account. Without it, the app doesn't offer Google there.
+  final String? googleServerId;
+
+  /// Names the iPhone app to Google. Without it, the app doesn't offer Google
+  /// there.
+  final String? googleIPhoneId;
+
+  /// Whether the iPhone app offers Apple. The server must then accept the app's
+  /// ID, in its `AUDIENCE` setting for Apple.
+  final bool offersApple;
 
   /// Whether the app may use an unencrypted connection, which an Open edX on
   /// the developer's computer needs.

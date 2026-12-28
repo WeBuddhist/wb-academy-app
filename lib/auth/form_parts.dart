@@ -176,7 +176,8 @@ class ProblemText extends StatelessWidget {
   );
 }
 
-/// Sends a form. While the app is [busy] it can't be pressed again.
+/// Sends a form. While the app is [busy] it can't be pressed again, nor without
+/// [onPressed].
 class SendButton extends StatelessWidget {
   const SendButton({
     required this.label,
@@ -187,7 +188,7 @@ class SendButton extends StatelessWidget {
 
   final String label;
   final bool busy;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => FilledButton(

@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/l10n/texts.dart';
 
 import 'fake_accounts.dart';
+import 'fake_google.dart';
 import 'fake_lms.dart';
 import 'open_app.dart';
 import 'wait_for.dart';
@@ -20,6 +22,7 @@ void testEveryScreen(
     useNewPhone();
     final lms = await FakeLms.start();
     lms.answer = FakeAccounts().answer;
+    FakeGoogle.install().picks = (email: 'pema@example.org', name: 'Pema');
   });
 
   for (final locale in Texts.supportedLocales) {
@@ -60,6 +63,17 @@ Future<void> _walk(
     await check();
   }
 
+  // Only an iPhone offers Apple.
+  debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+  await openApp(tester, 'staging');
+  await waitFor(tester, 'Server connected');
+  await tap(find.text(texts.coreSignInLogInBtn));
+  expect(
+    find.text(texts.authorizationContinueWithProvider('Apple')),
+    findsOneWidget,
+  );
+  debugDefaultTargetPlatformOverride = null;
+
   await openApp(tester, 'staging');
   await waitFor(tester, 'Server connected');
   await check();
@@ -78,6 +92,23 @@ Future<void> _walk(
   await tap(find.byIcon(Icons.check));
   await tap(find.byType(FilledButton));
   expect(find.text(texts.authorizationSignUpMissing), findsNWidgets(4));
+  await tap(find.byType(BackButton));
+
+  // Creating an account with one from Google.
+  await tap(find.text(texts.coreSignInLogInBtn));
+  final google = find.text(texts.authorizationContinueWithProvider('Google'));
+  await tester.ensureVisible(google);
+  await tester.tap(google);
+  await waitUntil(
+    tester,
+    () => find.text('pema@example.org').evaluate().isNotEmpty,
+  );
+  await check();
+  await tester.enterText(find.byType(TextField).at(1), 'pema');
+  await tester.ensureVisible(find.byType(FilledButton));
+  await tester.tap(find.byType(FilledButton));
+  await waitFor(tester, texts.authorizationSignUpAccountRefused('Google'));
+  await check();
   await tap(find.byType(BackButton));
 
   await tap(find.text(texts.coreSignInLogInBtn));

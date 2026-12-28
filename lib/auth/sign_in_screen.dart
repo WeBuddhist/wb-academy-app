@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
 import '../l10n/texts.dart';
-import 'auth_repository.dart';
 import 'email.dart';
 import 'form_parts.dart';
+import 'phone_accounts.dart';
+import 'provider_buttons.dart';
+import 'provider_sign_in_cubit.dart';
 import 'reset_password_screen.dart';
 import 'sign_in_cubit.dart';
+import 'sign_in_problem_text.dart';
 import 'sign_up_screen.dart';
 import 'signed_out_page.dart';
 
@@ -20,8 +23,14 @@ class SignInScreen extends StatelessWidget {
   /// Opens the screen with [username] filled in.
   static Route<void> route({SignInReason? reason, String username = ''}) =>
       MaterialPageRoute<void>(
-        builder: (_) => BlocProvider(
-          create: (context) => SignInCubit(context.read()),
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => SignInCubit(context.read())),
+            BlocProvider(
+              create: (context) =>
+                  ProviderSignInCubit(context.read(), context.read()),
+            ),
+          ],
           child: SignInScreen._(reason: reason, username: username),
         ),
       );
@@ -72,6 +81,8 @@ class _FormState extends State<_Form> {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final state = context.watch<SignInCubit>().state;
+    final enabled =
+        !state.busy && !context.watch<ProviderSignInCubit>().state.busy;
     return BlocListener<SignInCubit, SignInState>(
       listener: (context, state) {
         if (state.needsUsername) {
@@ -92,7 +103,7 @@ class _FormState extends State<_Form> {
             texts.authorizationSignInEmailOrUsername,
             child: TextField(
               controller: _username,
-              enabled: !state.busy,
+              enabled: enabled,
               autocorrect: false,
               autofillHints: const [AutofillHints.username],
               keyboardType: TextInputType.emailAddress,
@@ -109,7 +120,7 @@ class _FormState extends State<_Form> {
             texts.authorizationSignInPassword,
             child: PasswordField(
               controller: _password,
-              enabled: !state.busy,
+              enabled: enabled,
               onSubmitted: _signIn,
               decoration: InputDecoration(
                 errorText: state.needsPassword
@@ -121,25 +132,28 @@ class _FormState extends State<_Form> {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
-              onPressed: state.busy ? null : _resetPassword,
+              onPressed: enabled ? _resetPassword : null,
               child: Text(texts.authorizationSignInForgotPassBtn),
             ),
           ),
-          if (state.problem case final problem?)
-            ProblemText(_messageFor(problem, texts)),
+          if (state.problem case final problem?) SignInProblemText(problem),
           const SizedBox(height: 12),
           SendButton(
             label: texts.coreSignInLogInBtn,
             busy: state.busy,
-            onPressed: _signIn,
+            onPressed: enabled ? _signIn : null,
           ),
+          if (context.read<PhoneAccounts>().providers.isNotEmpty) ...[
+            const OrDivider(),
+            ProviderButtons(enabled: !state.busy),
+          ],
           const SizedBox(height: 12),
           TextButton(
-            onPressed: state.busy
-                ? null
-                : () =>
+            onPressed: enabled
+                ? () =>
                       Navigator.of(context)
-                          .pushReplacement(SignUpScreen.route()),
+                          .pushReplacement(SignUpScreen.route())
+                : null,
             child: Text(texts.authorizationSignUpCreateAccountBtn),
           ),
         ],
@@ -147,11 +161,3 @@ class _FormState extends State<_Form> {
     );
   }
 }
-
-String _messageFor(SignInProblem problem, Texts texts) => switch (problem) {
-  SignInProblem.wrongPassword => texts.authorizationSignInWrongPassword,
-  SignInProblem.appRefused => texts.authorizationSignInAppRefused,
-  SignInProblem.tooManyTries => texts.authorizationSignInTooManyTries,
-  SignInProblem.offline => texts.coreErrorSlowOrNoInternetConnection,
-  SignInProblem.other => texts.coreErrorUnknownError,
-};

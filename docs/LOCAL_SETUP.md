@@ -76,7 +76,7 @@ What each version needs is below, including a warning about production. If you p
 flutter run --flavor staging
 ```
 
-No local backend is needed.
+No local backend is needed. To sign in with Google on Android, [register your computer's key](GOOGLE_AND_APPLE.md#google-on-android) once.
 
 Use `--flavor production` for the live one, but **only on a simulator, an emulator or a spare phone**. It has the same ID as the real WB Academy app, so it replaces it. On Android that also erases the real app's sign-in and downloads.
 

@@ -23,6 +23,8 @@ class ServerClient {
   ServerClient(this._settings, {required String Function() language})
     : _connection = ServerConnection(_settings.server, language: language);
 
+  static const _tokensPath = '/oauth2/access_token';
+
   final AppSettings _settings;
   final ServerConnection _connection;
   final _store = TokenStore();
@@ -41,13 +43,17 @@ class ServerClient {
   /// Finds out who was signed in when the app was last open, if anyone.
   Future<SignInTokens?> restore() async => _tokens = await _store.read();
 
-  /// Signs in with [proof], such as a username and password.
+  /// Signs in with [proof], such as a username and password. The server takes
+  /// each kind of proof at its own [path].
   ///
   /// Throws [TokensRefused] or [ServerFailure]. It is
   /// [ServerFailure.signedOut] if this attempt was given up meanwhile.
-  Future<SignInTokens> signIn(Map<String, String> proof) async {
+  Future<SignInTokens> signIn(
+    Map<String, String> proof, {
+    String path = _tokensPath,
+  }) async {
     final attempt = _attempt = Object();
-    final tokens = await _requestTokens(proof);
+    final tokens = await _requestTokens(proof, path: path);
     if (!identical(attempt, _attempt)) {
       unawaited(_revoke(tokens));
       throw ServerFailure.signedOut;
@@ -162,10 +168,13 @@ class ServerClient {
     }
   }
 
-  Future<SignInTokens> _requestTokens(Map<String, String> proof) async {
+  Future<SignInTokens> _requestTokens(
+    Map<String, String> proof, {
+    String path = _tokensPath,
+  }) async {
     final answer = await _connection.send(
       'POST',
-      '/oauth2/access_token',
+      path,
       form: {
         ...proof,
         'client_id': ?_settings.clientId,

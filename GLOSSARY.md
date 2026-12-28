@@ -14,6 +14,12 @@ _Avoid_: School, provider, institute
 The short code inside a course ID that says who the course belongs to. Learners see the **Partner**, not the **Organization**.
 _Avoid_: Org (in anything a learner reads), partner code
 
+### Signing in
+
+**Account Provider**:
+Google or Apple, when a learner uses their account there to sign in here. It has nothing to do with who offers a course, which is the **Partner**.
+_Avoid_: Social login, SSO
+
 ### When things happen
 
 **Session**:
