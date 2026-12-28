@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:wb_academy/app.dart';
 import 'package:wb_academy/core/settings/app_settings.dart';
 
@@ -15,6 +17,8 @@ Directory useNewPhone() {
   final files = Directory.systemTemp.createTempSync('wb_academy');
   addTearDown(() => files.deleteSync(recursive: true));
   FlutterSecureStorage.setMockInitialValues({});
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.empty();
   PathProviderPlatform.instance = _Folders(files.path);
   return files;
 }
@@ -22,7 +26,7 @@ Directory useNewPhone() {
 /// Opens the app from the beginning, as after closing it.
 Future<void> openApp(WidgetTester tester, String version) async {
   await tester.pumpWidget(const SizedBox());
-  startApp(AppSettings.forVersion(version));
+  await startApp(AppSettings.forVersion(version));
   await tester.pump(Duration.zero);
 }
 

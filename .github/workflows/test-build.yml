@@ -29,8 +29,24 @@ env:
     || 'lib/main.dart' }}
 
 jobs:
+  translations:
+    name: Choose the translations
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.newest.outputs.version }}
+    steps:
+      # Once for both builds, so that they can't get different ones.
+      - id: newest
+        run: |
+          version=$(git ls-remote --exit-code https://github.com/WeBuddhist/openedx-translations.git refs/heads/wba-ulmo1-stage | cut -f1)
+          [ -n "$version" ] || exit 1
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Translations: $version" >> "$GITHUB_STEP_SUMMARY"
+
   android:
     name: Android
+    needs: translations
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: test-builds
@@ -46,6 +62,7 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - run: make pull_translations REVISION=${{ needs.translations.outputs.version }}
       - name: Unpack the upload key
         env:
           KEY: ${{ secrets.ANDROID_UPLOAD_KEY }}
@@ -79,6 +96,7 @@ jobs:
 
   ios:
     name: iPhone and iPad
+    needs: translations
     runs-on: macos-latest
     timeout-minutes: 45
     environment: test-builds
@@ -89,6 +107,7 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - run: make pull_translations REVISION=${{ needs.translations.outputs.version }}
       - name: Build
         env:
           BUILD: ${{ github.run_number }}

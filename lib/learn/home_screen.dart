@@ -3,8 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_cubit.dart';
 import '../auth/auth_repository.dart';
+import '../core/settings/choose_language.dart';
+import '../core/settings/choose_theme.dart';
+import '../core/settings/preferences_cubit.dart';
+import '../l10n/texts.dart';
 
-/// Placeholder until the Learn tab is built in stage 2.
+/// Placeholder until the Learn tab is built in stage 2. The settings move to
+/// their own page in step 6 of the plan.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({required this.learner, super.key});
 
@@ -12,20 +17,21 @@ class HomeScreen extends StatelessWidget {
 
   Future<void> _logOut(BuildContext context) async {
     final auth = context.read<AuthCubit>();
+    final texts = Texts.of(context);
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
-        title: const Text('Confirm log out'),
-        content: const Text('Are you sure you want to log out?'),
+        title: Text(texts.profileLogoutAlertTitle),
+        content: Text(texts.profileLogoutAlertText),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(texts.coreAlertCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Log out'),
+            child: Text(texts.coreAlertLogout),
           ),
         ],
       ),
@@ -35,6 +41,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final preferences = context.watch<PreferencesCubit>().state;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -43,14 +51,34 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  'Hello, ${learner.name}',
-                  style: Theme.of(context).textTheme.titleLarge,
+                  texts.learnHello(learner.name),
+                  style: Theme.of(context).textTheme.headlineMedium,
                   textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                ListTile(
+                  leading: const Icon(Icons.language),
+                  title: Text(texts.profileSettingsLanguageTitle),
+                  subtitle: languageName(context, preferences.language),
+                  onTap: () => chooseLanguage(context),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.contrast),
+                  title: Text(texts.profileSettingsThemeTitle),
+                  subtitle: Text(themeName(preferences.theme, texts)),
+                  onTap: () => chooseTheme(context),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(
+                    MaterialLocalizations.of(context).licensesPageTitle,
+                  ),
+                  onTap: () => showLicensePage(context: context),
                 ),
                 const SizedBox(height: 24),
                 TextButton(
                   onPressed: () => _logOut(context),
-                  child: const Text('Log out'),
+                  child: Text(texts.coreAlertLogout),
                 ),
               ],
             ),

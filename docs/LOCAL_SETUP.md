@@ -20,6 +20,22 @@ The app comes in three versions. All three can be on one phone.
 
 4. Only for a real iPhone: ask to join the WeBuddhist team on Apple Developer, then add your Apple account in Xcode, under Settings, Accounts. If Xcode reports a signing error, don't change the team or app ID in the project.
 
+## Get the translations
+
+The app runs without this, in English only. To get Tibetan, Traditional Chinese and Vietnamese, or their newest wording:
+
+```bash
+make pull_translations
+```
+
+It brings them from [our translations repo](https://github.com/WeBuddhist/openedx-translations/tree/wba-ulmo1-stage/translations/wb-academy-app) and lists what still shows in English. If a language is missing or a file has a mistake, it says where and changes nothing. Restart the app afterwards.
+
+- **To correct a translation,** change it in the translations repo, not here. Git ignores the pulled files in this folder, and the next pull replaces them.
+- **To add a text to the app,** put the English in `lib/l10n/app_en.arb` here, and add it to `app_en.arb` in the translations repo too, so translators see it.
+- **To get the translations of an earlier release,** find their version in that app under Licenses, Open edX translations, and run `make pull_translations REVISION=<version>`.
+
+A release build stops if the translations aren't there.
+
 ## Open a phone on your screen
 
 **iPhone simulator**
@@ -122,10 +138,10 @@ Everyone uses the same client ID locally, so nobody has to change a setting.
 
 ## Before you commit
 
-These are the same checks GitHub runs:
+These are the same checks GitHub runs. The tests need all four languages, so run `make pull_translations` first if you never have.
 
 ```bash
-dart format lib test integration_test
+dart format lib test integration_test tool
 ```
 
 ```bash

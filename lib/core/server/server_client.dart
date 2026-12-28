@@ -19,8 +19,8 @@ class TokensRefused implements Exception {
 
 /// Talks to Open edX as the learner who is signed in, and keeps them signed in.
 class ServerClient {
-  ServerClient(this._settings)
-    : _connection = ServerConnection(_settings.server);
+  ServerClient(this._settings, {required String Function() language})
+    : _connection = ServerConnection(_settings.server, language: language);
 
   final AppSettings _settings;
   final ServerConnection _connection;

@@ -45,6 +45,7 @@ void main() {
     await waitFor(tester, 'Server not reachable');
 
     lms.online = true;
+    await tester.ensureVisible(find.text('Check again'));
     await tester.tap(find.text('Check again'));
     await waitFor(tester, 'Server connected');
 

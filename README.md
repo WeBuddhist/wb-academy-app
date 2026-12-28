@@ -9,4 +9,7 @@ The WeBuddhist Academy app for Android and iOS, built with Flutter. It will repl
 - [Send a test build to testers](docs/TEST_BUILDS.md)
 - [What our words mean](GLOSSARY.md)
 
-Licensed under [Apache 2.0](LICENSE).
+Licensed under [Apache 2.0](LICENSE), except:
+
+- the translations that `make pull_translations` brings, which are based on Open edX's and are under [CC BY-SA 4.0](assets/licences/translations.txt);
+- the fonts in `assets/fonts/`, which are under the SIL Open Font License, in `assets/licences/`.

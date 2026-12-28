@@ -14,6 +14,10 @@ class FakeAccounts {
   /// The refresh tokens the app asked to end.
   final revoked = <String>[];
 
+  /// The address of each request and the language it asked for. Leaves out the
+  /// check for testers, which isn't a request of the app itself.
+  final languages = <(String, String?)>[];
+
   /// How many requests were answered for the signed-in learner.
   int visits = 0;
 
@@ -37,6 +41,12 @@ class FakeAccounts {
   void expireToken() => _validToken = '';
 
   Future<void> answer(HttpRequest request) async {
+    if (request.uri.path != '/heartbeat') {
+      languages.add((
+        request.uri.path,
+        request.headers.value('accept-language'),
+      ));
+    }
     final sent = await utf8.decodeStream(request);
     // Like the real server, sees nothing in a form that doesn't say its length.
     final form = Uri.splitQueryString(request.contentLength > 0 ? sent : '');

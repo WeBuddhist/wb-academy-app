@@ -1,0 +1,6 @@
+# English is here. `make pull_translations` brings the other languages.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: texts.dart
+output-class: Texts
+nullable-getter: false

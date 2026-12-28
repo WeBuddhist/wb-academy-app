@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,18 +6,32 @@ import 'auth/auth_cubit.dart';
 import 'auth/auth_repository.dart';
 import 'auth/sign_in_screen.dart';
 import 'auth/welcome_screen.dart';
+import 'core/licences.dart';
 import 'core/server/https_only.dart';
 import 'core/server/server_client.dart';
+import 'core/settings/app_language.dart';
 import 'core/settings/app_settings.dart';
+import 'core/settings/preferences_cubit.dart';
 import 'core/theme.dart';
+import 'core/tibetan_dates.dart';
+import 'l10n/texts.dart';
 import 'learn/home_screen.dart';
 
-void startApp(AppSettings settings) {
+Future<void> startApp(AppSettings settings) async {
+  WidgetsFlutterBinding.ensureInitialized();
   HttpsOnly.enforce(settings);
-  final auth = AuthRepository(ServerClient(settings));
+  addTibetanDates();
+  addLicences();
+  final preferences = await PreferencesCubit.open();
+  final auth = AuthRepository(
+    ServerClient(settings, language: () => preferences.state.language.code),
+  );
   runApp(
-    BlocProvider(
-      create: (_) => AuthCubit(auth)..open(),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => preferences),
+        BlocProvider(create: (_) => AuthCubit(auth)..open()),
+      ],
       child: WbAcademyApp(settings: settings),
     ),
   );
@@ -31,16 +46,48 @@ class WbAcademyApp extends StatefulWidget {
   State<WbAcademyApp> createState() => _WbAcademyAppState();
 }
 
-class _WbAcademyAppState extends State<WbAcademyApp> {
+class _WbAcademyAppState extends State<WbAcademyApp>
+    with WidgetsBindingObserver {
   final _navigator = GlobalKey<NavigatorState>();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // The phone's language changed, and the app may be following it.
+  @override
+  void didChangeLocales(List<Locale>? locales) => setState(() {});
+
+  @override
   Widget build(BuildContext context) {
+    final preferences = context.watch<PreferencesCubit>().state;
     return MaterialApp(
       navigatorKey: _navigator,
       title: widget.settings.appName,
       debugShowCheckedModeBanner: false,
-      theme: appTheme,
+      locale: preferences.language.locale,
+      supportedLocales: [
+        for (final language in AppLanguage.available) language.locale,
+      ],
+      localizationsDelegates: Texts.localizationsDelegates,
+      theme: appTheme(Brightness.light, preferences.language),
+      darkTheme: appTheme(Brightness.dark, preferences.language),
+      themeMode: preferences.theme,
+      builder: (context, child) => AnnotatedRegion(
+        // The clock and battery at the top of the phone's screen.
+        value: Theme.of(context).brightness == Brightness.light
+            ? SystemUiOverlayStyle.dark
+            : SystemUiOverlayStyle.light,
+        child: child!,
+      ),
       home: BlocConsumer<AuthCubit, AuthState>(
         listener: (_, state) {
           final navigator = _navigator.currentState!;

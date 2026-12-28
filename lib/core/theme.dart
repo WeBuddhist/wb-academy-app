@@ -1,37 +1,60 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The look of the app, taken from the iOS app.
-final ThemeData appTheme = _theme();
+import 'brand.dart';
+import 'settings/app_language.dart';
 
-const _orange = Color(0xFFFC7F44);
-const _ink = Color(0xFF19212F);
-const _outline = Color(0xFF97A5BB);
-const _error = Color(0xFFD1103F);
-
-ThemeData _theme() {
-  const corners = BorderRadius.all(Radius.circular(8));
-  OutlineInputBorder border(Color color, [double width = 1]) =>
+/// The look of the app, taken from the website.
+ThemeData appTheme(Brightness brightness, AppLanguage language) {
+  final colors = switch (brightness) {
+    Brightness.light => _light,
+    Brightness.dark => _dark,
+  };
+  final tibetan = language == AppLanguage.tibetan;
+  // Learners write their names in Tibetan whatever the app's language is.
+  const fallback = [Brand.tibetanFont];
+  TextStyle heading(double size) => TextStyle(
+    fontFamily: Brand.displayFont,
+    fontFamilyFallback: fallback,
+    fontSize: size,
+    fontWeight: FontWeight.w500,
+    // As high as the letters need, for names in Tibetan.
+    height: kTextHeightNone,
+    letterSpacing: 0,
+  );
+  // Tibetan letters are smaller at the same size, and stack upwards and down.
+  TextStyle ordinary(double size, [FontWeight? weight]) => TextStyle(
+    fontSize: tibetan ? size * 1.2 : size,
+    fontWeight: weight,
+    height: tibetan ? 1.7 : 1.45,
+    letterSpacing: 0,
+  );
+  const corners = BorderRadius.all(Radius.circular(10));
+  OutlineInputBorder border(Color color, [double width = 1.5]) =>
       OutlineInputBorder(
         borderRadius: corners,
         borderSide: BorderSide(color: color, width: width),
       );
   return ThemeData(
-    colorScheme: ColorScheme.fromSeed(seedColor: _orange).copyWith(
-      primary: _orange,
-      onPrimary: Colors.white,
-      surface: Colors.white,
-      onSurface: _ink,
-      outline: _outline,
-      error: _error,
-    ),
-    textTheme: const TextTheme(
-      displaySmall: TextStyle(fontSize: 36, fontWeight: FontWeight.bold),
-      titleLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+    colorScheme: colors,
+    fontFamily: ordinaryFont(language),
+    fontFamilyFallback: fallback,
+    textTheme: TextTheme(
+      headlineLarge: heading(36),
+      headlineMedium: heading(32),
+      headlineSmall: heading(26),
+      titleLarge: heading(26),
+      titleMedium: ordinary(18, FontWeight.w600),
+      bodyLarge: ordinary(16),
+      bodyMedium: ordinary(14),
+      bodySmall: ordinary(12),
+      labelLarge: ordinary(15, FontWeight.w600),
     ),
     inputDecorationTheme: InputDecorationThemeData(
-      border: border(_outline),
-      enabledBorder: border(_outline),
-      focusedBorder: border(_orange, 2),
+      filled: true,
+      fillColor: colors.surfaceContainerHighest,
+      border: border(colors.outline),
+      enabledBorder: border(colors.outline),
+      focusedBorder: border(colors.secondary, 2),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -39,5 +62,53 @@ ThemeData _theme() {
         shape: const RoundedRectangleBorder(borderRadius: corners),
       ),
     ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: colors.secondary),
+    ),
+    listTileTheme: ListTileThemeData(selectedColor: colors.secondary),
   );
 }
+
+/// The font of ordinary text in [language], or null for the phone's own. A word
+/// with letters from two fonts looks broken, and [Brand.uiFont] doesn't have
+/// all the Vietnamese ones.
+String? ordinaryFont(AppLanguage language) =>
+    language == AppLanguage.vietnamese ? null : Brand.uiFont;
+
+final _light = ColorScheme.fromSeed(seedColor: Brand.saffron).copyWith(
+  primary: Brand.saffron,
+  onPrimary: Brand.espresso,
+  secondary: Brand.dharmaTeal,
+  onSecondary: Brand.white,
+  surface: Brand.white,
+  onSurface: Brand.espresso,
+  onSurfaceVariant: Brand.deepBrown,
+  surfaceContainerLowest: Brand.white,
+  surfaceContainerLow: Brand.white,
+  surfaceContainer: Brand.parchment,
+  surfaceContainerHigh: Brand.white,
+  surfaceContainerHighest: Brand.parchment,
+  outline: Brand.clay,
+  error: Brand.errorText,
+);
+
+final _dark =
+    ColorScheme.fromSeed(
+      seedColor: Brand.saffron,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: Brand.saffron,
+      onPrimary: Brand.espresso,
+      secondary: Brand.saffron,
+      onSecondary: Brand.espresso,
+      surface: Brand.espresso,
+      onSurface: Brand.parchment,
+      onSurfaceVariant: Brand.bark,
+      surfaceContainerLowest: Brand.espresso,
+      surfaceContainerLow: Brand.cocoa,
+      surfaceContainer: Brand.cocoa,
+      surfaceContainerHigh: Brand.cocoa,
+      surfaceContainerHighest: Brand.cocoa,
+      outline: Brand.clay,
+      error: Brand.dangerBorder,
+    );

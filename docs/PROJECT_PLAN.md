@@ -15,7 +15,7 @@ Replace the native Android (Kotlin) and iOS (Swift) apps with one Flutter app th
 | Stores | An update to both live listings, starting at version 3.0.0 on both |
 | App IDs | Android `org.sherab.app`, iOS `org.sherab.app.stage` ([why](adr/0001-keep-stage-bundle-id-in-production.md)) |
 | Devices | Phones and tablets, Android 7 and iOS 16.4 or newer |
-| Design | One design for both platforms, based on the iOS app |
+| Design | One design for both platforms, based on the iOS app, in the website's colours and fonts |
 | Languages | English, Tibetan, Traditional Chinese, Vietnamese |
 | Lessons | Web view, with video and discussion native ([why](adr/0002-lessons-stay-in-a-web-view.md)) |
 | Offline | Videos at launch. Text and problem lessons after |
@@ -30,9 +30,9 @@ We assume the people who maintain the native apps will build this, that they are
 
 - **One app, one folder per feature:** `auth`, `learn`, `course`, `lesson`, `discover`, `discussion`, `downloads`, `profile`, plus `core` for what they share. We don't copy the native apps' separate modules.
 - **Three layers in each feature:** screens, a Cubit that holds the screen's state, and a repository that talks to the server and the database. A Cubit plays the same part as a ViewModel. Screens never call the server directly.
-- **Storage:** one SQLite database through Drift for courses, downloads and unsent work. Sign-in tokens go in the phone's secure storage. Table design leaves room for offline lessons.
+- **Storage:** one SQLite database through Drift for courses, downloads and unsent work. Sign-in tokens go in the phone's secure storage. The chosen language and theme go in its ordinary settings. Table design leaves room for offline lessons.
 - **Settings:** local, staging and production settings are in this repo. Signing keys and store credentials are only ever in GitHub secrets. Each version has its own app ID, so they can be installed side by side.
-- **Languages:** text files live in this repo and start from the iOS translations, which we use as they are. Text with no translation shows in English; we don't fill gaps by machine. We bundle a Tibetan font and add Tibetan month and day names, because Flutter has none.
+- **Languages:** English is in this repo. The other three are in the team's translations repo, next to the website's, and `make pull_translations` brings them ([why](adr/0003-translations-live-in-their-own-repository.md)). They start from the iOS translations, which we use as they are. Text with no translation shows in English; we don't fill gaps by machine. We bundle the website's fonts, one of them Tibetan, and add Tibetan month and day names, because Flutter has none.
 
 ## What the app needs from the backend
 

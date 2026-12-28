@@ -1,0 +1,76 @@
+{
+  "@@locale": "en",
+  "authorizationSignInAppRefused": "This app can't sign in to the server right now",
+  "@authorizationSignInAppRefused": {
+    "description": "Shown when the server refuses the app itself, whoever the learner is."
+  },
+  "authorizationSignInEmailOrUsername": "Email or username",
+  "authorizationSignInEnded": "Your sign-in has ended. Please sign in again.",
+  "@authorizationSignInEnded": {
+    "description": "Shown when the server has signed the learner out."
+  },
+  "authorizationSignInEnterEmailOrUsername": "Enter your email or username",
+  "@authorizationSignInEnterEmailOrUsername": {
+    "description": "Shown under the field when it was left empty."
+  },
+  "authorizationSignInEnterPassword": "Enter your password",
+  "@authorizationSignInEnterPassword": {
+    "description": "Shown under the field when it was left empty."
+  },
+  "authorizationSignInHidePassword": "Hide password",
+  "@authorizationSignInHidePassword": {
+    "description": "Read aloud by screen readers for the eye button."
+  },
+  "authorizationSignInInProgress": "Signing in",
+  "@authorizationSignInInProgress": {
+    "description": "Read aloud by screen readers while the learner waits."
+  },
+  "authorizationSignInPassword": "Password",
+  "authorizationSignInTooManyTries": "Too many tries. Wait a minute, then try again",
+  "@authorizationSignInTooManyTries": {
+    "description": "Shown after too many sign-in tries in a short time."
+  },
+  "authorizationSignInWelcomeBack": "Welcome back! Sign in to access your courses.",
+  "authorizationSignInWrongPassword": "Wrong email, username or password",
+  "@authorizationSignInWrongPassword": {
+    "description": "Shown when sign-in is refused."
+  },
+  "authorizationStartupInfoMessage": "Buddhist studies, Tibetan language, and global skills made accessible anywhere.",
+  "coreAccessibilityShowPassword": "Show password",
+  "coreAlertCancel": "Cancel",
+  "coreAlertLogout": "Log out",
+  "coreErrorSlowOrNoInternetConnection": "Slow or no internet connection",
+  "coreErrorUnknownError": "Something went wrong",
+  "coreSignInLogInBtn": "Sign in",
+  "learnHello": "Hello, {name}",
+  "@learnHello": {
+    "description": "Greets the learner by name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLogoutAlertText": "Are you sure you want to log out?",
+  "profileLogoutAlertTitle": "Confirm log out",
+  "profileSettingsLanguageTitle": "Language",
+  "@profileSettingsLanguageTitle": {
+    "description": "Names the setting for the language of the app."
+  },
+  "profileSettingsThemeDark": "Dark",
+  "@profileSettingsThemeDark": {
+    "description": "Dark colours."
+  },
+  "profileSettingsThemeLight": "Light",
+  "@profileSettingsThemeLight": {
+    "description": "Light colours."
+  },
+  "profileSettingsThemeSystem": "Same as phone",
+  "@profileSettingsThemeSystem": {
+    "description": "The app is light or dark as the phone is."
+  },
+  "profileSettingsThemeTitle": "Theme",
+  "@profileSettingsThemeTitle": {
+    "description": "Names the setting for light or dark colours."
+  }
+}

@@ -16,7 +16,10 @@ void main() {
     final lms = await FakeLms.start();
     final accounts = FakeAccounts();
     lms.answer = accounts.answer;
-    final client = ServerClient(AppSettings.forVersion('staging'));
+    final client = ServerClient(
+      AppSettings.forVersion('staging'),
+      language: () => 'en',
+    );
     await client.signIn({
       'grant_type': 'password',
       'username': 'tashi',

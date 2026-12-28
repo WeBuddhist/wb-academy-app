@@ -1,0 +1,13 @@
+The Tibetan, Traditional Chinese and Vietnamese texts of this app are based on
+the translations of Open edX, by the Open edX community and its translators:
+https://github.com/openedx/openedx-translations
+
+They are used under the Creative Commons Attribution-ShareAlike 4.0
+International licence (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+WeBuddhist has changed them: texts were selected, renamed, corrected and added.
+The changed texts are under the same licence, and are here:
+https://github.com/WeBuddhist/openedx-translations/tree/wba-ulmo1-stage/translations/wb-academy-app
+
+The rest of the app is not under that licence.

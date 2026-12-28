@@ -52,3 +52,8 @@ app.*.map.json
 
 # A Claude Code counter that changes with every prompt
 /.claude/handoff-nudge-state.json
+
+# Brought by `make pull_translations`, and made from the texts by Flutter
+/lib/l10n/*
+!/lib/l10n/app_en.arb
+/assets/licences/translations_version.txt

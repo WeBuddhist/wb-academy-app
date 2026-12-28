@@ -36,11 +36,15 @@ class ServerAnswer {
 
 /// Sends single requests to the Open edX at [server].
 class ServerConnection {
-  ServerConnection(this.server);
+  ServerConnection(this.server, {required this.language});
 
   static const _patience = Duration(seconds: 30);
 
   final Uri server;
+
+  /// Says which language the server should answer in, such as `zh-HK`.
+  final String Function() language;
+
   final _client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
 
   /// Throws [ServerFailure.offline] if no complete answer comes.
@@ -57,6 +61,7 @@ class ServerConnection {
         method,
         server.resolve(path),
       );
+      sent.headers.set(HttpHeaders.acceptLanguageHeader, language());
       headers.forEach(sent.headers.set);
       if (form != null) {
         final body = utf8.encode(Uri(queryParameters: form).query);

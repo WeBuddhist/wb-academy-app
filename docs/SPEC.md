@@ -14,7 +14,7 @@ Working on them is also fragile. Settings and translations exist only on people'
 
 One Flutter app replaces both. It arrives as a normal update to the apps learners already have, does what they can do today, and behaves the same on both platforms.
 
-Learners sign in once after updating, download their videos again, and carry on. The team maintains one codebase, with its settings and translations in the repository and its releases built automatically.
+Learners sign in once after updating, download their videos again, and carry on. The team maintains one codebase, with its settings in the repository, its translations one command away and its releases built automatically.
 
 ## User Stories
 
@@ -146,7 +146,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 
 ### The team
 
-94. As a developer, I want settings and translations in the repository, so that I can build the app on any computer.
+94. As a developer, I want settings in the repository and translations one command away, so that I can build the app on any computer.
 95. As a developer, I want the staging and live apps side by side on one phone, so that I can test without losing my own app.
 96. As a developer, I want every change tested automatically, so that I find out quickly when I break something.
 97. As a developer, I want crash reports from the beta on, if we decide to use them, so that I can fix problems testers don't report.
@@ -242,11 +242,19 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 
 ### Languages
 
-- English, Tibetan, Traditional Chinese and Vietnamese. Files start from the iOS translations and live in the repository.
+- English, Tibetan, Traditional Chinese and Vietnamese. English is in this repository. The others start from the iOS translations and live in the team's translations repository (decision record 0003).
+- The app starts in the phone's language if it has it, and otherwise in English. A phone in Simplified Chinese gets Traditional Chinese. Once someone chooses a language in the app, the phone's no longer matters.
+- A release can't be built without all four languages.
 - Missing translations show in English. Nothing is filled in by machine.
 - A Tibetan font is bundled. Tibetan month and day names are added, because Flutter has none.
 - Dates follow the app's language, not the phone's.
 - Labels follow the glossary, so "Schools and Partners" becomes "Partners".
+
+### Look
+
+- Colours and fonts are the website's, copied by hand from its brand package. Only the values are copied, because the package has a different licence. The website has no dark colours, so the dark ones are ours, made from its browns.
+- DM Sans, the website's font for ordinary text, has no Vietnamese letters, so Vietnamese uses the phone's own font there.
+- Light, dark or the same as the phone, which is what it starts with.
 
 ### Settings, crash reports and releases
 
@@ -291,7 +299,7 @@ A fake can't prove that a real lesson page or video works. Before each test buil
 
 ### Tested on its own
 
-The small script that detects completion runs inside a web page, so it has its own tests.
+The small script that detects completion runs inside a web page, so it has its own tests. `make pull_translations` isn't part of the app, so it is tested against a small made-up translations repository.
 
 ### Prior art
 
@@ -314,7 +322,7 @@ The Flutter repository has no tests yet. The native apps' tests for enrolment me
 
 ## Further Notes
 
-**Licence.** The repository is public, under Apache 2.0, like the native apps. Icons and scripts we reuse from them are under the same licence. Translations that come from Open edX are under CC BY-SA 4.0, which asks us to credit them and share our changes to them under the same terms.
+**Licence.** The repository is public, under Apache 2.0, like the native apps. Icons and scripts we reuse from them are under the same licence. Translations that come from Open edX are under CC BY-SA 4.0, which asks us to credit them, which the app does on its licences page, and share our changes to them under the same terms.
 
 **Depends on trials.** The web view and video packages are chosen by trials A and B. If either fails, the matching decisions here change before stage 1.
 

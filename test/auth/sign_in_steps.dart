@@ -11,6 +11,7 @@ const greeting = 'Hello, Tashi Dolma བཀྲ་ཤིས།';
 Future<void> openSignInScreen(WidgetTester tester) async {
   await openApp(tester, 'staging');
   await waitFor(tester, 'Server connected');
+  await tester.ensureVisible(find.text('Sign in'));
   await tester.tap(find.text('Sign in'));
   await tester.pumpAndSettle();
 }
