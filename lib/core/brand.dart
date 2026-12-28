@@ -6,7 +6,6 @@ import 'dart:ui';
 abstract final class Brand {
   static const saffron = Color(0xFFE8873A);
   static const espresso = Color(0xFF1C0A00);
-  static const deepSaffron = Color(0xFF6B3300);
   static const dharmaTeal = Color(0xFF0C4E68);
   static const white = Color(0xFFFFFFFF);
   static const parchment = Color(0xFFFDF6EC);

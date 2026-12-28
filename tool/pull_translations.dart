@@ -83,6 +83,9 @@ Future<String> pullTranslations({
         mistakes.add('app_$code.arb is not a valid file: $mistake');
       }
     }
+    if (mistakes.isEmpty) {
+      mistakes.addAll(await _refusedByFlutter(download, app, files));
+    }
     if (mistakes.isNotEmpty) {
       throw PullFailed(
         '${mistakes.join('\n')}\n\nCorrect this in $repository first. '
@@ -163,6 +166,35 @@ Future<String> _download(
   return git(['rev-parse', 'HEAD']);
 }
 
+/// What stops Flutter from building the app's texts with [files], if anything.
+/// It tries in a folder of its own in [download], not in the app.
+Future<List<String>> _refusedByFlutter(
+  Directory download,
+  Directory app,
+  Map<String, String> files,
+) async {
+  final trial = Directory('${download.path}/trial')..createSync();
+  File('${trial.path}/pubspec.yaml')
+      .writeAsStringSync('name: trial\nflutter:\n  generate: true\n');
+  File('${app.path}/lib/l10n/app_en.arb').copySync('${trial.path}/app_en.arb');
+  files.forEach(
+    (code, content) =>
+        File('${trial.path}/app_$code.arb').writeAsStringSync(content),
+  );
+  // The Flutter that this Dart belongs to.
+  final flutter = Platform.resolvedExecutable.split('/bin/cache/').first;
+  final result = await Process.run('$flutter/bin/flutter', [
+    'gen-l10n',
+    '--arb-dir=.',
+    '--template-arb-file=app_en.arb',
+    '--output-localization-file=texts.dart',
+  ], workingDirectory: trial.path);
+  return [
+    if (result.exitCode != 0)
+      "Flutter can't use these texts:\n${result.stdout}${result.stderr}".trim(),
+  ];
+}
+
 /// The texts of one language, as in its .arb file.
 class _Texts {
   _Texts._(this._entries);
@@ -189,10 +221,6 @@ class _Texts {
         yield '$key has no text';
         continue;
       }
-      if ('{'.allMatches(text).length != '}'.allMatches(text).length) {
-        yield '$key has a { or } too many or too few: $text';
-        continue;
-      }
       final expected = _namesIn(this[key]);
       final found = _namesIn(text);
       for (final name in expected.difference(found)) {
@@ -212,7 +240,23 @@ class _Texts {
   Iterable<String> get keys =>
       _entries.keys.where((key) => !key.startsWith('@'));
 
-  static Set<String> _namesIn(String text) => {
-    for (final match in _name.allMatches(text)) match[1]!,
-  };
+  /// The names in [text] that the app fills in, such as `count` in
+  /// `{count, plural, =0{None} other{{count} left}}`.
+  static Set<String> _namesIn(String text) {
+    final names = <String>{};
+    // For each bracket that is open, whether it holds a name. A bracket inside
+    // one of those holds a wording, such as `None`.
+    final open = <bool>[];
+    for (final bracket in RegExp('[{}]').allMatches(text)) {
+      if (bracket[0] == '}') {
+        if (open.isNotEmpty) open.removeLast();
+        continue;
+      }
+      final holdsName = open.isEmpty || !open.last;
+      open.add(holdsName);
+      final name = _name.matchAsPrefix(text, bracket.start)?[1];
+      if (holdsName && name != null) names.add(name);
+    }
+    return names;
+  }
 }

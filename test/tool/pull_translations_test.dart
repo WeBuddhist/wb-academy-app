@@ -22,10 +22,20 @@ void main() {
           'name': {'type': 'String'},
         },
       },
+      'courses': '{count, plural, =0{None} one{{count} course} other{{count}}}',
+      '@courses': {
+        'placeholders': {
+          'count': {'type': 'int'},
+        },
+      },
     });
     _git(translations, ['init', '--quiet', '--initial-branch=stage']);
     _translate(translations, 'bo', {'signIn': 'ནང་འཛུལ།'});
-    _translate(translations, 'zh', {'signIn': '登入', 'hello': '{name}，您好'});
+    _translate(translations, 'zh', {
+      'signIn': '登入',
+      'hello': '{name}，您好',
+      'courses': '{count, plural, other{{count}}}',
+    });
     _translate(translations, 'vi', {'signIn': 'Đăng nhập'});
     _commit(translations);
   });
@@ -76,8 +86,8 @@ void main() {
   test('lists what still shows in English', () async {
     final report = await pull();
 
-    expect(report, contains('Tibetan: 1 of 2'));
-    expect(report, contains('Vietnamese: 1 of 2'));
+    expect(report, contains('Tibetan: 2 of 3'));
+    expect(report, contains('Vietnamese: 2 of 3'));
     expect(report, isNot(contains('Chinese')));
     expect(report, contains('Hello, {name}'));
     expect(report, isNot(contains('Sign in')));
@@ -108,6 +118,16 @@ void main() {
       '{other}',
     ),
     'a missing bracket': ('{"hello": "Chào {name"}', 'hello'),
+    'a doubled bracket': ('{"hello": "Chào {{name}}"}', 'hello'),
+    'empty brackets': ('{"hello": "Chào {name} {}"}', 'hello'),
+    'a misspelled name in a plural': (
+      '{"courses": "{count, plural, =0{Không} other{{cuont} khóa}}"}',
+      '{cuont}',
+    ),
+    'a plural that Flutter cannot read': (
+      '{"courses": "{count, plural, =0{Không}}"}',
+      'courses',
+    ),
   };
   for (final MapEntry(key: mistake, value: (file, named)) in mistakes.entries) {
     test('$mistake stops it and says where', () async {
@@ -122,6 +142,17 @@ void main() {
     });
   }
 
+  test('a plural may have wordings of one word', () async {
+    _translate(translations, 'vi', {
+      'courses': '{count, plural, =0{Không} other{{count} khóa}}',
+    });
+    _commit(translations);
+
+    await pull();
+
+    expect(textsIn('vi'), contains('Không'));
+  });
+
   test('a file in another encoding stops it', () async {
     File('${translations.path}/$translationsFolder/app_vi.arb')
         .writeAsBytesSync([0xFF, 0xFE, 0x7B, 0x00, 0x7D, 0x00]);
@@ -133,7 +164,11 @@ void main() {
   test(
     'mistakes in texts the app does not use are no reason to stop',
     () async {
-      _translate(translations, 'vi', {'signIn': 'Đăng nhập', 'unused': ''});
+      _translate(translations, 'vi', {
+        'signIn': 'Đăng nhập',
+        'unused': '',
+        'broken': '{}',
+      });
       _commit(translations);
 
       await pull();

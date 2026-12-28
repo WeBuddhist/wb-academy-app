@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/texts.dart';
 import 'auth_repository.dart';
 import 'sign_in_cubit.dart';
-import 'welcome_backdrop.dart';
+import 'signed_out_page.dart';
 
 class SignInScreen extends StatelessWidget {
   const SignInScreen._({required this.signInEnded});
@@ -22,20 +22,12 @@ class SignInScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: WelcomeBackdrop(
-        child: SafeArea(
-          child: Column(
-            children: [
-              const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: BackButton(),
-              ),
-              Expanded(child: _Form(signInEnded: signInEnded)),
-            ],
-          ),
-        ),
+    return SignedOutPage(
+      top: const Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: BackButton(),
       ),
+      child: _Form(signInEnded: signInEnded),
     );
   }
 }
@@ -69,106 +61,97 @@ class _FormState extends State<_Form> {
     final theme = Theme.of(context);
     final texts = Texts.of(context);
     final state = context.watch<SignInCubit>().state;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: _Card(
-            child: AutofillGroup(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Image.asset(
-                    'assets/images/logo.png',
-                    height: 72,
-                    excludeFromSemantics: true,
-                  ),
-                  const SizedBox(height: 24),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      texts.coreSignInLogInBtn,
-                      style: theme.textTheme.headlineMedium,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.signInEnded
-                        ? texts.authorizationSignInEnded
-                        : texts.authorizationSignInWelcomeBack,
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: 24),
-                  TextField(
-                    controller: _username,
-                    enabled: !state.busy,
-                    autocorrect: false,
-                    autofillHints: const [AutofillHints.username],
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      labelText: texts.authorizationSignInEmailOrUsername,
-                      errorText: state.needsUsername
-                          ? texts.authorizationSignInEnterEmailOrUsername
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  TextField(
-                    controller: _password,
-                    enabled: !state.busy,
-                    obscureText: !_showsPassword,
-                    autofillHints: const [AutofillHints.password],
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _signIn(),
-                    decoration: InputDecoration(
-                      labelText: texts.authorizationSignInPassword,
-                      errorText: state.needsPassword
-                          ? texts.authorizationSignInEnterPassword
-                          : null,
-                      suffixIcon: IconButton(
-                        tooltip: _showsPassword
-                            ? texts.authorizationSignInHidePassword
-                            : texts.coreAccessibilityShowPassword,
-                        icon: Icon(
-                          _showsPassword
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                        ),
-                        onPressed: () =>
-                            setState(() => _showsPassword = !_showsPassword),
-                      ),
-                    ),
-                  ),
-                  if (state.problem case final problem?) ...[
-                    const SizedBox(height: 18),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        _messageFor(problem, texts),
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: state.busy ? null : _signIn,
-                    child: state.busy
-                        ? SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              semanticsLabel:
-                                  texts.authorizationSignInInProgress,
-                            ),
-                          )
-                        : Text(texts.coreSignInLogInBtn),
-                  ),
-                ],
+    return _Card(
+      child: AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Image.asset(
+              'assets/images/logo.png',
+              height: 72,
+              excludeFromSemantics: true,
+            ),
+            const SizedBox(height: 24),
+            Semantics(
+              header: true,
+              child: Text(
+                texts.coreSignInLogInBtn,
+                style: theme.textTheme.headlineMedium,
               ),
             ),
-          ),
+            const SizedBox(height: 4),
+            Text(
+              widget.signInEnded
+                  ? texts.authorizationSignInEnded
+                  : texts.authorizationSignInWelcomeBack,
+              style: theme.textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 24),
+            TextField(
+              controller: _username,
+              enabled: !state.busy,
+              autocorrect: false,
+              autofillHints: const [AutofillHints.username],
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: texts.authorizationSignInEmailOrUsername,
+                errorText: state.needsUsername
+                    ? texts.authorizationSignInEnterEmailOrUsername
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 18),
+            TextField(
+              controller: _password,
+              enabled: !state.busy,
+              obscureText: !_showsPassword,
+              autofillHints: const [AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _signIn(),
+              decoration: InputDecoration(
+                labelText: texts.authorizationSignInPassword,
+                errorText: state.needsPassword
+                    ? texts.authorizationSignInEnterPassword
+                    : null,
+                suffixIcon: IconButton(
+                  tooltip: _showsPassword
+                      ? texts.authorizationSignInHidePassword
+                      : texts.coreAccessibilityShowPassword,
+                  icon: Icon(
+                    _showsPassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                  onPressed: () =>
+                      setState(() => _showsPassword = !_showsPassword),
+                ),
+              ),
+            ),
+            if (state.problem case final problem?) ...[
+              const SizedBox(height: 18),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _messageFor(problem, texts),
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: state.busy ? null : _signIn,
+              child: state.busy
+                  ? SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        semanticsLabel: texts.authorizationSignInInProgress,
+                      ),
+                    )
+                  : Text(texts.coreSignInLogInBtn),
+            ),
+          ],
         ),
       ),
     );

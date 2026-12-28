@@ -67,6 +67,16 @@ void main() {
     await letRequestsFinish(tester);
     await check();
 
+    await tester.ensureVisible(find.byIcon(Icons.info_outline));
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await waitFor(tester, 'Open edX translations');
+    await check();
+    await tap(find.widgetWithText(ListTile, 'Open edX translations'));
+    // A phone shows one licence on a page of its own, a tablet beside the list.
+    while (find.byType(BackButton).evaluate().isNotEmpty) {
+      await tap(find.byType(BackButton));
+    }
+
     await tap(find.byIcon(Icons.contrast));
     await tap(find.byIcon(Icons.check));
 
@@ -77,6 +87,7 @@ void main() {
   const screens = {
     'a small phone with large text': (Size(320, 568), 2.0),
     'a tablet': (Size(1024, 768), 1.0),
+    'a tablet with large text': (Size(1024, 768), 2.0),
   };
   for (final locale in Texts.supportedLocales) {
     for (final brightness in Brightness.values) {
@@ -98,7 +109,7 @@ void main() {
             tester,
             lookupTexts(locale),
             // Text that is half scrolled away can't be measured.
-            measuresContrast: size.width > 1000,
+            measuresContrast: scale == 1,
           );
         });
       }
