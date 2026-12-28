@@ -147,3 +147,9 @@ These tests replace the phone's secure storage with a stand-in. After changing h
 ```bash
 flutter test integration_test/sign_in_test.dart --flavor local
 ```
+
+After running it on an iPhone simulator, run the next command too. The test leaves its own temporary file set as the app to build, and pressing Run in Xcode then fails with "Command PhaseScriptExecution failed with a nonzero exit code":
+
+```bash
+flutter build ios --config-only --debug --simulator --flavor staging
+```
