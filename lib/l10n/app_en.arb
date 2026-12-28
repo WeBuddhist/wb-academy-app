@@ -6,9 +6,9 @@
   "authorizationForgotDescription": "Please enter your log-in or recovery email address below and we will send you an email with instructions.",
   "authorizationForgotRequest": "Reset password",
   "authorizationForgotTitle": "Forgot password",
-  "authorizationForgotTooManyTries": "Please wait a minute, then try again. You can get two emails an hour.",
+  "authorizationForgotTooManyTries": "Too many tries. Please try again later. It can take up to an hour.",
   "@authorizationForgotTooManyTries": {
-    "description": "Shown when the server refuses another email to reset a password. It sends one a minute to each internet connection and two an hour to each address."
+    "description": "Shown when the server refuses another email to reset a password. It allows one try a minute from each internet connection and two an hour for each address, and counts the tries it refuses."
   },
   "authorizationSignInAccountReady": "Your account is ready. Please sign in.",
   "@authorizationSignInAccountReady": {

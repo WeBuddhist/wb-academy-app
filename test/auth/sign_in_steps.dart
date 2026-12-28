@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../open_app.dart';
 import '../wait_for.dart';
+import 'field.dart';
 
 /// What the app says to the learner of `FakeAccounts` once they are signed in.
 const greeting = 'Hello, Tashi Dolma བཀྲ་ཤིས།';
@@ -22,11 +23,8 @@ Future<void> signIn(
   String username = 'tashi',
   String password = 'correct horse',
 }) async {
-  await tester.enterText(
-    find.widgetWithText(TextField, 'Email or username'),
-    username,
-  );
-  await tester.enterText(find.widgetWithText(TextField, 'Password'), password);
+  await tester.enterText(field('Email or username'), username);
+  await tester.enterText(field('Password'), password);
   await tester.ensureVisible(find.widgetWithText(FilledButton, 'Sign in'));
   await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
   await tester.pump();

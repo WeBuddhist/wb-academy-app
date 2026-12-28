@@ -99,7 +99,9 @@ class _FormState extends State<_Form> {
 
   void _onChange(BuildContext context, SignUpState state) {
     if (state.accountReady) {
-      _signIn(accountReady: true);
+      // While this screen closes, opening another would replace the first
+      // screen of the app, which is the one that notices a sign-in.
+      if (ModalRoute.isCurrentOf(context) ?? false) _signIn(accountReady: true);
       return;
     }
     bool isWrong(SignUpField field) => state.mistakes.containsKey(field.name);
@@ -241,52 +243,51 @@ class _QuestionState extends State<_Question> {
   Widget build(BuildContext context) {
     final field = widget.field;
     final answer = widget.answer;
-    // These questions can be long, and a label inside the box is cut off.
-    final asksAbove =
-        field.kind == SignUpFieldKind.longText ||
-        field.kind == SignUpFieldKind.choice;
     final decoration = InputDecoration(
-      labelText: asksAbove ? null : field.label,
       helperText: field.help.isEmpty ? null : field.help,
       errorText: widget.mistake,
       enabled: widget.enabled,
     );
     switch (field.kind) {
       case SignUpFieldKind.text || SignUpFieldKind.email:
-        return TextField(
-          controller: answer,
-          enabled: widget.enabled,
-          autocorrect: false,
-          autofillHints: [?_autofillHints[field.name]],
-          keyboardType: field.kind == SignUpFieldKind.email
-              ? TextInputType.emailAddress
-              : TextInputType.text,
-          textCapitalization: field.name == 'name'
-              ? TextCapitalization.words
-              : TextCapitalization.none,
-          textInputAction: TextInputAction.next,
-          decoration: decoration,
+        return Labelled(
+          field.label,
+          child: TextField(
+            controller: answer,
+            enabled: widget.enabled,
+            autocorrect: false,
+            autofillHints: [?_autofillHints[field.name]],
+            keyboardType: field.kind == SignUpFieldKind.email
+                ? TextInputType.emailAddress
+                : TextInputType.text,
+            textCapitalization: field.name == 'name'
+                ? TextCapitalization.words
+                : TextCapitalization.none,
+            textInputAction: TextInputAction.next,
+            decoration: decoration,
+          ),
         );
       case SignUpFieldKind.password:
-        return PasswordField(
-          controller: answer,
-          enabled: widget.enabled,
-          isNew: true,
-          decoration: decoration,
+        return Labelled(
+          field.label,
+          child: PasswordField(
+            controller: answer,
+            enabled: widget.enabled,
+            isNew: true,
+            decoration: decoration,
+          ),
         );
       case SignUpFieldKind.longText:
-        return MergeSemantics(
-          child: _Asked(
-            field.label,
-            child: TextField(
-              controller: answer,
-              enabled: widget.enabled,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              minLines: 2,
-              maxLines: 6,
-              decoration: decoration,
-            ),
+        return Labelled(
+          field.label,
+          child: TextField(
+            controller: answer,
+            enabled: widget.enabled,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            minLines: 2,
+            maxLines: 6,
+            decoration: decoration,
           ),
         );
       case SignUpFieldKind.choice:
@@ -297,7 +298,7 @@ class _QuestionState extends State<_Question> {
             child: InkWell(
               onTap: widget.enabled ? _choose : null,
               borderRadius: const BorderRadius.all(Radius.circular(10)),
-              child: _Asked(
+              child: Labelled(
                 field.label,
                 child: InputDecorator(
                   decoration: decoration.copyWith(
@@ -331,24 +332,6 @@ class _QuestionState extends State<_Question> {
         );
     }
   }
-}
-
-/// A question with the place for its answer below it.
-class _Asked extends StatelessWidget {
-  const _Asked(this.question, {required this.child});
-
-  final String question;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(question, style: Theme.of(context).textTheme.bodyMedium),
-      const SizedBox(height: 6),
-      child,
-    ],
-  );
 }
 
 /// What the phone may fill in by itself, by the server's name for the field.

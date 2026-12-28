@@ -6,6 +6,7 @@ import '../fake_lms.dart';
 import '../open_app.dart';
 import '../voice_over.dart';
 import '../wait_for.dart';
+import 'field.dart';
 import 'sign_in_steps.dart';
 
 void main() {
@@ -19,14 +20,11 @@ void main() {
     lms.answer = accounts.answer;
   });
 
-  final emailField = find.widgetWithText(TextField, 'Email');
+  final emailField = field('Email');
 
   Future<void> openResetScreen(WidgetTester tester, {String typed = ''}) async {
     await openSignInScreen(tester);
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Email or username'),
-      typed,
-    );
+    await tester.enterText(field('Email or username'), typed);
     await tester.ensureVisible(find.text('Forgot password?'));
     await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
@@ -85,7 +83,7 @@ void main() {
     await send(tester);
     await waitFor(
       tester,
-      'Please wait a minute, then try again. You can get two emails an hour.',
+      'Too many tries. Please try again later. It can take up to an hour.',
     );
 
     lms.online = false;

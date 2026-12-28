@@ -10,6 +10,7 @@ import '../fake_lms.dart';
 import '../open_app.dart';
 import '../voice_over.dart';
 import '../wait_for.dart';
+import 'field.dart';
 import 'sign_in_steps.dart';
 
 void main() {
@@ -154,7 +155,7 @@ void main() {
     await openSignInScreen(tester);
     await tester.tap(find.byTooltip('Show password'));
     await tester.pump();
-    await tester.showKeyboard(find.widgetWithText(TextField, 'Password'));
+    await tester.showKeyboard(field('Password'));
 
     final keyboard = tester.testTextInput.setClientArgs!;
     expect(keyboard['smartQuotesType'], '0');
@@ -168,7 +169,7 @@ void main() {
     bool hidden() => tester
         .widget<EditableText>(
           find.descendant(
-            of: find.widgetWithText(TextField, 'Password'),
+            of: field('Password'),
             matching: find.byType(EditableText),
           ),
         )

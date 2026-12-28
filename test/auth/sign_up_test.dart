@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -11,14 +12,15 @@ import '../fake_lms.dart';
 import '../open_app.dart';
 import '../voice_over.dart';
 import '../wait_for.dart';
+import 'field.dart';
 import 'sign_in_steps.dart';
 
 /// What the app says is wrong with the field called [label].
-String? mistakeIn(String label) => find
-    .widgetWithText(TextField, label)
-    .evaluate()
-    .map((field) => (field.widget as TextField).decoration?.errorText)
-    .single;
+String? mistakeIn(String label) =>
+    field(label)
+        .evaluate()
+        .map((field) => (field.widget as TextField).decoration?.errorText)
+        .single;
 
 void main() {
   late FakeLms lms;
@@ -30,16 +32,6 @@ void main() {
     accounts = FakeAccounts();
     lms.answer = accounts.answer;
   });
-
-  Finder field(String label) => find.widgetWithText(TextField, label);
-
-  /// A field with its question above it.
-  Finder longField(String question) => find.descendant(
-    of: find
-        .ancestor(of: find.text(question), matching: find.byType(Column))
-        .first,
-    matching: find.byType(TextField),
-  );
 
   Future<void> openSignUpScreen(WidgetTester tester) async {
     await openApp(tester, 'staging');
@@ -174,7 +166,7 @@ void main() {
     await tap(tester, 'Year of birth');
     await tap(tester, '--');
     expect(find.text('2025'), findsNothing);
-    await tester.enterText(longField('Mailing address'), 'Dharamshala');
+    await tester.enterText(field('Mailing address'), 'Dharamshala');
 
     // Hidden answers still count.
     await tap(tester, 'Hide optional fields');
@@ -193,13 +185,13 @@ void main() {
     await fillIn(tester);
     await tap(tester, 'Show optional fields');
     const goals = "Tell us why you're interested in WeBuddhist Academy";
-    await tester.enterText(longField(goals), '?');
+    await tester.enterText(field(goals), '?');
     await tap(tester, 'Hide optional fields');
     await send(tester);
 
     await waitFor(tester, 'Tell us a little more');
     await tester.pumpAndSettle();
-    expect(longField(goals).hitTestable(), findsOneWidget);
+    expect(field(goals).hitTestable(), findsOneWidget);
   });
 
   // Only a real iPhone clears the field, so this checks what the app asks of it.
@@ -316,6 +308,27 @@ void main() {
     await waitFor(tester, 'Hello, Pema Lhamo');
     await letRequestsFinish(tester);
     expect(accounts.signUps.single['honor_code'], 'true');
+  });
+
+  testWidgets('a screen reader says the name of each field, once', (
+    tester,
+  ) async {
+    await openSignUpScreen(tester);
+    await waitFor(tester, 'Full Name');
+    await tap(tester, 'Show optional fields');
+    await tester.pumpAndSettle();
+    for (final label in [
+      'Full Name',
+      'Public Username',
+      'Email',
+      'Password',
+      'Mailing address',
+    ]) {
+      expect(
+        find.semantics.byLabel(label).evaluate().single,
+        isSemantics(label: label, isTextField: true),
+      );
+    }
   });
 
   testWidgets('a screen reader on an iPhone says what is wrong', (
@@ -442,6 +455,39 @@ void main() {
     expect(accounts.signUps, hasLength(1));
     expect(accounts.tokenRequests, isEmpty);
     expect(find.text('Create account'), findsOneWidget);
+  });
+
+  testWidgets('a sign-in that fails while the screen closes opens nothing', (
+    tester,
+  ) async {
+    await openSignUpScreen(tester);
+    await fillIn(tester);
+    final answer = Completer<void>();
+    accounts
+      ..tokenAnswer = (status: 500, body: '<h1>500</h1>')
+      ..holdsTokens = answer;
+    await send(tester);
+    await waitUntil(tester, () => accounts.tokenRequests.isNotEmpty);
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    answer.complete();
+    // The answer arrives, but the screen has no time to finish closing.
+    await letRequestsFinish(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Server connected'), findsOneWidget);
+
+    accounts
+      ..tokenAnswer = null
+      ..holdsTokens = null;
+    await tap(tester, 'Sign in');
+    await signIn(
+      tester,
+      username: 'pema@example.org',
+      password: 'quiet mountain',
+    );
+    await waitFor(tester, 'Hello, Pema Lhamo');
+    await letRequestsFinish(tester);
   });
 
   testWidgets('sign in and create account lead to each other', (tester) async {

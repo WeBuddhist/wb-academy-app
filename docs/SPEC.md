@@ -187,7 +187,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - The server drops the spaces around a new password, but not when someone signs in. The app drops them from the password of a new account before it uses it for either. The sign-in screen sends what was typed, because a password chosen through the email can have such spaces. The server also changes unusual characters of a new password, such as a full-width "！", to ordinary ones, and does the same when someone signs in on the website but not in an app. Such a password works only on the website.
 - On an iPhone the app doesn't mark the password of a new account as new. The phone would offer a strong password, and then clear the field before each letter someone types instead. Seen with Flutter 3.50.4 and iOS 27.3, also in a plain Flutter field next to a username.
 - If the account is made but signing in fails, the app opens the sign-in screen. Sending the form again would say that the email is taken.
-- The server answers a request for a password email the same way whether or not anyone has that address, so the app can't warn about a wrong one. It refuses a second request from the same internet connection within a minute, and a third for the same address within an hour.
+- The server answers a request for a password email the same way whether or not anyone has that address, so the app can't warn about a wrong one. It refuses a second request from the same internet connection within a minute, and a third for the same address within an hour. Refused tries count too, and the refusal doesn't say which limit it was, so the app asks for patience of up to an hour.
 - Apple sign-in is offered on iOS only, because Android would need new backend code.
 - Deleting an account needs a password. The delete screen offers a "set a password first" email, for people who joined with Google or Apple.
 
@@ -260,6 +260,7 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 - Colours and fonts are the website's, copied by hand from its brand package. Only the values are copied, because the package has a different licence. The website has no dark colours, so the dark ones are ours, made from its browns.
 - DM Sans, the website's font for ordinary text, has no Vietnamese letters, so Vietnamese uses the phone's own font there.
 - Light, dark or the same as the phone, which is what it starts with.
+- The name of a field stands above it, not inside as on the website. Inside, Flutter gives it one line, which cuts off long names in large text.
 
 ### Settings, crash reports and releases
 

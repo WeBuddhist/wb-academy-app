@@ -88,30 +88,34 @@ class _FormState extends State<_Form> {
           null => texts.authorizationSignInWelcomeBack,
         },
         children: [
-          TextField(
-            controller: _username,
-            enabled: !state.busy,
-            autocorrect: false,
-            autofillHints: const [AutofillHints.username],
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: texts.authorizationSignInEmailOrUsername,
-              errorText: state.needsUsername
-                  ? texts.authorizationSignInEnterEmailOrUsername
-                  : null,
+          Labelled(
+            texts.authorizationSignInEmailOrUsername,
+            child: TextField(
+              controller: _username,
+              enabled: !state.busy,
+              autocorrect: false,
+              autofillHints: const [AutofillHints.username],
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                errorText: state.needsUsername
+                    ? texts.authorizationSignInEnterEmailOrUsername
+                    : null,
+              ),
             ),
           ),
           const SizedBox(height: 18),
-          PasswordField(
-            controller: _password,
-            enabled: !state.busy,
-            onSubmitted: _signIn,
-            decoration: InputDecoration(
-              labelText: texts.authorizationSignInPassword,
-              errorText: state.needsPassword
-                  ? texts.authorizationSignInEnterPassword
-                  : null,
+          Labelled(
+            texts.authorizationSignInPassword,
+            child: PasswordField(
+              controller: _password,
+              enabled: !state.busy,
+              onSubmitted: _signIn,
+              decoration: InputDecoration(
+                errorText: state.needsPassword
+                    ? texts.authorizationSignInEnterPassword
+                    : null,
+              ),
             ),
           ),
           Align(

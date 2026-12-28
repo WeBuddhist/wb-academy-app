@@ -89,7 +89,7 @@ We build one step at a time and commit each step before starting the next. Each 
 | 4 | Discover, enrol, Buy, invite-only | |
 | 5 | Dates, progress, certificates, discussions | |
 | 6 | Downloads, profile, calendar, settings, prompts | |
-| 7 | Beta, sign-off and launch | |
+| 7 | Beta, sign-off and launch | Before the beta, the links in the sentence about the terms must open. Sign-up shows that sentence, once the server sends it, without its links |
 
 ## Quality
 
@@ -130,7 +130,7 @@ A store can pause a rollout, but it can't put the old app back on someone's phon
 | Create the sign-in application on staging, and share its client ID | Step 0b |
 | Decide on crash reports and, if we want them, create a Firebase project | Beta |
 | Register the new builds with Google and Apple sign-in | Step 1 |
-| Write the terms of use. Their page is blank on the test site and on the live one, so sign-up links only to the privacy policy and doesn't ask people to agree to anything. Once `honor_code` is switched on in the server's `REGISTRATION_EXTRA_FIELDS`, the app shows the server's own sentence | Beta |
+| Write the terms of use. Their page is blank on the test site and on the live one, so sign-up links only to the privacy policy and doesn't ask people to agree to anything. Once `honor_code` is set to `required` in the server's `REGISTRATION_EXTRA_FIELDS`, the app shows the server's own sentence | Beta |
 | Decide whether 60 new accounts a week from one internet connection is enough, for example when a whole class joins at school. It is a setting on the server, `REGISTRATION_RATELIMIT` | Beta |
 | Add signing keys and store credentials to GitHub secrets, and keep a safe backup of the Android key | First test build |
 | Add the Buy switch entries in the LMS admin | Step 4 |

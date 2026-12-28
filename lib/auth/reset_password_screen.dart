@@ -65,19 +65,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             title: texts.authorizationForgotTitle,
             message: texts.authorizationForgotDescription,
             children: [
-              TextField(
-                controller: _email,
-                enabled: !state.busy,
-                autocorrect: false,
-                autofillHints: const [AutofillHints.email],
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _send(),
-                decoration: InputDecoration(
-                  labelText: texts.authorizationSignInEmail,
-                  errorText: state.notAnEmail
-                      ? texts.authorizationErrorInvalidEmailAddress
-                      : null,
+              Labelled(
+                texts.authorizationSignInEmail,
+                child: TextField(
+                  controller: _email,
+                  enabled: !state.busy,
+                  autocorrect: false,
+                  autofillHints: const [AutofillHints.email],
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _send(),
+                  decoration: InputDecoration(
+                    errorText: state.notAnEmail
+                        ? texts.authorizationErrorInvalidEmailAddress
+                        : null,
+                  ),
                 ),
               ),
               if (state.problem case final problem?)

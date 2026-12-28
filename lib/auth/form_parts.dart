@@ -73,6 +73,28 @@ class FormCard extends StatelessWidget {
   }
 }
 
+/// A field with its [label] above it. Inside the field, Flutter gives a label one
+/// line and cuts off the rest, which happens in large text and long languages.
+class Labelled extends StatelessWidget {
+  const Labelled(this.label, {required this.child, super.key});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      // A screen reader says it as the name of the field instead.
+      ExcludeSemantics(
+        child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+      ),
+      const SizedBox(height: 6),
+      Semantics(container: true, label: label, child: child),
+    ],
+  );
+}
+
 /// A field whose letters stay hidden until someone asks to see them.
 class PasswordField extends StatefulWidget {
   const PasswordField({

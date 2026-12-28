@@ -55,8 +55,9 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
       border: border(colors.outline),
       enabledBorder: border(colors.outline),
       focusedBorder: border(colors.secondary, 2),
-      helperMaxLines: 6,
-      errorMaxLines: 6,
+      // As many as they need. Without a number, Flutter allows only one.
+      helperMaxLines: 20,
+      errorMaxLines: 20,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

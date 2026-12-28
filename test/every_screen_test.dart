@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cut_off.dart';
 import 'easy_to_tap.dart';
 import 'real_fonts.dart';
 import 'walk_every_screen.dart';
 
-/// Everything fits, and is large enough to tap.
+/// Everything fits, shows in full and is large enough to tap.
 void main() {
   setUpAll(loadRealFonts);
 
@@ -21,7 +22,10 @@ void main() {
         'everything fits',
         screen: screen,
         textScale: textScale,
-        check: expectEasyToTap,
+        check: (tester) async {
+          expectNothingCutOff(tester);
+          await expectEasyToTap(tester);
+        },
       );
     });
   }
