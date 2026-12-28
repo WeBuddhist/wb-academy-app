@@ -2,7 +2,26 @@
 FLUTTER := $(or $(shell command -v flutter),$(shell sed -n 's/^flutter.sdk=//p' android/local.properties 2>/dev/null)/bin/flutter)
 DART := $(dir $(FLUTTER))dart
 
-.PHONY: pull_translations
+.PHONY: check check_before_push device_test pull_translations
+
+# Everything that must pass before a push. GitHub runs it too.
+check:
+	@tool/require_translations.sh
+	@$(DART) format --output=none --set-exit-if-changed lib test integration_test tool \
+		|| { echo 'Correct the format with: dart format lib test integration_test tool' >&2; exit 1; }
+	@$(FLUTTER) analyze
+	@$(FLUTTER) test
+	@node --test test/trial/lesson_page_test.mjs
+
+# Makes Git run `make check` before each push from this copy.
+check_before_push:
+	@git config core.hooksPath .githooks
+	@echo 'Git now runs "make check" before each push.'
+
+# Signs in on every open emulator and simulator, with its real storage. For one:
+#   make device_test DEVICE=<its id>
+device_test:
+	@FLUTTER='$(FLUTTER)' tool/device_test.sh $(DEVICE)
 
 # Brings the newest translations. For those of an earlier release:
 #   make pull_translations REVISION=<its version>

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Stops a push if a check fails. Turn it on with: make check_before_push
+#
+# Git tells a hook which repository it is for. The tests use Git on small
+# repositories of their own, so they must not see that.
+unset $(git rev-parse --local-env-vars)
+exec make check

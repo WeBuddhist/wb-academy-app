@@ -136,36 +136,26 @@ tutor dev run lms ./manage.py lms create_dot_application --public --grant-type p
 
 Everyone uses the same client ID locally, so nobody has to change a setting.
 
-## Before you commit
+## Before you push
 
-These are the same checks GitHub runs. The tests need all four languages, so run `make pull_translations` first if you never have.
-
-```bash
-dart format lib test integration_test tool
-```
+One command runs the same checks as GitHub: formatting, analysis and all tests. It takes a minute or two, and needs [Node](https://nodejs.org) and the translations.
 
 ```bash
-flutter analyze
+make check
 ```
+
+To have Git run it by itself before each push, and stop the push if something fails, run this once:
 
 ```bash
-flutter test
+make check_before_push
 ```
+
+### After changing how the app keeps a sign-in or a setting
+
+Those tests replace the phone's storage with a stand-in. This one uses the real storage, on every emulator and simulator you have open. It needs no server, and leaves real phones alone:
 
 ```bash
-node --test test/trial/lesson_page_test.mjs
+make device_test
 ```
 
-The last one tests the script inside lesson pages, and needs [Node](https://nodejs.org).
-
-These tests replace the phone's secure storage with a stand-in. After changing how the app keeps a sign-in, also run this one on an open Android emulator and an iPhone simulator. It needs no server:
-
-```bash
-flutter test integration_test/sign_in_test.dart --flavor local
-```
-
-After running it on an iPhone simulator, run the next command too. The test leaves its own temporary file set as the app to build, and pressing Run in Xcode then fails with "Command PhaseScriptExecution failed with a nonzero exit code":
-
-```bash
-flutter build ios --config-only --debug --simulator --flavor staging
-```
+Use this rather than `flutter test integration_test`. It tests one phone at a time, because two at once break each other, and then sets Xcode back to the app. Without that, pressing Run in Xcode fails with "Command PhaseScriptExecution failed with a nonzero exit code".

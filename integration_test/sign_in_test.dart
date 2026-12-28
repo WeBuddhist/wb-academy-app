@@ -12,7 +12,7 @@ import '../test/fake_accounts.dart';
 /// Signs in and chooses a theme with this phone's real storage, against a pretend Open edX
 /// on the phone itself:
 ///
-///     flutter test integration_test/sign_in_test.dart --flavor local
+///     make device_test
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 

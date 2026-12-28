@@ -93,7 +93,7 @@ We build one step at a time and commit each step before starting the next. Each 
 
 ## Quality
 
-- **On every change:** formatting, code analysis and tests of the app's logic. We push straight to `main`, so these run before each push, and GitHub runs them again after it with the Android and iOS builds. If one fails on GitHub, fixing it comes before any new work.
+- **On every change:** formatting, code analysis and tests of the app's logic. `make check` runs them before each push, and GitHub runs them again after it with the Android and iOS builds. During the port we push straight to `main`. After the launch, new features go through a branch and a pull request. If one fails on GitHub, fixing it comes before any new work.
 - **Against staging, before each test build:** a few full runs covering sign-in, completing a lesson, and downloading then playing a video offline.
 - **On real devices, at the end of each step:** the checklist rows, in English and Tibetan, on a phone and a tablet.
 - **Crash reports:** we decide before the beta whether to use Firebase Crashlytics.
