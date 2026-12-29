@@ -23,11 +23,23 @@ class AppDatabase extends _$AppDatabase {
   @override
   int get schemaVersion => 1;
 
+  static Future<File> get _file async => File(
+    '${(await getApplicationSupportDirectory()).path}/wb_academy.sqlite',
+  );
+
+  static Future<void> deleteFile() async {
+    try {
+      await (await _file).delete();
+    } on IOException {
+      // It wasn't there.
+    }
+  }
+
   static Future<QueryExecutor> _open() async {
-    final folder = await getApplicationSupportDirectory();
-    await folder.create(recursive: true);
+    final file = await _file;
+    await file.parent.create(recursive: true);
     return NativeDatabase.createInBackground(
-      File('${folder.path}/wb_academy.sqlite'),
+      file,
       // What is deleted is really gone, for whoever gets the phone next.
       setup: (database) => database.execute('PRAGMA secure_delete = ON'),
     );

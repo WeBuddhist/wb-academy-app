@@ -227,7 +227,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - One SQLite database, through Drift, holds courses, course structure, dates, progress, downloads, video positions and unsent work.
 - The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows.
 - Pictures of courses are in the phone's cache folder, and are asked for again after a week.
-- Logging out deletes the answers and the pictures, and so does the next sign-in. An answer that arrives after logging out is thrown away. If the database is damaged, the app does without it.
+- Logging out deletes the answers and the pictures, and so does the next sign-in. An answer or picture that arrives after logging out is thrown away. If the database is damaged, the app does without it until the next sign-in begins a new one.
 - The design leaves room for offline text and problem lessons, so adding them needs no restructuring.
 
 ### Server contracts

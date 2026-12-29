@@ -41,6 +41,9 @@ class FakeCourses {
   /// Holds back the answer until it completes.
   Completer<void>? holds;
 
+  /// Holds back the pictures until it completes.
+  Completer<void>? holdsPictures;
+
   /// How often the app asked for the courses.
   int asked = 0;
 
@@ -77,6 +80,7 @@ class FakeCourses {
 
   Future<void> answerPicture(HttpRequest request) async {
     picturesAsked.add(request.uri.path);
+    await holdsPictures?.future;
     final picture = await rootBundle.load('assets/images/logo.png');
     request.response
       ..headers.contentType = ContentType('image', 'png')

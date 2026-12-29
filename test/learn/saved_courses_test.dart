@@ -150,6 +150,35 @@ void main() {
     expect(phoneKnowsCourse(), isFalse);
   });
 
+  testWidgets('nor does a picture that comes after logging out', (
+    tester,
+  ) async {
+    courses.holdsPictures = Completer();
+    await openSignedIn(tester);
+    await waitUntil(tester, () => courses.picturesAsked.length == 4);
+
+    await logOut(tester);
+    courses.holdsPictures!.complete();
+    await finish(tester);
+
+    expect(pictures(), 0);
+  });
+
+  testWidgets('after signing in again, courses are saved again', (
+    tester,
+  ) async {
+    await openSignedIn(tester);
+    await logOut(tester);
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    await waitUntil(tester, () => home.evaluate().isNotEmpty);
+    await finish(tester);
+
+    expect(phoneKnowsCourse(), isTrue);
+    expect(pictures(), 4);
+  });
+
   testWidgets('the next learner never sees the courses of the one before', (
     tester,
   ) async {
@@ -181,7 +210,15 @@ void main() {
     await finish(tester);
     expect(find.text(currentCourse), findsOneWidget);
 
+    // Logging out clears it away, and the app begins a new one.
     await logOut(tester);
-    await waitFor(tester, 'Server connected');
+    await openSignInScreen(tester);
+    await signIn(tester);
+    await waitUntil(tester, () => home.evaluate().isNotEmpty);
+    await finish(tester);
+    lms.online = false;
+    await openApp(tester, 'staging');
+    await finish(tester);
+    expect(find.text(currentCourse), findsOneWidget);
   });
 }

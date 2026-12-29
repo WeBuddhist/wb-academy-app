@@ -45,7 +45,7 @@ void main() {
     ) async {
       await openLearn(tester);
 
-      expect(find.text('བྱིས་སྒྲུང་ཚད་ལྡན་འབྲི་སྟངས།'), findsOneWidget);
+      expect(find.text(currentCourse), findsOneWidget);
       expect(find.text('Course Starts Sep 26, 2023'), findsOneWidget);
       expect(find.text('1 of 37 assignments completed'), findsOneWidget);
       expect(find.text('Resume Course'), findsOneWidget);
@@ -166,6 +166,16 @@ void main() {
       expect(find.text('Homework 1'), findsNothing);
     });
 
+    // Its day is another than the learner's.
+    testWidgets('one of the day after is not counted, though the server names '
+        'it', (tester) async {
+      give(next: [assignment('Homework 1', 3), assignment('Homework 2', 4)]);
+      await openLearn(tester);
+
+      expect(find.text('Homework 1'), findsOneWidget);
+      expect(find.text('Due in 3 Days: ${day(3)}'), findsOneWidget);
+    });
+
     testWidgets('one that is late has its name', (tester) async {
       give(past: [assignment('Homework 1', -2)]);
       await openLearn(tester);
@@ -213,7 +223,7 @@ void main() {
       courses.others.clear();
       await openLearn(tester);
 
-      expect(find.text('བྱིས་སྒྲུང་ཚད་ལྡན་འབྲི་སྟངས།'), findsOneWidget);
+      expect(find.text(currentCourse), findsOneWidget);
       expect(find.text('Courses'), findsNothing);
     });
 
@@ -249,6 +259,42 @@ void main() {
 
     expect(courses.asked, 2);
     expect(find.text('2 of 37 assignments completed'), findsOneWidget);
+  });
+
+  testWidgets('courses show even if they come once the sign-in page is gone', (
+    tester,
+  ) async {
+    courses.holds = Completer();
+    useTallScreen(tester);
+    await openSignInScreen(tester);
+    await signIn(tester);
+    // The app asks while the page still slides away.
+    await waitUntil(tester, () => courses.asked == 1);
+    expect(find.byType(TextField), findsWidgets);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.byType(TextField), findsNothing);
+
+    courses.holds!.complete();
+    await waitFor(tester, 'Resume Course');
+    await letRequestsFinish(tester);
+  });
+
+  testWidgets('the row of other courses stays where the learner moved it', (
+    tester,
+  ) async {
+    await openLearn(tester);
+    await tester.drag(
+      find.text('The Way of Bodhisattva'),
+      const Offset(-150, 0),
+    );
+    await tester.pumpAndSettle();
+    final place = tester.getTopLeft(find.text('The Way of Bodhisattva'));
+
+    await pullDown(tester);
+
+    expect(courses.asked, 2);
+    expect(tester.getTopLeft(find.text('The Way of Bodhisattva')), place);
   });
 
   testWidgets('a learner without courses is told so, and can look again', (
@@ -364,9 +410,8 @@ void main() {
     testWidgets('from its card or its button', (tester) async {
       await openLearn(tester);
 
-      const current = 'བྱིས་སྒྲུང་ཚད་ལྡན་འབྲི་སྟངས།';
-      await expectOpens(tester, find.text(current), current);
-      await expectOpens(tester, find.text('Resume Course'), current);
+      await expectOpens(tester, find.text(currentCourse), currentCourse);
+      await expectOpens(tester, find.text('Resume Course'), currentCourse);
       await expectOpens(
         tester,
         find.text('The Way of Bodhisattva'),

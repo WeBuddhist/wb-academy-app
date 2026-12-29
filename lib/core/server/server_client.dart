@@ -45,6 +45,10 @@ class ServerClient {
   /// the server still answers to an earlier attempt is then too late.
   Object _attempt = Object();
 
+  /// Changes when a learner has signed in or logs out. What was asked for the
+  /// one before may then no longer be kept.
+  Object _stay = Object();
+
   /// Where the server is, for addresses that don't say so themselves.
   Uri get address => _connection.server;
 
@@ -65,12 +69,12 @@ class ServerClient {
   }) async {
     final attempt = _attempt = Object();
     final tokens = await _requestTokens(proof, path: path);
+    // Whoever was here before may not have logged out.
+    await _forgetCourses();
     if (!identical(attempt, _attempt)) {
       unawaited(_revoke(tokens));
       throw ServerFailure.signedOut;
     }
-    // Whoever was here before may not have logged out.
-    await _forgetCourses();
     _tokens = tokens;
     await _store.write(tokens);
     return tokens;
@@ -108,10 +112,10 @@ class ServerClient {
 
   /// Like [get], and keeps the answer on the phone until the learner logs out.
   Future<Object?> getAndKeep(String path) async {
-    final attempt = _attempt;
+    final stay = _stay;
     final answer = await get(path);
     // The learner logged out meanwhile, and nothing of theirs may stay.
-    if (!identical(attempt, _attempt)) throw ServerFailure.signedOut;
+    if (!identical(stay, _stay)) throw ServerFailure.signedOut;
     await _answers.write(path, answer);
     return answer;
   }
@@ -179,8 +183,10 @@ class ServerClient {
     await _forgetCourses();
   }
 
-  Future<void> _forgetCourses() =>
-      Future.wait([_answers.clear(), _pictures.clear()]);
+  Future<void> _forgetCourses() async {
+    _stay = Object();
+    await Future.wait([_answers.clear(), _pictures.clear()]);
+  }
 
   Future<void> _revoke(SignInTokens tokens) async {
     try {

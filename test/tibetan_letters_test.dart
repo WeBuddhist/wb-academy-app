@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -87,7 +88,11 @@ void main() {
         final rows = await _rowsWithInk(tester, name);
         for (final end in lines) {
           final edge = (end * tester.view.devicePixelRatio).round() - 1;
-          expect(rows[edge], isFalse, reason: 'Letters reach the next line');
+          expect(
+            rows[min(edge, rows.length - 1)],
+            isFalse,
+            reason: 'Letters reach the next line',
+          );
         }
       }
     });

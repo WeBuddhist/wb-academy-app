@@ -12,6 +12,7 @@ void main() {
 
   const screens = {
     'a small phone with large text': (Size(320, 568), 2.0),
+    'a small phone held sideways': (Size(568, 320), 1.0),
     'a tablet': (Size(1024, 768), 1.0),
     'a tablet with large text': (Size(1024, 768), 2.0),
   };

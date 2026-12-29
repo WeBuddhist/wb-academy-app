@@ -99,12 +99,23 @@ class CurrentCourse {
       if (assignment.due.isBefore(now)) assignment,
   ];
 
-  /// The next assignments after [now]: the server only names those of the first
-  /// day that has any.
-  List<Assignment> nextAt(DateTime now) => [
-    for (final assignment in _assignments)
-      if (!assignment.due.isBefore(now)) assignment,
-  ];
+  /// The assignments due after [now], on the first day that has any.
+  ///
+  /// The server names no later ones, but by its own clock. For the learner, some
+  /// of them can be due the day after.
+  List<Assignment> nextAt(DateTime now) {
+    final coming = [
+      for (final assignment in _assignments)
+        if (!assignment.due.isBefore(now)) assignment,
+    ];
+    return [
+      for (final assignment in coming)
+        if (_day(assignment.due) == _day(coming.first.due)) assignment,
+    ];
+  }
+
+  static (int, int, int) _day(DateTime date) =>
+      (date.year, date.month, date.day);
 
   /// The server also names those that were finished in time.
   static List<Assignment> _unfinished(Object? json) => [
@@ -139,11 +150,13 @@ class MyCourses {
     return null;
   }
 
-  /// Null if the learner has no courses.
+  /// Null if the learner has no courses, or the app cannot read this one.
   final CurrentCourse? current;
 
   /// The first few of the other courses.
   final List<Course> others;
+
+  bool get isEmpty => current == null && others.isEmpty;
 }
 
 DateTime? _date(Object? json) =>

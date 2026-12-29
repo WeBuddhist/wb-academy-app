@@ -20,57 +20,137 @@ class CurrentCourseCard extends StatelessWidget {
     final now = DateTime.now();
     void open() =>
         Navigator.of(context).push(CourseScreen.route(current.course));
-    return Card(
+    final name = _Name(current.course);
+    final progress = current.total > 0 ? _Progress(current) : null;
+    final whatToDo = [
+      if (current.lateAt(now) case final late when late.isNotEmpty)
+        _Due(
+          icon: Icons.warning_amber,
+          name: late.length == 1 ? late.single.name : null,
+          due: texts.dashboardPastDueAssignmentsCount(late.length),
+          onTap: open,
+        ),
+      if (current.nextAt(now) case final next when next.isNotEmpty)
+        _Due(
+          icon: Icons.assignment_outlined,
+          name: next.length == 1 ? next.single.name : null,
+          due: next.length == 1
+              ? _when(context, next.single.due, now)
+              : texts.dashboardLearnPrimaryCardFutureAssignments(
+                  next.length,
+                  _day(context, next.first.due),
+                ),
+          onTap: open,
+        ),
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: _GoOn(current, onPressed: open),
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, space) => Card(
+        // As on a tablet, or a phone held sideways.
+        child: space.maxWidth >= MediaQuery.textScalerOf(context).scale(520)
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: open,
+                      child: Column(
+                        children: [
+                          CoursePicture.whole(current.course),
+                          if (progress != null) ...[
+                            const SizedBox(height: 16),
+                            progress,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        InkWell(onTap: open, child: name),
+                        ...whatToDo,
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  InkWell(
+                    onTap: open,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        CoursePicture.whole(current.course),
+                        name,
+                        ?progress,
+                      ],
+                    ),
+                  ),
+                  ...whatToDo,
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// The name and dates of [course].
+class _Name extends StatelessWidget {
+  const _Name(this.course);
+
+  final Course course;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dates = _dates(context, course);
+    return Padding(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
         children: [
-          InkWell(onTap: open, child: _About(current)),
-          if (current.lateAt(now) case final late when late.isNotEmpty)
-            _Due(
-              icon: Icons.warning_amber,
-              name: late.length == 1 ? late.single.name : null,
-              due: texts.dashboardPastDueAssignmentsCount(late.length),
-              onTap: open,
-            ),
-          if (current.nextAt(now) case final next when next.isNotEmpty)
-            _Due(
-              icon: Icons.assignment_outlined,
-              name: next.length == 1 ? next.single.name : null,
-              due: next.length == 1
-                  ? _when(context, next.single.due, now)
-                  : texts.dashboardLearnPrimaryCardFutureAssignments(
-                      next.length,
-                      _day(context, next.first.due),
-                    ),
-              onTap: open,
-            ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: FilledButton(
-              onPressed: open,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: Column(
-                  children: [
-                    Text(
-                      current.started
-                          ? texts.dashboardLearnPrimaryCardResume
-                          : texts.dashboardLearnPrimaryCardStartCourse,
-                      textAlign: TextAlign.center,
-                    ),
-                    if (current.lastUnit case final unit?)
-                      Text(
-                        unit,
-                        style: Theme.of(context).textTheme.bodyMedium!.forNames
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.onPrimary,
-                            ),
-                        textAlign: TextAlign.center,
-                      ),
-                  ],
-                ),
+          Text(course.name, style: theme.textTheme.titleLarge),
+          if (dates != null)
+            Text(
+              dates,
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// How many of the assignments are done.
+class _Progress extends StatelessWidget {
+  const _Progress(this.current);
+
+  final CurrentCourse current;
+
+  @override
+  Widget build(BuildContext context) {
+    final CurrentCourse(:done, :total) = current;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          // The text below says the same.
+          ExcludeSemantics(child: LinearProgressIndicator(value: done / total)),
+          Text(
+            Texts.of(context)
+                .courseAccessibilityCarouselAssignmentsCompleted(done, total),
           ),
         ],
       ),
@@ -78,55 +158,40 @@ class CurrentCourseCard extends StatelessWidget {
   }
 }
 
-/// The picture, name and dates of the course, and how far the learner is.
-class _About extends StatelessWidget {
-  const _About(this.current);
+/// The button to start the course, or to go on where the learner was.
+class _GoOn extends StatelessWidget {
+  const _GoOn(this.current, {required this.onPressed});
 
   final CurrentCourse current;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
+    final texts = Texts.of(context);
     final theme = Theme.of(context);
-    final CurrentCourse(:course, :done, :total) = current;
-    final dates = _dates(context, course);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        CoursePicture(course),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(course.name, style: theme.textTheme.titleLarge),
-              if (dates != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  dates,
-                  style: theme.textTheme.bodyMedium!.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+    return FilledButton(
+      onPressed: onPressed,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Column(
+          children: [
+            Text(
+              current.started
+                  ? texts.dashboardLearnPrimaryCardResume
+                  : texts.dashboardLearnPrimaryCardStartCourse,
+              textAlign: TextAlign.center,
+            ),
+            if (current.lastUnit case final unit?)
+              Text(
+                unit,
+                style: theme.textTheme.bodyMedium!.forNames.copyWith(
+                  color: theme.colorScheme.onPrimary,
                 ),
-              ],
-              if (total > 0) ...[
-                const SizedBox(height: 16),
-                // The text below says the same.
-                ExcludeSemantics(
-                  child: LinearProgressIndicator(value: done / total),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  Texts.of(context)
-                      .courseAccessibilityCarouselAssignmentsCompleted(
-                        done,
-                        total,
-                      ),
-                ),
-              ],
-            ],
-          ),
+                textAlign: TextAlign.center,
+              ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

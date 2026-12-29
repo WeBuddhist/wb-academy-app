@@ -27,8 +27,14 @@ class AnswerStore {
         ),
   );
 
-  Future<void> clear() =>
-      _ifItWorks(() => _database.delete(_database.keptAnswers).go());
+  Future<void> clear() async {
+    try {
+      await _database.delete(_database.keptAnswers).go();
+    } on Exception {
+      // It is damaged. Without its file, the app begins a new one next time.
+      await AppDatabase.deleteFile();
+    }
+  }
 
   static Future<T?> _ifItWorks<T>(Future<T?> Function() action) async {
     try {

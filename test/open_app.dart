@@ -34,9 +34,10 @@ Directory useNewPhone() {
   return files;
 }
 
-/// Makes the screen as large as on an ordinary phone. Flutter's own is lower.
+/// Makes the screen as wide as on an ordinary phone, and so high that all the
+/// courses fit. Flutter's own is lower.
 void useTallScreen(WidgetTester tester) {
-  tester.view.physicalSize = const Size(390, 844) * 3;
+  tester.view.physicalSize = const Size(390, 1200) * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 }

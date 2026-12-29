@@ -15,7 +15,7 @@ class LearnScreen extends StatelessWidget {
   const LearnScreen({super.key});
 
   /// A tablet leaves space on both sides.
-  static const _widest = 640.0;
+  static const _widest = 800.0;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class LearnScreen extends StatelessWidget {
                     hasScrollBody: false,
                     child: Center(child: _Waiting()),
                   ),
-                if (courses != null && courses.current == null)
+                if (courses != null && courses.isEmpty)
                   SliverPadding(
                     padding: sides,
                     sliver: const SliverFillRemaining(
@@ -67,11 +67,7 @@ class LearnScreen extends StatelessWidget {
                     Text(texts.dashboardHeaderCourses, style: text.titleLarge),
                   ),
                   SliverToBoxAdapter(
-                    child: _Others(
-                      courses.others,
-                      sides: sides,
-                      key: ObjectKey(courses),
-                    ),
+                    child: _Others(courses.others, sides: sides),
                   ),
                 ],
                 const SliverPadding(padding: EdgeInsets.only(top: 24)),
@@ -138,7 +134,7 @@ class _TryAgain extends StatelessWidget {
 
 /// The other courses, side by side.
 class _Others extends StatelessWidget {
-  const _Others(this.courses, {required this.sides, super.key});
+  const _Others(this.courses, {required this.sides});
 
   final List<Course> courses;
   final EdgeInsets sides;
@@ -159,7 +155,12 @@ class _Others extends StatelessWidget {
           spacing: 12,
           children: [
             for (final course in courses)
-              SizedBox(width: width, child: CourseCard(course)),
+              SizedBox(
+                // Its picture gets another chance after each answer.
+                key: ObjectKey(course),
+                width: width,
+                child: CourseCard(course),
+              ),
           ],
         ),
       ),

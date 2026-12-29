@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Pictures from the server. Each stays on the phone for when there is no
@@ -17,15 +18,21 @@ class PictureStore {
 
   final _client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
 
+  /// Changes when the pictures are cleared.
+  Object _cleared = Object();
+
   /// Throws an [Exception] if the picture can't be had.
   Future<Uint8List> load(Uri address) async {
     final file = await _file(address);
     if (await _age(file) case final age? when age < _fresh) {
       return file.readAsBytes();
     }
+    final cleared = _cleared;
     try {
-      final picture = await _download(address).timeout(_patience);
+      final picture = await _download(address);
       await _keep(file, picture);
+      // The learner logged out meanwhile, and nothing of theirs may stay.
+      if (!identical(cleared, _cleared)) await delete(address);
       return picture;
     } on Exception {
       if (await file.exists()) return file.readAsBytes();
@@ -39,16 +46,34 @@ class PictureStore {
   });
 
   Future<void> clear() => _ifItWorks(() async {
+    _cleared = Object();
+    // Otherwise the next learner sees a picture from memory, and it is never
+    // kept for them.
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
     await (await _folder).delete(recursive: true);
   });
 
   Future<Uint8List> _download(Uri address) async {
-    final response = await (await _client.getUrl(address)).close();
-    if (response.statusCode != HttpStatus.ok) {
-      await response.drain<void>();
-      throw HttpException('${response.statusCode}', uri: address);
+    HttpClientRequest? request;
+
+    Future<Uint8List> exchange() async {
+      final sent = request = await _client.getUrl(address);
+      final response = await sent.close();
+      if (response.statusCode != HttpStatus.ok) {
+        await response.drain<void>();
+        throw HttpException('${response.statusCode}', uri: address);
+      }
+      return consolidateHttpClientResponseBytes(response);
     }
-    return consolidateHttpClientResponseBytes(response);
+
+    try {
+      return await exchange().timeout(_patience);
+    } on TimeoutException {
+      request?.abort();
+      rethrow;
+    }
   }
 
   Future<void> _keep(File file, Uint8List picture) => _ifItWorks(() async {
