@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'fake_courses.dart';
+
 /// The part of Open edX that knows learners. It begins with one account: Tashi,
 /// whose password is `correct horse`.
 ///
@@ -17,6 +19,9 @@ class FakeAccounts {
       name: 'Tashi Dolma བཀྲ་ཤིས།',
     ),
   ];
+
+  /// What whoever is signed in has joined.
+  final courses = FakeCourses();
 
   /// Whose account each token of Google or Apple is for, by the server's name for
   /// the company. The real server asks the company itself.
@@ -40,8 +45,9 @@ class FakeAccounts {
   /// The refresh tokens the app asked to end.
   final revoked = <String>[];
 
-  /// The address of each request and the language it asked for. Leaves out the
-  /// check for testers, which isn't a request of the app itself.
+  /// The address of each request and the language it asked for. Leaves out
+  /// pictures, which are the same in every language, and the check for testers,
+  /// which isn't a request of the app itself.
   final languages = <(String, String?)>[];
 
   /// The addresses that asked for an email to reset their password.
@@ -76,6 +82,9 @@ class FakeAccounts {
   void expireToken() => _validToken = '';
 
   Future<void> answer(HttpRequest request) async {
+    if (request.uri.path.startsWith(FakeCourses.pictures)) {
+      return courses.answerPicture(request);
+    }
     if (request.uri.path != '/heartbeat') {
       languages.add((
         request.uri.path,
@@ -133,23 +142,35 @@ class FakeAccounts {
           response.write('{"success": true, "value": "<h2>Done</h2>"}');
         }
       case '/api/mobile/v1/my_user_info':
-        if (allowsLearner &&
-            _validToken.isNotEmpty &&
-            request.headers.value('authorization') == 'JWT $_validToken') {
+        if (_isSignedIn(request)) {
           visits++;
           response.statusCode = HttpStatus.found;
           response.headers.set('location', '/api/mobile/v1/users/tashi');
         } else {
-          response.statusCode = HttpStatus.unauthorized;
-          response.write('{"error_code": "token_expired"}');
+          _refuse(response);
         }
       case '/api/mobile/v1/users/tashi':
         response.write('{"username": "tashi", "name": "Tashi Dolma"}');
+      case final path when path == FakeCourses.path(_signedIn?.username):
+        if (_isSignedIn(request)) {
+          await courses.answer(request);
+        } else {
+          _refuse(response);
+        }
       default:
         response.statusCode = HttpStatus.notFound;
     }
     await response.close();
   }
+
+  bool _isSignedIn(HttpRequest request) =>
+      allowsLearner &&
+      _validToken.isNotEmpty &&
+      request.headers.value('authorization') == 'JWT $_validToken';
+
+  void _refuse(HttpResponse response) => response
+    ..statusCode = HttpStatus.unauthorized
+    ..write('{"error_code": "token_expired"}');
 
   List<Object?> _signUpFields(String? language) {
     if (signUpFields case final fields?) return fields;

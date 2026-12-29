@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -22,10 +23,22 @@ Directory useNewPhone() {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
   PathProviderPlatform.instance = _Folders(files.path);
+  // A test that opens the app twice has two, one after the other.
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   // Flutter keeps these from one test to the next.
   LicenseRegistry.reset();
+  PaintingBinding.instance.imageCache
+    ..clear()
+    ..clearLiveImages();
   rootBundle.clear();
   return files;
+}
+
+/// Makes the screen as large as on an ordinary phone. Flutter's own is lower.
+void useTallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(390, 844) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
 }
 
 /// Opens the app from the beginning, as after closing it.
@@ -41,5 +54,8 @@ class _Folders extends PathProviderPlatform {
   final String _path;
 
   @override
-  Future<String?> getApplicationSupportPath() async => _path;
+  Future<String?> getApplicationSupportPath() async => '$_path/support';
+
+  @override
+  Future<String?> getApplicationCachePath() async => '$_path/cache';
 }

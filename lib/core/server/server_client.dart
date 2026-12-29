@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import '../pictures/picture_store.dart';
 import '../settings/app_settings.dart';
+import 'answer_store.dart';
 import 'server_connection.dart';
 import 'sign_in_tokens.dart';
 import 'token_store.dart';
@@ -20,13 +22,19 @@ class TokensRefused implements Exception {
 /// Talks to Open edX as the learner who is signed in, and keeps them signed in.
 /// Also asks for what someone can have without signing in.
 class ServerClient {
-  ServerClient(this._settings, {required String Function() language})
-    : _connection = ServerConnection(_settings.server, language: language);
+  ServerClient(
+    this._settings, {
+    required this._answers,
+    required this._pictures,
+    required String Function() language,
+  }) : _connection = ServerConnection(_settings.server, language: language);
 
   static const _tokensPath = '/oauth2/access_token';
 
   final AppSettings _settings;
   final ServerConnection _connection;
+  final AnswerStore _answers;
+  final PictureStore _pictures;
   final _store = TokenStore();
   final _ended = StreamController<void>.broadcast();
 
@@ -36,6 +44,9 @@ class ServerClient {
   /// Changes when someone starts to sign in, gives up or logs out. Whatever
   /// the server still answers to an earlier attempt is then too late.
   Object _attempt = Object();
+
+  /// Where the server is, for addresses that don't say so themselves.
+  Uri get address => _connection.server;
 
   /// Tells when the learner's sign-in has ended without them logging out.
   Stream<void> get signInEnded => _ended.stream;
@@ -58,6 +69,8 @@ class ServerClient {
       unawaited(_revoke(tokens));
       throw ServerFailure.signedOut;
     }
+    // Whoever was here before may not have logged out.
+    await _forgetCourses();
     _tokens = tokens;
     await _store.write(tokens);
     return tokens;
@@ -92,6 +105,19 @@ class ServerClient {
       _ => throw ServerFailure.other,
     };
   }
+
+  /// Like [get], and keeps the answer on the phone until the learner logs out.
+  Future<Object?> getAndKeep(String path) async {
+    final attempt = _attempt;
+    final answer = await get(path);
+    // The learner logged out meanwhile, and nothing of theirs may stay.
+    if (!identical(attempt, _attempt)) throw ServerFailure.signedOut;
+    await _answers.write(path, answer);
+    return answer;
+  }
+
+  /// What [getAndKeep] kept for [path], or null if there is nothing.
+  Future<Object?> kept(String path) => _answers.read(path);
 
   /// Sends what anyone may ask, such as for a new account, and returns the
   /// answer whatever its status. Throws [ServerFailure] if there is none.
@@ -150,7 +176,11 @@ class ServerClient {
     _tokens = null;
     _renewal = null;
     await _store.clear();
+    await _forgetCourses();
   }
+
+  Future<void> _forgetCourses() =>
+      Future.wait([_answers.clear(), _pictures.clear()]);
 
   Future<void> _revoke(SignInTokens tokens) async {
     try {

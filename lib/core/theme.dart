@@ -36,6 +36,19 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
       );
   return ThemeData(
     colorScheme: colors,
+    cardTheme: CardThemeData(
+      color: colors.surfaceContainer,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(borderRadius: corners),
+    ),
+    dividerTheme: DividerThemeData(color: colors.surfaceDim),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      linearTrackColor: colors.surfaceDim,
+      linearMinHeight: 6,
+      borderRadius: corners,
+    ),
     fontFamily: ordinaryFont(language),
     fontFamilyFallback: fallback,
     textTheme: TextTheme(
@@ -48,6 +61,7 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
       bodyMedium: ordinary(14),
       bodySmall: ordinary(12),
       labelLarge: ordinary(15, FontWeight.w600),
+      labelMedium: ordinary(12, FontWeight.w500),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
@@ -80,6 +94,12 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
   );
 }
 
+extension StyleForNames on TextStyle {
+  /// For names of courses and what is in them, which can be in Tibetan whatever
+  /// the app's language is. Each line is as high as its letters need.
+  TextStyle get forNames => copyWith(height: kTextHeightNone);
+}
+
 /// For every field someone types in, together with [fieldLines]. As high as
 /// Tibetan needs in any language, because names can be in Tibetan. Only a few
 /// stacks from Sanskrit are taller still.
@@ -101,6 +121,7 @@ final _light = ColorScheme.fromSeed(seedColor: Brand.saffron).copyWith(
   secondary: Brand.dharmaTeal,
   onSecondary: Brand.white,
   surface: Brand.white,
+  surfaceDim: Brand.sand,
   onSurface: Brand.espresso,
   onSurfaceVariant: Brand.deepBrown,
   surfaceContainerLowest: Brand.white,
@@ -122,6 +143,7 @@ final _dark =
       secondary: Brand.saffron,
       onSecondary: Brand.espresso,
       surface: Brand.espresso,
+      surfaceDim: Brand.deepBrown,
       onSurface: Brand.parchment,
       onSurfaceVariant: Brand.bark,
       surfaceContainerLowest: Brand.espresso,

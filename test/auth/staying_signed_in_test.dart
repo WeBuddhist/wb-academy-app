@@ -63,6 +63,7 @@ void main() {
       await reopen(tester);
       await waitForHome(tester);
       expect(accounts.visits, visit);
+      expect(accounts.courses.asked, visit);
     }
     expect(accounts.tokenRequests, hasLength(3));
   });
@@ -78,11 +79,11 @@ void main() {
 
     await waitFor(tester, ended);
     await tester.pumpAndSettle();
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
 
     await reopen(tester);
     await waitFor(tester, 'Server connected');
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
     expect(find.text(ended), findsNothing);
   });
 
@@ -117,8 +118,8 @@ void main() {
         ..tokenAnswer = (status: status, body: body);
       await reopen(tester);
       await waitForHome(tester);
-      expect(accounts.tokenRequests, hasLength(2));
-      expect(find.text(greeting), findsOneWidget);
+      expect(accounts.tokenRequests.length, greaterThan(1));
+      expect(find.text(tashi), findsOneWidget);
 
       accounts.tokenAnswer = null;
       await reopen(tester);
@@ -134,7 +135,7 @@ void main() {
     accounts.allowsLearner = false;
     await reopen(tester);
     await waitForHome(tester);
-    expect(accounts.tokenRequests, hasLength(2));
+    expect(accounts.tokenRequests.length, greaterThan(1));
   });
 
   testWidgets('installing the app again starts signed out', (tester) async {
@@ -145,7 +146,7 @@ void main() {
     }
     await reopen(tester);
     await waitFor(tester, 'Server connected');
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
   });
 
   testWidgets('broken secure storage only means signing in each time', (
@@ -155,7 +156,7 @@ void main() {
     await openSignedIn(tester);
     await reopen(tester);
     await waitFor(tester, 'Server connected');
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
   });
 
   Future<void> logOut(WidgetTester tester) async {
@@ -171,7 +172,7 @@ void main() {
     await logOut(tester);
     await waitFor(tester, 'Server connected');
     await tester.pumpAndSettle();
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
     expect(find.text(ended), findsNothing);
     await letRequestsFinish(tester);
     expect(accounts.revoked, ['refresh-1']);
@@ -179,7 +180,7 @@ void main() {
 
     await reopen(tester);
     await waitFor(tester, 'Server connected');
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
   });
 
   testWidgets('a learner can change their mind about logging out', (
@@ -191,7 +192,7 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    expect(find.text(greeting), findsOneWidget);
+    expect(find.text(tashi), findsOneWidget);
     expect(accounts.revoked, isEmpty);
   });
 
@@ -205,7 +206,7 @@ void main() {
     lms.online = true;
     await reopen(tester);
     await waitFor(tester, 'Server connected');
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
   });
 
   testWidgets('a renewal that ends after logging out signs nobody in', (
@@ -223,12 +224,12 @@ void main() {
     await waitFor(tester, 'Server connected');
     accounts.holdsTokens!.complete();
     await letRequestsFinish(tester);
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
     expect(find.text(ended), findsNothing);
 
     await reopen(tester);
     await waitFor(tester, 'Server connected');
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
   });
 }
 

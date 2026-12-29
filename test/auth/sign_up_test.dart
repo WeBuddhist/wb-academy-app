@@ -81,7 +81,7 @@ void main() {
     await fillIn(tester);
     await send(tester);
 
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
     // Questions without an answer are left out.
     expect(accounts.signUps.single, {
@@ -137,7 +137,7 @@ void main() {
 
     await fillIn(tester);
     await send(tester);
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
   });
 
@@ -172,7 +172,7 @@ void main() {
     await tap(tester, 'Hide optional fields');
     expect(find.text('Gender'), findsNothing);
     await send(tester);
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
     final sent = accounts.signUps.single;
     expect(sent['gender'], 'f');
@@ -228,7 +228,7 @@ void main() {
     );
     await send(tester);
 
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
   });
 
@@ -275,7 +275,7 @@ void main() {
     await tester.enterText(field('Password'), 'quiet mountain');
     await send(tester);
 
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
     final sent = accounts.signUps.single;
     expect(
@@ -305,7 +305,7 @@ void main() {
     );
     await send(tester);
 
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
     expect(accounts.signUps.single['honor_code'], 'true');
   });
@@ -384,7 +384,7 @@ void main() {
     lms.online = true;
     accounts.hadTooMany = false;
     await send(tester);
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
   });
 
@@ -425,7 +425,7 @@ void main() {
     accounts.tokenAnswer = null;
     await tester.enterText(field('Password'), 'quiet mountain');
     await tap(tester, 'Sign in', of: FilledButton);
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
     expect(accounts.signUps, hasLength(1));
   });
@@ -436,7 +436,7 @@ void main() {
     await send(tester);
     await tester.tap(find.byType(FilledButton), warnIfMissed: false);
 
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
     expect(accounts.signUps, hasLength(1));
   });
@@ -486,7 +486,7 @@ void main() {
       username: 'pema@example.org',
       password: 'quiet mountain',
     );
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
   });
 

@@ -2,7 +2,7 @@
 FLUTTER := $(or $(shell command -v flutter),$(shell sed -n 's/^flutter.sdk=//p' android/local.properties 2>/dev/null)/bin/flutter)
 DART := $(dir $(FLUTTER))dart
 
-.PHONY: check check_before_push device_test pull_translations
+.PHONY: check check_before_push database device_test pull_translations
 
 # Everything that must pass before a push. GitHub runs it too.
 check:
@@ -17,6 +17,10 @@ check:
 check_before_push:
 	@git config core.hooksPath .githooks
 	@echo 'Git now runs "make check" before each push.'
+
+# Writes the code that belongs to the tables in lib/core/database.dart.
+database:
+	@$(DART) run build_runner build
 
 # Signs in on every open emulator and simulator, with its real storage. For one:
 #   make device_test DEVICE=<its id>

@@ -8,7 +8,10 @@ import 'auth/auth_repository.dart';
 import 'auth/phone_accounts.dart';
 import 'auth/sign_in_screen.dart';
 import 'auth/welcome_screen.dart';
+import 'core/database.dart';
 import 'core/licences.dart';
+import 'core/pictures/picture_store.dart';
+import 'core/server/answer_store.dart';
 import 'core/server/https_only.dart';
 import 'core/server/server_client.dart';
 import 'core/settings/app_language.dart';
@@ -16,8 +19,10 @@ import 'core/settings/app_settings.dart';
 import 'core/settings/preferences_cubit.dart';
 import 'core/theme.dart';
 import 'core/tibetan_dates.dart';
+import 'home/home_screen.dart';
 import 'l10n/texts.dart';
-import 'learn/home_screen.dart';
+import 'learn/learn_cubit.dart';
+import 'learn/learn_repository.dart';
 
 Future<void> startApp(AppSettings settings) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,14 +30,19 @@ Future<void> startApp(AppSettings settings) async {
   addTibetanDates();
   addLicences();
   final preferences = await PreferencesCubit.open();
+  final pictures = PictureStore();
   final server = ServerClient(
     settings,
+    answers: AnswerStore(AppDatabase()),
+    pictures: pictures,
     language: () => preferences.state.language.code,
   );
   runApp(
     MultiBlocProvider(
       providers: [
         RepositoryProvider.value(value: settings),
+        RepositoryProvider.value(value: server),
+        RepositoryProvider.value(value: pictures),
         RepositoryProvider(create: (_) => AccountRepository(server)),
         RepositoryProvider(
           create: (_) => PhoneAccounts(
@@ -113,7 +123,15 @@ class _WbAcademyAppState extends State<WbAcademyApp>
         builder: (_, state) => switch (state) {
           AuthOpening() => const Scaffold(),
           SignedOut() => const WelcomeScreen(),
-          SignedIn(:final learner) => HomeScreen(learner: learner),
+          SignedIn(:final learner) => BlocProvider(
+            create: (context) => LearnCubit(
+              LearnRepository(
+                context.read<ServerClient>(),
+                username: learner.username,
+              ),
+            )..open(),
+            child: HomeScreen(learner: learner),
+          ),
         },
       ),
     );

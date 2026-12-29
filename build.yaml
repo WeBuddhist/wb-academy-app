@@ -1,0 +1,10 @@
+# For `make database`, which would otherwise look through every file.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        generate_for:
+          - lib/core/database.dart
+      source_gen:combining_builder:
+        generate_for:
+          - lib/core/database.dart

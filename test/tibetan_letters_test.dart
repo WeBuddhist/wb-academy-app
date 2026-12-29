@@ -6,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'auth/sign_in_steps.dart';
 import 'fake_accounts.dart';
+import 'fake_courses.dart';
 import 'fake_lms.dart';
 import 'open_app.dart';
 import 'real_fonts.dart';
+import 'wait_for.dart';
 
 /// Letters stacked high and low, too many for a field on a phone.
 const _long =
@@ -16,11 +18,14 @@ const _long =
     'སྐྱབས་འགྲོ་སྒྲུབ་བརྒྱུད་ཨོཾ་བསྒྲུབས་';
 
 void main() {
+  late FakeAccounts accounts;
+
   setUpAll(loadRealFonts);
 
   setUp(() async {
     useNewPhone();
-    (await FakeLms.start()).answer = FakeAccounts().answer;
+    accounts = FakeAccounts();
+    (await FakeLms.start()).answer = accounts.answer;
   });
 
   // Flutter cuts off what sticks out of a field, but only once the text is
@@ -47,6 +52,45 @@ void main() {
       expect(top, isFalse, reason: 'The vowels above are cut off');
       expect(bottom, isFalse, reason: 'The letters below are cut off');
     });
+
+    testWidgets('lines of a course name do not touch, in "$language"', (
+      tester,
+    ) async {
+      final FakeCourses(:current, :others) = accounts.courses;
+      (current!['course']! as Map)['name'] = _long;
+      (others.first['course']! as Map)['name'] = _long;
+      useTallScreen(tester);
+      await openSignInScreen(tester, language: language);
+      await tester.enterText(find.byType(TextField).first, 'tashi');
+      await tester.enterText(find.byType(TextField).last, 'correct horse');
+      await tester.ensureVisible(find.byType(FilledButton));
+      await tester.tap(find.byType(FilledButton));
+      await waitUntil(tester, () => home.evaluate().isNotEmpty);
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+
+      final names = find.text(_long, skipOffstage: false);
+      expect(names, findsNWidgets(2));
+      for (final name in [names.first, names.last]) {
+        await tester.ensureVisible(name);
+        await tester.pumpAndSettle();
+        final lines = tester
+            .renderObject<RenderParagraph>(
+              find.descendant(of: name, matching: find.byType(RichText)),
+            )
+            .getBoxesForSelection(
+              const TextSelection(baseOffset: 0, extentOffset: _long.length),
+            )
+            .map((box) => box.bottom)
+            .toSet();
+        expect(lines.length, greaterThan(1));
+        final rows = await _rowsWithInk(tester, name);
+        for (final end in lines) {
+          final edge = (end * tester.view.devicePixelRatio).round() - 1;
+          expect(rows[edge], isFalse, reason: 'Letters reach the next line');
+        }
+      }
+    });
   }
 }
 
@@ -56,7 +100,13 @@ Future<({bool top, bool bottom})> _inkAtTheEdges(
   WidgetTester tester,
   Finder field,
 ) async {
-  final place = tester.getRect(field);
+  final rows = await _rowsWithInk(tester, field);
+  return (top: rows.first, bottom: rows.last);
+}
+
+/// For each row of pixels in [text], whether there is part of a letter in it.
+Future<List<bool>> _rowsWithInk(WidgetTester tester, Finder text) async {
+  final place = tester.getRect(text);
   final scale = tester.view.devicePixelRatio;
   final screen = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
   final (pixels, width, height) = (await tester.runAsync(() async {
@@ -81,7 +131,8 @@ Future<({bool top, bool bottom})> _inkAtTheEdges(
 
   bool isDark(int x, int y) => brightness(x, y) < 384;
   bool hasInk(int y) => Iterable<int>.generate(width).any((x) => isDark(x, y));
+  final rows = [for (var y = 0; y < height; y++) hasInk(y)];
   // Otherwise there is nothing to see, and the test proves nothing.
-  expect(Iterable<int>.generate(height).any(hasInk), isTrue);
-  return (top: hasInk(0), bottom: hasInk(height - 1));
+  expect(rows, contains(true));
+  return rows;
 }

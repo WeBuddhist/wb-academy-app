@@ -99,7 +99,7 @@ void main() {
     await tester.enterText(field('Public Username'), 'pema');
     await createAccount(tester);
 
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
     expect(accounts.signUps.single, {
       'name': 'Pema Lhamo',
@@ -208,7 +208,7 @@ void main() {
     await waitUntil(tester, () => accounts.revoked.isNotEmpty);
 
     expect(accounts.revoked, ['refresh-1']);
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
     expect(find.text('Server connected'), findsOneWidget);
   });
 
@@ -327,7 +327,7 @@ void main() {
 
     accounts.tokenAnswer = null;
     await continueWithGoogle(tester);
-    await waitFor(tester, 'Hello, Pema Lhamo');
+    await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
   });
 

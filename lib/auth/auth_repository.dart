@@ -6,8 +6,9 @@ import '../l10n/texts.dart';
 import 'provider_account.dart';
 
 class Learner {
-  const Learner({required this.name});
+  const Learner({required this.username, required this.name});
 
+  final String username;
   final String name;
 }
 
@@ -95,5 +96,6 @@ class AuthRepository {
     }
   }
 
-  static Learner _learner(SignInTokens tokens) => Learner(name: tokens.name);
+  static Learner _learner(SignInTokens tokens) =>
+      Learner(username: tokens.username, name: tokens.name);
 }

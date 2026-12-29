@@ -150,9 +150,17 @@ To have Git run it by itself before each push, and stop the push if something fa
 make check_before_push
 ```
 
-### After changing how the app keeps a sign-in or a setting
+### After changing a table in the database
 
-Those tests replace the phone's storage with a stand-in. This one uses the real storage, on every emulator and simulator you have open. It needs no server, and leaves real phones alone:
+This writes the code that belongs to `lib/core/database.dart`. Commit it too:
+
+```bash
+make database
+```
+
+### After changing how the app keeps a sign-in, a setting or courses
+
+The tests of `make check` replace the phone's storage with a stand-in. This one uses the real storage, on every emulator and simulator you have open. It needs no server, and leaves real phones alone:
 
 ```bash
 make device_test

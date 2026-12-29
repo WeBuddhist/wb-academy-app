@@ -6,8 +6,11 @@ import '../open_app.dart';
 import '../wait_for.dart';
 import 'field.dart';
 
-/// What the app says to the learner of `FakeAccounts` once they are signed in.
-const greeting = 'Hello, Tashi Dolma བཀྲ་ཤིས།';
+/// The learner of `FakeAccounts`, as the Profile tab names them.
+const tashi = 'Tashi Dolma བཀྲ་ཤིས།';
+
+/// The tabs, which only someone who is signed in sees.
+final home = find.byType(NavigationBar);
 
 /// Opens the staging app and goes to the sign-in screen, on a phone in
 /// [language] if the test gives one.
@@ -38,9 +41,14 @@ Future<void> signIn(
   await tester.pump();
 }
 
-/// Waits until the learner is signed in and the app has nothing left to ask.
-Future<void> waitForHome(WidgetTester tester) async {
-  await waitFor(tester, greeting);
+/// Waits until [name] is signed in and the app has nothing left to ask. Then
+/// opens the Profile tab, which says who it is.
+Future<void> waitForHome(WidgetTester tester, {String name = tashi}) async {
+  await waitUntil(tester, () => home.evaluate().isNotEmpty);
   await letRequestsFinish(tester);
-  expect(find.text(greeting), findsOneWidget);
+  // On an iPhone, the page before is still sliding away.
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(NavigationDestination).last);
+  await tester.pumpAndSettle();
+  expect(find.text(name), findsOneWidget);
 }

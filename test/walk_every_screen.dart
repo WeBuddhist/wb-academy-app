@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/l10n/texts.dart';
 
 import 'fake_accounts.dart';
+import 'fake_courses.dart' show currentCourse;
 import 'fake_google.dart';
 import 'fake_lms.dart';
 import 'open_app.dart';
@@ -18,10 +19,14 @@ void testEveryScreen(
   required double textScale,
   required Future<void> Function(WidgetTester) check,
 }) {
+  late FakeAccounts accounts;
+
   setUp(() async {
     useNewPhone();
     final lms = await FakeLms.start();
-    lms.answer = FakeAccounts().answer;
+    accounts = FakeAccounts();
+    _giveAssignments(accounts);
+    lms.answer = accounts.answer;
     FakeGoogle.install().picks = (email: 'pema@example.org', name: 'Pema');
   });
 
@@ -39,15 +44,31 @@ void testEveryScreen(
         addTearDown(tester.view.reset);
         addTearDown(phone.clearAllTestValues);
 
-        await _walk(tester, lookupTexts(locale), check);
+        await _walk(tester, lookupTexts(locale), accounts, check);
       });
     }
   }
 }
 
+/// Gives the current course assignments: one is next, and two are late.
+void _giveAssignments(FakeAccounts accounts) {
+  Map<String, Object?> due(String name, int days) => {
+    'title': name,
+    'date': DateTime.now().add(Duration(days: days)).toUtc().toIso8601String(),
+    'complete': false,
+  };
+  accounts.courses.current!['course_assignments'] = {
+    'past_assignments': [due('Homework 1', -5), due('Homework 2', -3)],
+    'future_assignments': [
+      due('སྦྱོང་ཚན་གསུམ་པ། བསྒྲུབས་རྒྱུད་སྒྲུབ་བརྒྱུད།', 4),
+    ],
+  };
+}
+
 Future<void> _walk(
   WidgetTester tester,
   Texts texts,
+  FakeAccounts accounts,
   Future<void> Function(WidgetTester) checkScreen,
 ) async {
   Future<void> check() async {
@@ -143,9 +164,43 @@ Future<void> _walk(
   await tester.enterText(find.byType(TextField).last, 'correct horse');
   await tester.ensureVisible(find.byType(FilledButton));
   await tester.tap(find.byType(FilledButton));
-  await waitFor(tester, texts.learnHello('Tashi Dolma བཀྲ་ཤིས།'));
+  await waitUntil(
+    tester,
+    () => find.byType(NavigationBar).evaluate().isNotEmpty,
+  );
   await letRequestsFinish(tester);
   await check();
+
+  // The current course and the others.
+  final course = find.text(currentCourse);
+  await tap(course);
+  await tap(find.byType(BackButton));
+  await tester.scrollUntilVisible(
+    find.text('testing audio'),
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await check();
+
+  // The server has trouble.
+  accounts.courses.trouble = 500;
+  await openApp(tester, 'staging');
+  await waitFor(tester, texts.coreErrorUnknownError);
+  await letRequestsFinish(tester);
+  await check();
+
+  // No courses.
+  accounts.courses
+    ..trouble = null
+    ..current = null
+    ..others.clear();
+  await openApp(tester, 'staging');
+  await waitFor(tester, texts.dashboardEmptySubtitle);
+  await letRequestsFinish(tester);
+  await check();
+
+  await tap(find.byType(NavigationDestination).last);
+  expect(find.text('Tashi Dolma བཀྲ་ཤིས།'), findsOneWidget);
 
   await tester.ensureVisible(find.byIcon(Icons.info_outline));
   await tester.tap(find.byIcon(Icons.info_outline));

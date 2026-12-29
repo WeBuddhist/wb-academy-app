@@ -147,6 +147,9 @@ What the Flutter app must do before it replaces the native apps. Launch needs ev
 | Course details can be translated | The iOS headings are fixed in English today |
 | The app tells the server which language is chosen | So server text, such as sign-up labels, can match |
 | Video completion is sent once | iOS appears to send it twice |
+| A finished assignment isn't counted as past due | Both apps count it today, because the server lists it with the others |
+| No start date if the course staff gave none | The server then says 2030, and today's apps show that |
+| The course card doesn't name the organization | Learners should see the **Partner**, which comes with Discover |
 
 ## Not in version 1
 

@@ -212,7 +212,7 @@ void main() {
     accounts.holdsTokens!.complete();
     await letRequestsFinish(tester);
 
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
     expect(accounts.revoked, ['refresh-1']);
   });
 

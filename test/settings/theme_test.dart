@@ -19,7 +19,7 @@ void main() {
   }
 
   Brightness shown(WidgetTester tester) =>
-      Theme.of(tester.element(find.text(greeting))).brightness;
+      Theme.of(tester.element(find.text(tashi))).brightness;
 
   Future<void> chooseTheme(WidgetTester tester, String theme) async {
     await tester.tap(find.text('Theme'));

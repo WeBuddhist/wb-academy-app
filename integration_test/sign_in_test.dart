@@ -6,11 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/app.dart';
 import 'package:wb_academy/core/settings/app_settings.dart';
 
-import '../test/auth/sign_in_steps.dart' show greeting;
+import '../test/auth/sign_in_steps.dart' show home, tashi;
 import '../test/fake_accounts.dart';
+import '../test/fake_courses.dart' show currentCourse;
 
-/// Signs in and chooses a theme with this phone's real storage, against a pretend Open edX
-/// on the phone itself:
+/// Signs in, chooses a theme and keeps the courses with this phone's real
+/// storage, against a pretend Open edX on the phone itself:
 ///
 ///     make device_test
 void main() {
@@ -20,8 +21,12 @@ void main() {
     tester,
   ) async {
     final accounts = FakeAccounts();
+    var online = true;
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    server.listen(accounts.answer);
+    server.listen((request) async {
+      if (online) return accounts.answer(request);
+      (await request.response.detachSocket(writeHeaders: false)).destroy();
+    });
     addTearDown(() => server.close(force: true));
 
     Future<void> openApp() async {
@@ -45,6 +50,13 @@ void main() {
       expect(finder, findsOneWidget);
     }
 
+    Future<void> openProfile() async {
+      await waitFor(currentCourse);
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      expect(find.text(tashi), findsOneWidget);
+    }
+
     await openApp();
     await waitFor('Server connected');
     await tester.ensureVisible(find.text('Sign in'));
@@ -54,7 +66,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'correct horse');
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await waitFor(greeting);
+    await openProfile();
 
     Future<void> chooseTheme(String theme) async {
       await tester.tap(find.text('Theme'));
@@ -66,11 +78,19 @@ void main() {
     await chooseTheme('Dark');
     accounts.expireToken();
     await openApp();
-    await waitFor(greeting);
+    await openProfile();
     expect(accounts.tokenRequests, hasLength(2));
     expect(find.text('Dark'), findsOneWidget);
     await chooseTheme('Same as phone');
 
+    online = false;
+    await openApp();
+    await waitFor(currentCourse);
+    await waitFor('Slow or no internet connection');
+    online = true;
+
+    await openProfile();
+    await tester.ensureVisible(find.text('Log out'));
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Log out').last);
@@ -78,6 +98,6 @@ void main() {
 
     await openApp();
     await waitFor('Server connected');
-    expect(find.text(greeting), findsNothing);
+    expect(home, findsNothing);
   });
 }
