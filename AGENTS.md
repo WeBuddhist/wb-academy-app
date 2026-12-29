@@ -17,6 +17,7 @@ Read the guide for what you are about to do:
 - **Stop after each part of a stage.** Say what to try, and wait for an OK before the next one.
 - **The native apps and the backend are for reading.** Ask before changing them. The app launches without new backend code.
 - **Translations are edited in their own repository,** through a pull request there. Only English is here. A text without a translation stays in English until a person translates it.
+- **Build with Cupertino on iPhone and Material on Android.** Screens use the shared parts in `lib/core/parts/`, which choose the look by themselves. A new kind of part gets both looks there ([why](docs/adr/0004-cupertino-on-iphone-material-on-android.md)).
 - **Add each new screen to `test/walk_every_screen.dart`.**
 
 ## On this kind of Mac

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../both_phones.dart';
 import '../fake_accounts.dart';
 import '../fake_browser.dart';
 import '../fake_lms.dart';
@@ -225,10 +226,7 @@ void main() {
             : ['newPassword'],
       );
     },
-    variant: const TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
+    variant: bothPhones,
   );
 
   testWidgets('spaces around the answers do no harm, even in the password', (

@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/texts.dart';
-import '../choose.dart';
+import '../parts/choose.dart';
 import 'preferences_cubit.dart';
 
 /// Lets someone choose light or dark colours, which change at once.

@@ -8,7 +8,7 @@ import '../core/motion.dart';
 import '../core/problem.dart';
 import '../core/server/server_connection.dart';
 import '../core/small_wait.dart';
-import '../core/tab_page.dart';
+import '../core/parts/tab_page.dart';
 import '../l10n/texts.dart';
 import 'course_card.dart';
 import 'current_course_card.dart';

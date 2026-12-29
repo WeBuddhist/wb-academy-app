@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
-import '../core/choose.dart';
+import '../core/parts/choose.dart';
 import '../core/open_page.dart';
 import '../core/problem_text.dart';
 import '../core/replace_screen.dart';

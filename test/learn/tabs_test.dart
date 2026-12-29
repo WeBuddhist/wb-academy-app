@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/sign_in_steps.dart';
+import '../both_phones.dart';
 import '../fake_accounts.dart';
 import '../fake_courses.dart' show currentCourse;
 import '../fake_lms.dart';
@@ -53,8 +54,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(course).dy, lessThan(place.dy));
 
-    await tester.tap(find.byType(NavigationDestination).first);
+    await tester.tap(tabs.first);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(course), place);
-  });
+  }, variant: bothPhones);
 }

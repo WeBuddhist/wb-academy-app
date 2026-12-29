@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
+import '../both_phones.dart';
 import '../fake_accounts.dart';
 import '../fake_lms.dart';
 import '../open_app.dart';
@@ -188,7 +189,7 @@ void main() {
     await reopen(tester);
     await waitFor(tester, 'Server connected');
     expect(home, findsNothing);
-  });
+  }, variant: bothPhones);
 
   testWidgets('a learner can change their mind about logging out', (
     tester,
@@ -200,7 +201,7 @@ void main() {
 
     expect(find.text(tashi), findsOneWidget);
     expect(accounts.revoked, isEmpty);
-  });
+  }, variant: bothPhones);
 
   testWidgets('a learner can log out without internet', (tester) async {
     await openSignedIn(tester);

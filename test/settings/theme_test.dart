@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/sign_in_steps.dart';
+import '../both_phones.dart';
 import '../fake_accounts.dart';
 import '../fake_lms.dart';
 import '../open_app.dart';
@@ -24,7 +25,7 @@ void main() {
   Future<void> chooseTheme(WidgetTester tester, String theme) async {
     await tester.tap(find.text('Theme'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, theme).last);
+    await tester.tap(find.text(theme).last);
     await tester.pumpAndSettle();
   }
 
@@ -55,7 +56,7 @@ void main() {
 
     await chooseTheme(tester, 'Same as phone');
     expect(shown(tester), Brightness.light);
-  });
+  }, variant: bothPhones);
 
   testWidgets('choosing a theme keeps the language', (tester) async {
     await openSignInScreen(tester);

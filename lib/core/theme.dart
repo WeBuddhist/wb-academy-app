@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart';
+import 'parts/cupertino_look.dart';
 import 'settings/app_language.dart';
 
 /// The look of the app, taken from the website.
@@ -34,8 +36,36 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
         borderRadius: corners,
         borderSide: BorderSide(color: color, width: width),
       );
+  TextStyle onIPhone(TextStyle style) => style.copyWith(
+    color: colors.onSurface,
+    fontFamily: style.fontFamily ?? ordinaryFont(language),
+    fontFamilyFallback: fallback,
+  );
+  final largeTitle = tibetan ? 28.0 : 36.0;
   return ThemeData(
     colorScheme: colors,
+    cupertinoOverrideTheme: cupertinoLook(
+      colors,
+      text: onIPhone(ordinary(17)),
+      barTitle: onIPhone(
+        ordinary(
+          17,
+          FontWeight.w600,
+        ).copyWith(fontSize: tibetan ? 18 : null, height: tibetan ? 1.3 : null),
+      ),
+      // Higher in Tibetan, or its vowels reach the icon above.
+      tabLabel: onIPhone(
+        ordinary(11, FontWeight.w600).copyWith(height: tibetan ? 2.25 : null),
+      ),
+      // Cupertino has room for a line of 44, and a little below it.
+      largeTitle: onIPhone(
+        heading(largeTitle).copyWith(height: 44 / largeTitle),
+      ),
+    ),
+    // On an iPhone, what is touched changes colour without a ripple.
+    splashFactory: defaultTargetPlatform == TargetPlatform.iOS
+        ? NoSplash.splashFactory
+        : null,
     cardTheme: CardThemeData(
       color: colors.surfaceContainer,
       // In the dark, a shadow can't be seen.

@@ -126,9 +126,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(logOut);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(of: find.byType(AlertDialog), matching: logOut),
-    );
+    await tester.tap(logOut.last);
     await waitFor(tester, signInButton('zh'));
     await waitFor(tester, 'Server connected');
     await letRequestsFinish(tester);

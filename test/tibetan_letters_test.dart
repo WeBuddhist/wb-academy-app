@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth/sign_in_steps.dart';
+import 'both_phones.dart';
 import 'fake_accounts.dart';
 import 'fake_courses.dart';
 import 'fake_lms.dart';
@@ -85,7 +86,7 @@ void main() {
             .map((box) => box.bottom)
             .toSet();
         expect(lines.length, greaterThan(1));
-        final rows = await _rowsWithInk(tester, name);
+        final rows = await _rowsWithInk(tester, tester.getRect(name));
         for (final end in lines) {
           final edge = (end * tester.view.devicePixelRatio).round() - 1;
           expect(
@@ -97,6 +98,44 @@ void main() {
       }
     });
   }
+
+  // Cupertino's bar at the top is as high as its own letters need, and cuts off
+  // the rest.
+  for (final textScale in [1.0, 2.0]) {
+    testWidgets('an iPhone shows page titles whole, with text $textScale times '
+        'as large', (tester) async {
+      // Low enough that the page scrolls.
+      tester.view.physicalSize = const Size(390, 600) * 3;
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await openSignInScreen(tester, language: 'bo');
+      await tester.enterText(find.byType(TextField).first, 'tashi');
+      await tester.enterText(find.byType(TextField).last, 'correct horse');
+      await tester.ensureVisible(find.byType(FilledButton));
+      await tester.tap(find.byType(FilledButton));
+      await waitForHome(tester);
+
+      Future<void> expectWhole(double top, double bottom) async {
+        final rows = await _rowsWithInk(
+          tester,
+          Rect.fromLTRB(16, top, 374, bottom),
+        );
+        expect(rows.first, isFalse, reason: 'The vowels above are cut off');
+        expect(rows.last, isFalse, reason: 'The letters below are cut off');
+      }
+
+      const barHeight = 44.0;
+      final page = tester.getTopLeft(find.byType(Card).first).dy - 16;
+      await expectWhole(barHeight, page);
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      // Below the title, the bar ends with a line.
+      await expectWhole(0, barHeight - 1);
+    }, variant: onIPhone);
+  }
 }
 
 /// Whether the letters in [field] reach the first and last row of its pixels.
@@ -105,13 +144,12 @@ Future<({bool top, bool bottom})> _inkAtTheEdges(
   WidgetTester tester,
   Finder field,
 ) async {
-  final rows = await _rowsWithInk(tester, field);
+  final rows = await _rowsWithInk(tester, tester.getRect(field));
   return (top: rows.first, bottom: rows.last);
 }
 
-/// For each row of pixels in [text], whether there is part of a letter in it.
-Future<List<bool>> _rowsWithInk(WidgetTester tester, Finder text) async {
-  final place = tester.getRect(text);
+/// For each row of pixels in [place], whether there is part of a letter in it.
+Future<List<bool>> _rowsWithInk(WidgetTester tester, Rect place) async {
   final scale = tester.view.devicePixelRatio;
   final screen = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
   final (pixels, width, height) = (await tester.runAsync(() async {

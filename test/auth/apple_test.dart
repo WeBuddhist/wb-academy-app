@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show BackButton;
 import 'package:sign_in_with_apple_platform_interface/sign_in_with_apple_platform_interface.dart';
 
+import '../both_phones.dart';
 import '../fake_accounts.dart';
 import '../fake_apple.dart';
 import '../fake_google.dart';
@@ -161,20 +162,13 @@ void main() {
     await waitFor(tester, 'Slow or no internet connection');
   }, variant: iPhone);
 
-  testWidgets(
-    'only an iPhone offers it',
-    (tester) async {
-      await openSignInScreen(tester);
-      expect(
-        find.text('Continue with Apple'),
-        defaultTargetPlatform == TargetPlatform.iOS
-            ? findsOneWidget
-            : findsNothing,
-      );
-    },
-    variant: const TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+  testWidgets('only an iPhone offers it', (tester) async {
+    await openSignInScreen(tester);
+    expect(
+      find.text('Continue with Apple'),
+      defaultTargetPlatform == TargetPlatform.iOS
+          ? findsOneWidget
+          : findsNothing,
+    );
+  }, variant: bothPhones);
 }

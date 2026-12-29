@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_repository.dart';
 import '../core/motion.dart';
+import '../core/parts/app_icon.dart';
+import '../core/parts/page_tabs.dart';
 import '../l10n/texts.dart';
 import '../learn/learn_screen.dart';
 import '../profile/profile_screen.dart';
@@ -36,6 +38,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     return Scaffold(
+      // Only an iPhone's tab bar lets the page show through, and a page there
+      // leaves room for it.
+      extendBody: true,
       // Keeps each page as it was left.
       body: IndexedStack(
         index: _tab,
@@ -44,31 +49,21 @@ class _HomeScreenState extends State<HomeScreen> {
           ProfileScreen(learner: widget.learner),
         ],
       ),
-      bottomNavigationBar: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
+      bottomNavigationBar: PageTabs(
+        open: _tab,
+        onOpen: _open,
+        tabs: [
+          PageTab(
+            label: texts.coreMainscreenLearn,
+            icon: AppIcon.learn,
+            openIcon: AppIcon.learnOpen,
           ),
-        ),
-        child: NavigationBar(
-          selectedIndex: _tab,
-          onDestinationSelected: _open,
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.school_outlined),
-              selectedIcon: const Icon(Icons.school),
-              label: texts.coreMainscreenLearn,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.person_outlined),
-              selectedIcon: const Icon(Icons.person),
-              label: texts.coreMainscreenProfile,
-            ),
-          ],
-        ),
+          PageTab(
+            label: texts.coreMainscreenProfile,
+            icon: AppIcon.profile,
+            openIcon: AppIcon.profileOpen,
+          ),
+        ],
       ),
     );
   }

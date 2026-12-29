@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../auth/auth_cubit.dart';
 import '../auth/auth_repository.dart';
 import '../core/brand.dart';
+import '../core/parts/app_icon.dart';
+import '../core/parts/ask.dart';
+import '../core/parts/row_group.dart';
+import '../core/parts/tab_page.dart';
 import '../core/settings/choose_language.dart';
 import '../core/settings/choose_theme.dart';
 import '../core/settings/preferences_cubit.dart';
-import '../core/tab_page.dart';
 import '../l10n/texts.dart';
 
 /// The Profile tab. For now it only says who is signed in and holds the
@@ -20,25 +23,13 @@ class ProfileScreen extends StatelessWidget {
   Future<void> _logOut(BuildContext context) async {
     final auth = context.read<AuthCubit>();
     final texts = Texts.of(context);
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(texts.profileLogoutAlertTitle),
-        content: Text(texts.profileLogoutAlertText),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(texts.coreAlertCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(texts.coreAlertLogout),
-          ),
-        ],
-      ),
+    final sure = await ask(
+      context,
+      title: texts.profileLogoutAlertTitle,
+      question: texts.profileLogoutAlertText,
+      yes: texts.coreAlertLogout,
     );
-    if (sure ?? false) await auth.signOut();
+    if (sure) await auth.signOut();
   }
 
   @override
@@ -55,43 +46,39 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 _Who(learner),
                 const SizedBox(height: 16),
-                Card(
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.language),
-                        title: Text(texts.profileSettingsLanguageTitle),
-                        subtitle: languageName(context, preferences.language),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => chooseLanguage(context),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.contrast),
-                        title: Text(texts.profileSettingsThemeTitle),
-                        subtitle: Text(themeName(preferences.theme, texts)),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => chooseTheme(context),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.info_outline),
-                        title: Text(
-                          MaterialLocalizations.of(context).licensesPageTitle,
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => showLicensePage(context: context),
-                      ),
-                    ],
-                  ),
+                RowGroup(
+                  rows: [
+                    GroupRow(
+                      icon: AppIcon.language,
+                      title: texts.profileSettingsLanguageTitle,
+                      value: languageName(context, preferences.language),
+                      onTap: () => chooseLanguage(context),
+                    ),
+                    GroupRow(
+                      icon: AppIcon.theme,
+                      title: texts.profileSettingsThemeTitle,
+                      value: Text(themeName(preferences.theme, texts)),
+                      onTap: () => chooseTheme(context),
+                    ),
+                    GroupRow(
+                      icon: AppIcon.about,
+                      title: MaterialLocalizations.of(context)
+                          .licensesPageTitle,
+                      onTap: () async => showLicensePage(context: context),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.logout),
-                    title: Text(texts.coreAlertLogout),
-                    onTap: () => _logOut(context),
-                  ),
+                RowGroup(
+                  rows: [
+                    GroupRow(
+                      icon: AppIcon.logOut,
+                      title: texts.coreAlertLogout,
+                      leadsOn: false,
+                      risky: true,
+                      onTap: () => _logOut(context),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -148,7 +135,7 @@ class _Who extends StatelessWidget {
                       ),
                     ),
                     child: Icon(
-                      Icons.person,
+                      AppIcon.profileOpen.of(context),
                       size: 48,
                       color: colors.onSurfaceVariant,
                     ),

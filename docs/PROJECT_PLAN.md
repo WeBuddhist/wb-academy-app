@@ -15,7 +15,7 @@ Replace the native Android (Kotlin) and iOS (Swift) apps with one Flutter app th
 | Stores | An update to both live listings, starting at version 3.0.0 on both |
 | App IDs | Android `org.sherab.app`, iOS `org.sherab.app.stage` ([why](adr/0001-keep-stage-bundle-id-in-production.md)) |
 | Devices | Phones and tablets, Android 7 and iOS 16.4 or newer |
-| Design | One design for both platforms, based on the iOS app, in the website's colours and fonts |
+| Design | The same content, colours and fonts on both, from the website. Bars, lists, sheets and alerts look like the phone's own: Cupertino on iPhone, Material on Android ([why](adr/0004-cupertino-on-iphone-material-on-android.md)) |
 | Languages | English, Tibetan, Traditional Chinese, Vietnamese |
 | Lessons | Web view, with video and discussion native ([why](adr/0002-lessons-stay-in-a-web-view.md)) |
 | Offline | Videos at launch. Text and problem lessons after |
@@ -31,6 +31,7 @@ We assume the people who maintain the native apps will build this, that they are
 - **One app, one folder per feature:** `auth`, `learn`, `course`, `lesson`, `discover`, `discussion`, `downloads`, `profile`, plus `home` for the tabs and `core` for what they share. We don't copy the native apps' separate modules.
 - **Three layers in each feature:** screens, a Cubit that holds the screen's state, and a repository that talks to the server and the database. A Cubit plays the same part as a ViewModel. Screens never call the server directly, except the server status that only testers see. Pictures come from the `PictureStore`, which keeps them on the phone. When something doesn't work, the repository throws a `Problem`, which knows what to tell the learner, and the screen shows it in a `ProblemText`.
 - **Storage:** one SQLite database through Drift for courses, downloads and unsent work. Sign-in tokens go in the phone's secure storage. The chosen language and theme go in its ordinary settings. Table design leaves room for offline lessons.
+- **Two looks:** `core/parts` has the parts that look different on an iPhone and on Android. Screens use those, and never ask which phone it is to choose a look.
 - **Movement:** something moves only to show what happened, such as a press, progress or where a message came from. It uses `core/motion.dart`, which keeps still for someone who asked their phone for less movement. While a page loads, an outline of what comes shows instead of a spinner. A mistake in a form disappears as soon as someone corrects it.
 - **Settings:** local, staging and production settings are in this repo. Signing keys and store credentials are only ever in GitHub secrets. Each version has its own app ID, so they can be installed side by side.
 - **Languages:** English is in this repo. The other three are in the team's translations repo, next to the website's, and `make pull_translations` brings them ([why](adr/0003-translations-live-in-their-own-repository.md)). They start from the iOS translations, which we use as they are. Text with no translation shows in English; we don't fill gaps by machine. We bundle the website's fonts, one of them Tibetan, and add Tibetan month and day names, because Flutter has none.

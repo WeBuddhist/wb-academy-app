@@ -1,8 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/app_icon.dart';
 import 'package:wb_academy/l10n/texts.dart';
 
+import 'auth/sign_in_steps.dart';
+import 'both_phones.dart';
 import 'fake_accounts.dart';
 import 'fake_courses.dart' show currentCourse;
 import 'fake_google.dart';
@@ -10,8 +12,8 @@ import 'fake_lms.dart';
 import 'open_app.dart';
 import 'wait_for.dart';
 
-/// Tests every screen in every language, light and dark, on a [screen] of that
-/// many points. [check] runs on each of them. Add each new screen to the walk
+/// Tests every screen as on an iPhone and as on Android, in every language,
+/// light and dark, on a [screen] of that many points. [check] runs on each of them. Add each new screen to the walk
 /// below.
 void testEveryScreen(
   String description, {
@@ -45,7 +47,7 @@ void testEveryScreen(
         addTearDown(phone.clearAllTestValues);
 
         await _walk(tester, lookupTexts(locale), accounts, check);
-      });
+      }, variant: bothPhones);
     }
   }
 }
@@ -84,23 +86,12 @@ Future<void> _walk(
     await check();
   }
 
-  // Only an iPhone offers Apple.
-  debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-  await openApp(tester, 'staging');
-  await waitFor(tester, 'Server connected');
-  await tap(find.text(texts.coreSignInLogInBtn));
-  expect(
-    find.text(texts.authorizationContinueWithProvider('Apple')),
-    findsOneWidget,
-  );
-  debugDefaultTargetPlatformOverride = null;
-
   await openApp(tester, 'staging');
   await waitFor(tester, 'Server connected');
   await check();
 
   await tap(find.byIcon(Icons.language));
-  await tap(find.byIcon(Icons.check));
+  await tap(findAppIcon(AppIcon.chosen));
 
   // Creating an account.
   final create = find.text(texts.authorizationSignUpCreateAccountBtn);
@@ -110,7 +101,7 @@ Future<void> _walk(
   await check();
   await tap(find.text(texts.authorizationSignUpShowFields));
   await tap(find.byIcon(Icons.arrow_drop_down).first);
-  await tap(find.byIcon(Icons.check));
+  await tap(findAppIcon(AppIcon.chosen));
   await tap(find.byType(FilledButton));
   expect(find.text(texts.authorizationSignUpMissing), findsNWidgets(4));
   await tap(find.byType(BackButton));
@@ -164,10 +155,7 @@ Future<void> _walk(
   await tester.enterText(find.byType(TextField).last, 'correct horse');
   await tester.ensureVisible(find.byType(FilledButton));
   await tester.tap(find.byType(FilledButton));
-  await waitUntil(
-    tester,
-    () => find.byType(NavigationBar).evaluate().isNotEmpty,
-  );
+  await waitUntil(tester, () => home.evaluate().isNotEmpty);
   await letRequestsFinish(tester);
   await check();
 
@@ -199,12 +187,12 @@ Future<void> _walk(
   await letRequestsFinish(tester);
   await check();
 
-  await tap(find.byType(NavigationDestination).last);
+  await tap(tabs.last);
   expect(find.text('Tashi Dolma བཀྲ་ཤིས།'), findsOneWidget);
 
-  await tester.ensureVisible(find.byIcon(Icons.info_outline));
+  await tester.ensureVisible(findAppIcon(AppIcon.about));
   await tester.pumpAndSettle();
-  await tester.tap(find.byIcon(Icons.info_outline));
+  await tester.tap(findAppIcon(AppIcon.about));
   await waitFor(tester, 'Open edX translations');
   await check();
   await tap(find.widgetWithText(ListTile, 'Open edX translations'));
@@ -213,8 +201,8 @@ Future<void> _walk(
     await tap(find.byType(BackButton));
   }
 
-  await tap(find.byIcon(Icons.contrast));
-  await tap(find.byIcon(Icons.check));
+  await tap(findAppIcon(AppIcon.theme));
+  await tap(findAppIcon(AppIcon.chosen));
 
   await tap(find.text(texts.coreAlertLogout));
   await tap(find.text(texts.coreAlertCancel));

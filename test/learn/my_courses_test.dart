@@ -5,6 +5,7 @@ import 'package:wb_academy/learn/course_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/sign_in_steps.dart';
+import '../both_phones.dart';
 import '../fake_accounts.dart';
 import '../fake_courses.dart';
 import '../fake_lms.dart';
@@ -261,7 +262,7 @@ void main() {
 
     expect(courses.asked, 2);
     expect(find.text('2 of 37 assignments completed'), findsOneWidget);
-  });
+  }, variant: bothPhones);
 
   testWidgets('courses show even if they come once the sign-in page is gone', (
     tester,

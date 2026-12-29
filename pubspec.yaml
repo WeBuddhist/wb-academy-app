@@ -16,7 +16,10 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # Android's look, and the iPhone's. Only lib/core/parts/ uses the second.
   material_ui: ^1.1.0
+  cupertino_ui: ^1.1.8
+  cupertino_icons: ^2.0.0
   # Flutter decides its version.
   intl: any
   # For the lesson trial, see docs/trials/lessons.md.
