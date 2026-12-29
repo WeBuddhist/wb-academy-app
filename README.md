@@ -1,10 +1,17 @@
 <div align="center">
 
-# [WB Academy](https://webuddhistacademy.com)
+<p>
+<a href="https://webuddhistacademy.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.webp" />
+    <img src=".github/assets/banner-light.webp" width="100%" alt="WB Academy. Buddhist studies, Tibetan language, and global skills made accessible anywhere." />
+  </picture>
+</a>
+</p>
 
-**Learn Buddhist studies, the Tibetan language and global skills on your phone or tablet**
+**Find a course, watch its lessons and keep your place, in one app for Android, iPhone and iPad**
 
-Find a course, watch its lessons and keep your place, in one app for Android, iPhone and iPad.
+[Website](https://webuddhistacademy.com) &nbsp;·&nbsp; [Google Play](https://play.google.com/store/apps/details?id=org.sherab.app) &nbsp;·&nbsp; [App Store](https://apps.apple.com/app/wb-academy/id6747565399) &nbsp;·&nbsp; [Build the app](CONTRIBUTING.md)
 
 </div>
 
@@ -13,14 +20,22 @@ Find a course, watch its lessons and keep your place, in one app for Android, iP
 
 ## Demo
 
-See the courses at [webuddhistacademy.com](https://webuddhistacademy.com). This is the app so far, in English, Tibetan, Vietnamese and Traditional Chinese:
+The app so far, in four languages, light and dark. See the courses at [webuddhistacademy.com](https://webuddhistacademy.com).
 
-<p align="center">
-  <img src=".github/assets/welcome-english.jpg" width="24%" alt="The welcome screen in English" />
-  <img src=".github/assets/sign-in-tibetan.jpg" width="24%" alt="The sign-in screen in Tibetan" />
-  <img src=".github/assets/languages-vietnamese.jpg" width="24%" alt="Choosing one of the four languages, with Vietnamese chosen" />
-  <img src=".github/assets/sign-in-chinese-dark.jpg" width="24%" alt="The sign-in screen in Traditional Chinese, in dark colours" />
-</p>
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><img src=".github/assets/welcome-english.webp" width="200" alt="The welcome screen in English" /></td>
+    <td align="center" width="25%"><img src=".github/assets/sign-in-tibetan.webp" width="200" alt="The sign-in screen in Tibetan" /></td>
+    <td align="center" width="25%"><img src=".github/assets/create-account-vietnamese.webp" width="200" alt="Creating an account in Vietnamese" /></td>
+    <td align="center" width="25%"><img src=".github/assets/sign-in-chinese-dark.webp" width="200" alt="The sign-in screen in Traditional Chinese, in dark colours" /></td>
+  </tr>
+  <tr>
+    <td align="center">English</td>
+    <td align="center">བོད་སྐད།</td>
+    <td align="center">Tiếng Việt</td>
+    <td align="center">繁體中文</td>
+  </tr>
+</table>
 
 ## Install
 
@@ -40,17 +55,42 @@ The welcome screen opens in English and says **Server connected**. You are on ou
 
 To build or change the app, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Three versions
+
+The icon shows which one you have open. Put the name under it after `--flavor` to run that version.
+
+<table align="center">
+  <tr>
+    <td align="center" width="33%"><img src=".github/assets/icon-local.png" width="112" alt="The app's icon with a grey ribbon that says LOCAL" /></td>
+    <td align="center" width="33%"><img src=".github/assets/icon-staging.png" width="112" alt="The app's icon with a blue ribbon that says STAGING" /></td>
+    <td align="center" width="33%"><img src=".github/assets/icon-production.png" width="112" alt="The app's icon, an orange lotus on white" /></td>
+  </tr>
+  <tr>
+    <td align="center"><code>local</code></td>
+    <td align="center"><code>staging</code></td>
+    <td align="center"><code>production</code></td>
+  </tr>
+  <tr>
+    <td align="center">For building the app, with <a href="docs/LOCAL_SETUP.md#run-local">Open edX on your own computer</a></td>
+    <td align="center">For testing, with our test site and its test courses</td>
+    <td align="center">For learners, with the live site</td>
+  </tr>
+</table>
+
+All three fit on one phone. `production` takes the place of the WB Academy app from the store, so run it only on a simulator or an emulator.
+
 ## What you can do
 
 This works today:
 
 - **Sign in:** use your email or username, and stay signed in between visits.
+- **Continue with Google:** sign in or create an account without a new password. So far, only in the staging version.
 - **Create an account:** the app asks for what our site needs, and signs you in.
 - **Reset your password:** get an email with a link to choose a new one.
 - **Choose a language:** English, Tibetan, Traditional Chinese or Vietnamese. Text that nobody has translated yet shows in English.
 - **Choose a theme:** light, dark, or the same as your phone.
 
-Signing in with Google, or on an iPhone with Apple, is ready in the app and being set up. Next come courses, lessons, video downloads, discussions and certificates. The [plan](docs/PROJECT_PLAN.md#build-steps) has the order.
+Signing in with Apple on an iPhone is built and being set up. Next come courses, lessons, video downloads, discussions and certificates. The [plan](docs/PROJECT_PLAN.md#build-steps) has the order.
 
 ## Requirements
 
