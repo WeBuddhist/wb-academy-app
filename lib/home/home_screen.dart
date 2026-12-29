@@ -38,8 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     return Scaffold(
-      // Only an iPhone's tab bar lets the page show through, and a page there
-      // leaves room for it.
+      // The tabs float above the page, which leaves room for them at its end.
       extendBody: true,
       // Keeps each page as it was left.
       body: IndexedStack(

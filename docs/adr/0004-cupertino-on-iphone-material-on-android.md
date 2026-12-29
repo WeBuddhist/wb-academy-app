@@ -10,5 +10,6 @@ What we accept, and how we deal with it:
 
 - Cupertino looks like iOS 18. Flutter doesn't have Apple's newer Liquid Glass look yet, and will replace today's Cupertino when it does. Then only the files in `lib/core/parts/` change.
 - Cupertino leaves less room for Tibetan and for large text than we need. Our parts make that room, and the walk through every screen checks both looks.
+- The bar with the tabs is ours on both, because neither phone's own can float above the page, and at full width they looked heavy with two tabs. It is see-through on an iPhone, as Apple's are since iOS 26, and solid with a shadow on Android. Being ours, it must also tell a screen reader which tab is open. A test checks this.
 - Our brand stays the same on both: the colours, the fonts, course cards, and one saffron button on each page. Boxes to type in keep their name above them and what is wrong below, which Cupertino has no place for.
 - Flutter's licences page is Material only, so the iPhone has one of ours.

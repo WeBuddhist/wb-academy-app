@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/page_tabs.dart';
 
 import '../auth/sign_in_steps.dart';
 import '../both_phones.dart';
@@ -57,5 +58,64 @@ void main() {
     await tester.tap(tabs.first);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(course), place);
+  }, variant: bothPhones);
+
+  /// Signs in on a phone that is low enough for its pages to scroll.
+  Future<void> openOnSmallPhone(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 600);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+    tester.view.viewPadding = const FakeViewPadding(top: 47, bottom: 34);
+    addTearDown(tester.view.reset);
+    await openSignInScreen(tester);
+    await signIn(tester);
+    await waitForHome(tester);
+    await tester.tap(tabs.first);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the bar floats, and the page beside it can be touched', (
+    tester,
+  ) async {
+    await openOnSmallPhone(tester);
+    final course = find.text(currentCourse);
+    final before = tester.getTopLeft(course).dy;
+
+    final beside = Offset(12, tester.getCenter(tabs.first).dy);
+    await tester.dragFrom(beside, const Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(course).dy, lessThan(before));
+  }, variant: bothPhones);
+
+  testWidgets('the end of a page scrolls clear of the bar', (tester) async {
+    await openOnSmallPhone(tester);
+    await tester.tap(tabs.last);
+    await tester.pumpAndSettle();
+    await tester.fling(
+      find.byType(CustomScrollView),
+      const Offset(0, -600),
+      3000,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.text('Log out')).dy,
+      lessThan(tester.getTopLeft(find.byType(PageTabs)).dy),
+    );
+  }, variant: bothPhones);
+
+  testWidgets('a screen reader says which tab is open, and of how many', (
+    tester,
+  ) async {
+    await openOnSmallPhone(tester);
+    for (final (index, open) in [(0, true), (1, false)]) {
+      expect(
+        tester.getSemantics(tabs.at(index)),
+        isSemantics(
+          label: '${['Learn', 'Profile'][index]}\nTab ${index + 1} of 2',
+          isSelected: open,
+          hasTapAction: true,
+        ),
+      );
+    }
   }, variant: bothPhones);
 }

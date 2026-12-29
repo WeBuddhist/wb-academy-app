@@ -15,7 +15,7 @@ Replace the native Android (Kotlin) and iOS (Swift) apps with one Flutter app th
 | Stores | An update to both live listings, starting at version 3.0.0 on both |
 | App IDs | Android `org.sherab.app`, iOS `org.sherab.app.stage` ([why](adr/0001-keep-stage-bundle-id-in-production.md)) |
 | Devices | Phones and tablets, Android 7 and iOS 16.4 or newer |
-| Design | The same content, colours and fonts on both, from the website. Bars, buttons, boxes to type in, lists, sheets and alerts look like the phone's own: Cupertino on iPhone, Material on Android ([why](adr/0004-cupertino-on-iphone-material-on-android.md)) |
+| Design | The same content, colours and fonts on both, from the website. The tabs float above the page. Top bars, buttons, boxes to type in, lists, sheets and alerts look like the phone's own: Cupertino on iPhone, Material on Android ([why](adr/0004-cupertino-on-iphone-material-on-android.md)) |
 | Languages | English, Tibetan, Traditional Chinese, Vietnamese |
 | Lessons | Web view, with video and discussion native ([why](adr/0002-lessons-stay-in-a-web-view.md)) |
 | Offline | Videos at launch. Text and problem lessons after |

@@ -67,7 +67,6 @@ void main() {
     tester,
   ) async {
     await openThemes(tester);
-    expect(find.byType(CupertinoTabBar), findsOneWidget);
     expect(find.byType(CupertinoListSection), findsWidgets);
     expectNothingFromAndroid();
   }, variant: onIPhone);

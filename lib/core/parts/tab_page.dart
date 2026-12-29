@@ -60,7 +60,9 @@ class TabPage extends StatelessWidget {
     ),
   );
 
+  /// The page goes on behind the tabs.
   Widget _material(BuildContext context) => SafeArea(
+    bottom: false,
     child: LayoutBuilder(
       builder: (context, screen) {
         final sides = pageSides(screen.maxWidth, EdgeInsets.zero);
@@ -80,7 +82,11 @@ class TabPage extends StatelessWidget {
               ),
             ),
             ...slivers(sides),
-            const SliverPadding(padding: EdgeInsets.only(top: 24)),
+            SliverPadding(
+              padding: EdgeInsets.only(
+                top: 24 + MediaQuery.paddingOf(context).bottom,
+              ),
+            ),
           ],
         );
         return switch (onRefresh) {

@@ -30,6 +30,9 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
     height: tibetan ? 1.7 : 1.45,
     letterSpacing: 0,
   );
+  // Higher in Tibetan, or its vowels reach the icon above.
+  TextStyle tabLabel(double size) =>
+      ordinary(size, FontWeight.w600).copyWith(height: tibetan ? 2.25 : null);
   const corners = Brand.controlCorners;
   OutlineInputBorder border(Color color, [double width = 1.5]) =>
       OutlineInputBorder(
@@ -54,10 +57,7 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
           FontWeight.w600,
         ).copyWith(fontSize: tibetan ? 18 : null, height: tibetan ? 1.3 : null),
       ),
-      // Higher in Tibetan, or its vowels reach the icon above.
-      tabLabel: onIPhone(
-        ordinary(11, FontWeight.w600).copyWith(height: tibetan ? 2.25 : null),
-      ),
+      tabLabel: onIPhone(tabLabel(11)),
       // Cupertino has room for a line of 44, and a little below it.
       largeTitle: onIPhone(
         heading(largeTitle).copyWith(height: 44 / largeTitle),
@@ -90,16 +90,6 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
         ),
       ),
     ),
-    navigationBarTheme: NavigationBarThemeData(
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? ordinary(12, FontWeight.w700).copyWith(color: colors.onSurface)
-            : ordinary(
-                12,
-                FontWeight.w500,
-              ).copyWith(color: colors.onSurfaceVariant),
-      ),
-    ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       linearTrackColor: colors.surfaceDim,
       linearMinHeight: 8,
@@ -118,7 +108,7 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
       bodyMedium: ordinary(14),
       bodySmall: ordinary(12),
       labelLarge: ordinary(15, FontWeight.w600),
-      labelMedium: ordinary(12, FontWeight.w500),
+      labelMedium: tabLabel(12),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,

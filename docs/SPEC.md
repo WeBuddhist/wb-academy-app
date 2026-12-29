@@ -261,7 +261,8 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 
 ### Look
 
-- The tab bar, page titles, the way back, buttons, boxes to type in, switches, lists of settings, sheets and alerts look as people know them from their phone: Apple's style on an iPhone, Google's on Android. What they say and do is the same.
+- The tabs are in a small bar that floats above the page, on both. The page fades out below it, and its end scrolls clear of it.
+- Page titles, the way back, buttons, boxes to type in, switches, lists of settings, sheets and alerts look as people know them from their phone: Apple's style on an iPhone, Google's on Android. What they say and do is the same.
 - Colours and fonts are the website's, copied by hand from its brand package. Only the values are copied, because the package has a different licence. The website has no dark colours, so the dark ones are ours, made from its browns.
 - Cards are the website's too: white, with a fine border, soft corners and a light shadow. They lie on parchment, where the website has white, so that they stand out on a small screen.
 - Something late is red and has an icon, because not everyone sees the colour. Each page has one saffron button, for what most people come to do.
