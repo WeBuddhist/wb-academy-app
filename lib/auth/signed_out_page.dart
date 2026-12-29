@@ -1,10 +1,12 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/brand.dart';
 
 /// The layout of every screen for someone who isn't signed in: [top], a back
-/// button if not said otherwise, stays at the top. [child] is in the middle and
-/// scrolls if it doesn't fit.
+/// button if not said otherwise, stays at the top. [child] is in the middle, and
+/// [bottom] below it, near the thumb. Both scroll if they don't fit.
 class SignedOutPage extends StatelessWidget {
   const SignedOutPage({
     this.top = const Align(
@@ -12,11 +14,18 @@ class SignedOutPage extends StatelessWidget {
       child: BackButton(),
     ),
     required this.child,
+    this.bottom,
     super.key,
   });
 
+  static const _around = 24.0;
+
+  /// On a tablet, [bottom] stays closer to [child] than the edge of the screen.
+  static const _highest = 720.0;
+
   final Widget top;
   final Widget child;
+  final Widget? bottom;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -26,12 +35,30 @@ class SignedOutPage extends StatelessWidget {
           children: [
             top,
             Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    child: child,
+              child: LayoutBuilder(
+                builder: (context, space) => Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(_around),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: 480,
+                        minHeight: bottom == null
+                            ? 0
+                            : max(
+                                0,
+                                min(space.maxHeight, _highest) - 2 * _around,
+                              ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (bottom != null) const SizedBox.shrink(),
+                          child,
+                          ?bottom,
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

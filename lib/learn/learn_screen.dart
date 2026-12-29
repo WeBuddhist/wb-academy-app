@@ -79,8 +79,13 @@ class _NoCourses extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.school_outlined, size: 72, color: theme.colorScheme.outline),
-        const SizedBox(height: 16),
+        CircleAvatar(
+          radius: 56,
+          backgroundColor: theme.colorScheme.secondaryContainer,
+          foregroundColor: theme.colorScheme.onSurfaceVariant,
+          child: const Icon(Icons.school_outlined, size: 56),
+        ),
+        const SizedBox(height: 24),
         Text(
           texts.dashboardLearnNoCoursesViewNoCourses,
           style: theme.textTheme.titleLarge,
@@ -177,7 +182,8 @@ class _Others extends StatelessWidget {
     );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: sides.copyWith(top: 12),
+      // The space below is for the shadows.
+      padding: sides.copyWith(top: 12, bottom: 12),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,

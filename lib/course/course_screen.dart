@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../learn/course_picture.dart';
 import '../learn/my_courses.dart';
 
 /// Placeholder until course home is built in part 3 of step 2 of the plan.
@@ -16,12 +17,21 @@ class CourseScreen extends StatelessWidget {
     appBar: AppBar(),
     body: SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         child: Center(
-          child: Text(
-            course.name,
-            style: Theme.of(context).textTheme.headlineMedium,
-            textAlign: TextAlign.center,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 24,
+              children: [
+                Card(child: CoursePicture.whole(course)),
+                Text(
+                  course.name,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ],
+            ),
           ),
         ),
       ),

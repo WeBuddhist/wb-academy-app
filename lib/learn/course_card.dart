@@ -26,7 +26,7 @@ class CourseCard extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               child: Text(
                 course.name,
-                style: Theme.of(context).textTheme.bodyMedium!.forNames,
+                style: Theme.of(context).textTheme.titleSmall!.forNames,
               ),
             ),
           ],

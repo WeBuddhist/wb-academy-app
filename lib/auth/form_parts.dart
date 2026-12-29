@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
+import '../core/brand.dart';
 import '../core/motion.dart';
 import '../core/small_wait.dart';
 import '../core/theme.dart';
@@ -26,7 +27,7 @@ class FormCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const corners = BorderRadius.all(Radius.circular(20));
+    const corners = Brand.largeCardCorners;
     return DecoratedBox(
       decoration: const BoxDecoration(
         borderRadius: corners,
@@ -63,7 +64,7 @@ class FormCard extends StatelessWidget {
                         )
                       : Text(title, style: theme.textTheme.headlineMedium),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 8),
                 Text(message, style: theme.textTheme.bodyLarge),
                 const SizedBox(height: 24),
                 ...children,

@@ -28,7 +28,7 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
     height: tibetan ? 1.7 : 1.45,
     letterSpacing: 0,
   );
-  const corners = BorderRadius.all(Radius.circular(10));
+  const corners = Brand.controlCorners;
   OutlineInputBorder border(Color color, [double width = 1.5]) =>
       OutlineInputBorder(
         borderRadius: corners,
@@ -38,15 +38,41 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
     colorScheme: colors,
     cardTheme: CardThemeData(
       color: colors.surfaceContainer,
-      elevation: 0,
+      // In the dark, a shadow can't be seen.
+      elevation: brightness == Brightness.light ? 2 : 0,
+      shadowColor: colors.shadow,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      shape: const RoundedRectangleBorder(borderRadius: corners),
+      shape: RoundedRectangleBorder(
+        borderRadius: Brand.cardCorners,
+        side: BorderSide(color: colors.outlineVariant),
+      ),
     ),
-    dividerTheme: DividerThemeData(color: colors.surfaceDim),
+    dividerTheme: DividerThemeData(color: colors.outlineVariant),
+    dialogTheme: const DialogThemeData(
+      shape: RoundedRectangleBorder(borderRadius: Brand.largeCardCorners),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      dragHandleColor: colors.outline,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Brand.largeCardCorners.topLeft,
+        ),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? ordinary(12, FontWeight.w700).copyWith(color: colors.onSurface)
+            : ordinary(
+                12,
+                FontWeight.w500,
+              ).copyWith(color: colors.onSurfaceVariant),
+      ),
+    ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       linearTrackColor: colors.surfaceDim,
-      linearMinHeight: 6,
+      linearMinHeight: 8,
       borderRadius: corners,
     ),
     fontFamily: ordinaryFont(language),
@@ -57,6 +83,7 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
       headlineSmall: heading(26),
       titleLarge: heading(26),
       titleMedium: ordinary(18, FontWeight.w600),
+      titleSmall: ordinary(14, FontWeight.w600),
       bodyLarge: ordinary(16),
       bodyMedium: ordinary(14),
       bodySmall: ordinary(12),
@@ -120,17 +147,23 @@ final _light = ColorScheme.fromSeed(seedColor: Brand.saffron).copyWith(
   onPrimary: Brand.espresso,
   secondary: Brand.dharmaTeal,
   onSecondary: Brand.white,
-  surface: Brand.white,
+  secondaryContainer: Brand.sand,
+  onSecondaryContainer: Brand.espresso,
+  surface: Brand.parchment,
   surfaceDim: Brand.sand,
   onSurface: Brand.espresso,
   onSurfaceVariant: Brand.deepBrown,
   surfaceContainerLowest: Brand.white,
   surfaceContainerLow: Brand.white,
-  surfaceContainer: Brand.parchment,
+  surfaceContainer: Brand.white,
   surfaceContainerHigh: Brand.white,
   surfaceContainerHighest: Brand.parchment,
   outline: Brand.clay,
+  outlineVariant: Brand.dusk,
+  shadow: Brand.espresso.withValues(alpha: 0.18),
   error: Brand.errorText,
+  errorContainer: Brand.errorBackground,
+  onErrorContainer: Brand.errorText,
 );
 
 final _dark =
@@ -142,6 +175,8 @@ final _dark =
       onPrimary: Brand.espresso,
       secondary: Brand.saffron,
       onSecondary: Brand.espresso,
+      secondaryContainer: Brand.deepBrown,
+      onSecondaryContainer: Brand.parchment,
       surface: Brand.espresso,
       surfaceDim: Brand.deepBrown,
       onSurface: Brand.parchment,
@@ -152,5 +187,8 @@ final _dark =
       surfaceContainerHigh: Brand.cocoa,
       surfaceContainerHighest: Brand.cocoa,
       outline: Brand.clay,
+      outlineVariant: Brand.deepBrown,
       error: Brand.dangerBorder,
+      errorContainer: Brand.wine,
+      onErrorContainer: Brand.dangerBorder,
     );

@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/brand.dart';
 import '../core/motion.dart';
 import '../core/theme.dart';
 import '../course/course_screen.dart';
@@ -29,17 +30,15 @@ class CurrentCourseCard extends StatelessWidget {
         whatToDo: [
           if (current.lateAt(now) case final late when late.isNotEmpty)
             _Due(
-              icon: Icon(
-                Icons.warning_amber,
-                color: Theme.of(context).colorScheme.error,
-              ),
+              icon: Icons.warning_amber,
+              late: true,
               name: late.length == 1 ? late.single.name : null,
               due: texts.dashboardPastDueAssignmentsCount(late.length),
               onTap: open,
             ),
           if (current.nextAt(now) case final next when next.isNotEmpty)
             _Due(
-              icon: const Icon(Icons.assignment_outlined),
+              icon: Icons.assignment_outlined,
               name: next.length == 1 ? next.single.name : null,
               due: next.length == 1
                   ? _when(context, next.single.due, now)
@@ -49,11 +48,8 @@ class CurrentCourseCard extends StatelessWidget {
                     ),
               onTap: open,
             ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: _GoOn(current, onPressed: open),
-          ),
         ],
+        goOn: _GoOn(current, onPressed: open),
         onTap: open,
         onPress: onPress,
       ),
@@ -103,9 +99,8 @@ class CurrentCourseOutline extends StatelessWidget {
               children: [line(1, 6), line(0.6, 14)],
             ),
           ),
-          whatToDo: [
-            Padding(padding: const EdgeInsets.all(16), child: line(1, 64)),
-          ],
+          whatToDo: [line(1, 56)],
+          goOn: line(1, 64),
         ),
       ),
     );
@@ -120,6 +115,7 @@ class _Layout extends StatelessWidget {
     required this.name,
     required this.progress,
     required this.whatToDo,
+    required this.goOn,
     this.onTap,
     this.onPress,
   });
@@ -128,10 +124,24 @@ class _Layout extends StatelessWidget {
   final Widget name;
   final Widget? progress;
   final List<Widget> whatToDo;
+  final Widget goOn;
 
   /// For the part that is about the course itself.
   final VoidCallback? onTap;
   final ValueChanged<bool>? onPress;
+
+  Widget get _whatToDo => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        ...whatToDo,
+        if (whatToDo.isNotEmpty) const SizedBox.shrink(),
+        goOn,
+      ],
+    ),
+  );
 
   Widget _about(List<Widget> children) => InkWell(
     onTap: onTap,
@@ -163,7 +173,7 @@ class _Layout extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _about([name]),
-                      ...whatToDo,
+                      _whatToDo,
                     ],
                   ),
                 ),
@@ -173,7 +183,7 @@ class _Layout extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _about([picture, name, ?progress]),
-                ...whatToDo,
+                _whatToDo,
               ],
             ),
     ),
@@ -223,7 +233,7 @@ class _Progress extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
+        spacing: 8,
         children: [
           // The text below says the same.
           ExcludeSemantics(
@@ -235,9 +245,27 @@ class _Progress extends StatelessWidget {
               builder: (_, done, _) => LinearProgressIndicator(value: done),
             ),
           ),
-          Text(
-            Texts.of(context)
-                .courseAccessibilityCarouselAssignmentsCompleted(done, total),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              Expanded(
+                child: Text(
+                  Texts.of(context)
+                      .courseAccessibilityCarouselAssignmentsCompleted(
+                        done,
+                        total,
+                      ),
+                ),
+              ),
+              // Rounded down: 100% only when all are done.
+              ExcludeSemantics(
+                child: Text(
+                  '${done * 100 ~/ total}%',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -299,32 +327,41 @@ class _Due extends StatelessWidget {
     required this.name,
     required this.due,
     required this.onTap,
+    this.late = false,
   });
 
-  final Icon icon;
+  final IconData icon;
+
+  /// Whether the time for it is over, which must not be missed.
+  final bool late;
   final String? name;
   final String due;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      const Divider(height: 1),
-      ListTile(
-        leading: icon,
-        title: switch (name) {
-          final name? => Text(
-            name,
-            style: Theme.of(context).textTheme.bodyLarge!.forNames,
-          ),
-          null => Text(due),
-        },
-        subtitle: name == null ? null : Text(due),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final title = theme.textTheme.titleSmall!.copyWith(
+      color: late ? colors.onErrorContainer : null,
+    );
+    return ListTile(
+      shape: const RoundedRectangleBorder(borderRadius: Brand.controlCorners),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      horizontalTitleGap: 12,
+      tileColor: late ? colors.errorContainer : colors.surface,
+      textColor: late ? colors.onErrorContainer : null,
+      iconColor: late ? colors.onErrorContainer : null,
+      leading: Icon(icon),
+      title: switch (name) {
+        final name? => Text(name, style: title.forNames),
+        null => Text(due, style: title),
+      },
+      subtitle: name == null ? null : Text(due),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
+  }
 }
 
 /// When [course] ends or, if it has no end, when it starts. Null if nobody has

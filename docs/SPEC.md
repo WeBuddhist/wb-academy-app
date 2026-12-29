@@ -262,6 +262,8 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 ### Look
 
 - Colours and fonts are the website's, copied by hand from its brand package. Only the values are copied, because the package has a different licence. The website has no dark colours, so the dark ones are ours, made from its browns.
+- Cards are the website's too: white, with a fine border, soft corners and a light shadow. They lie on parchment, where the website has white, so that they stand out on a small screen.
+- Something late is red and has an icon, because not everyone sees the colour. Each page has one saffron button, for what most people come to do.
 - DM Sans, the website's font for ordinary text, has no Vietnamese letters, so Vietnamese uses the phone's own font there.
 - Light, dark or the same as the phone, which is what it starts with.
 - The name of a field stands above it, not inside as on the website. Inside, Flutter gives it one line, which cuts off long names in large text.

@@ -49,6 +49,7 @@ void main() {
       expect(find.text(currentCourse), findsOneWidget);
       expect(find.text('Course Starts Sep 26, 2023'), findsOneWidget);
       expect(find.text('1 of 37 assignments completed'), findsOneWidget);
+      expect(find.text('2%'), findsOneWidget);
       expect(find.text('Resume Course'), findsOneWidget);
       expect(find.text('སྦྱོང་ཚན།'), findsOneWidget);
       expect(find.text('Start Course'), findsNothing);

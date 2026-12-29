@@ -37,6 +37,25 @@ class WelcomeScreen extends StatelessWidget {
           ),
         ),
       ),
+      bottom: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 32),
+          FilledButton(
+            onPressed: () => Navigator.of(context).push(SignInScreen.route()),
+            child: Text(texts.coreSignInLogInBtn),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).push(SignUpScreen.route()),
+            child: Text(texts.authorizationSignUpCreateAccountBtn),
+          ),
+          if (settings.showsServer) ...[
+            const SizedBox(height: 24),
+            ServerStatus(server: settings.server),
+          ],
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -56,20 +75,6 @@ class WelcomeScreen extends StatelessWidget {
             texts.authorizationStartupInfoMessage,
             style: text.headlineLarge,
           ),
-          const SizedBox(height: 32),
-          FilledButton(
-            onPressed: () => Navigator.of(context).push(SignInScreen.route()),
-            child: Text(texts.coreSignInLogInBtn),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: () => Navigator.of(context).push(SignUpScreen.route()),
-            child: Text(texts.authorizationSignUpCreateAccountBtn),
-          ),
-          if (settings.showsServer) ...[
-            const SizedBox(height: 24),
-            ServerStatus(server: settings.server),
-          ],
         ],
       ),
     );

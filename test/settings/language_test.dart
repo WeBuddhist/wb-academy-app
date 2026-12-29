@@ -121,15 +121,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('繁體中文'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.text(lookupTexts(const Locale('zh')).coreAlertLogout),
-    );
+    final logOut = find.text(lookupTexts(const Locale('zh')).coreAlertLogout);
+    await tester.ensureVisible(logOut);
+    await tester.pumpAndSettle();
+    await tester.tap(logOut);
     await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text(lookupTexts(const Locale('zh')).coreAlertLogout),
-      ),
+      find.descendant(of: find.byType(AlertDialog), matching: logOut),
     );
     await waitFor(tester, signInButton('zh'));
     await waitFor(tester, 'Server connected');
