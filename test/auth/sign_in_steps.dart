@@ -50,5 +50,6 @@ Future<void> waitForHome(WidgetTester tester, {String name = tashi}) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byType(NavigationDestination).last);
   await tester.pumpAndSettle();
-  expect(find.text(name), findsOneWidget);
+  // On a small phone with large text, it is further down the page.
+  expect(find.text(name, skipOffstage: false), findsOneWidget);
 }

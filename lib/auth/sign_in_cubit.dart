@@ -44,6 +44,18 @@ class SignInCubit extends Cubit<SignInState> {
     }
   }
 
+  /// The learner types in one of the fields, so what was wrong with it is out of
+  /// date.
+  void correct({bool username = false, bool password = false}) {
+    if (state.busy) return;
+    emit(
+      SignInState(
+        needsUsername: state.needsUsername && !username,
+        needsPassword: state.needsPassword && !password,
+      ),
+    );
+  }
+
   /// The learner left the screen, so a late answer must not sign them in.
   @override
   Future<void> close() {

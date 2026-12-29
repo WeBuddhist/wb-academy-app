@@ -71,6 +71,10 @@ void main() {
     }
     expect(accounts.passwordResets, isEmpty);
 
+    await tester.enterText(find.byType(TextField), 'ta');
+    await tester.pump();
+    expect(find.text('Invalid email address'), findsNothing);
+
     await send(tester, ' tashi@example.org ');
     await waitFor(tester, 'Check your email');
     expect(accounts.passwordResets, ['tashi@example.org']);

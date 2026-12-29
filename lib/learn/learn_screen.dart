@@ -3,7 +3,12 @@ import 'dart:math';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/problem_text.dart';
+import '../core/announce.dart';
+import '../core/motion.dart';
+import '../core/problem.dart';
+import '../core/server/server_connection.dart';
+import '../core/small_wait.dart';
+import '../core/tab_page.dart';
 import '../l10n/texts.dart';
 import 'course_card.dart';
 import 'current_course_card.dart';
@@ -14,79 +19,54 @@ import 'my_courses.dart';
 class LearnScreen extends StatelessWidget {
   const LearnScreen({super.key});
 
-  /// A tablet leaves space on both sides.
-  static const _widest = 800.0;
-
   @override
   Widget build(BuildContext context) {
-    final LearnState(:courses, :problem) = context.watch<LearnCubit>().state;
+    final LearnState(:courses, :busy, :problem) = context
+        .watch<LearnCubit>()
+        .state;
     final texts = Texts.of(context);
-    final text = Theme.of(context).textTheme;
-    return SafeArea(
-      child: LayoutBuilder(
-        builder: (context, screen) {
-          final side = max(16.0, (screen.maxWidth - _widest) / 2);
-          final sides = EdgeInsets.symmetric(horizontal: side);
-          Widget part(double top, Widget child) => SliverPadding(
-            padding: sides.copyWith(top: top),
-            sliver: SliverToBoxAdapter(child: child),
-          );
-          return RefreshIndicator(
-            onRefresh: context.read<LearnCubit>().refresh,
-            child: CustomScrollView(
-              // Can be pulled down even if everything fits.
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                part(
-                  24,
-                  Text(texts.dashboardLearnTitle, style: text.headlineLarge),
-                ),
-                if (problem != null) part(0, _TryAgain(problem.explain(texts))),
-                if (courses == null && problem == null)
-                  const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(child: _Waiting()),
-                  ),
-                if (courses != null && courses.isEmpty)
-                  SliverPadding(
-                    padding: sides,
-                    sliver: const SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(child: _NoCourses()),
-                    ),
-                  ),
-                if (courses?.current case final current?)
-                  part(
-                    16,
-                    // Pictures that are still missing get another chance.
-                    CurrentCourseCard(current, key: ObjectKey(courses)),
-                  ),
-                if (courses != null && courses.others.isNotEmpty) ...[
-                  part(
-                    32,
-                    Text(texts.dashboardHeaderCourses, style: text.titleLarge),
-                  ),
-                  SliverToBoxAdapter(
-                    child: _Others(courses.others, sides: sides),
-                  ),
-                ],
-                const SliverPadding(padding: EdgeInsets.only(top: 24)),
-              ],
+    return TabPage(
+      title: texts.dashboardLearnTitle,
+      onRefresh: context.read<LearnCubit>().refresh,
+      slivers: (sides) {
+        Widget part(double top, Widget child) => SliverPadding(
+          padding: sides.copyWith(top: top),
+          sliver: SliverToBoxAdapter(child: child),
+        );
+        return [
+          if (problem != null) part(16, _Trouble(problem, busy: busy)),
+          if (courses == null && problem == null)
+            part(16, const CurrentCourseOutline()),
+          if (courses != null && courses.isEmpty)
+            SliverPadding(
+              padding: sides,
+              sliver: const SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: _NoCourses()),
+              ),
             ),
-          );
-        },
-      ),
+          if (courses?.current case final current?)
+            part(
+              16,
+              CurrentCourseCard(current, key: ValueKey(current.course.id)),
+            ),
+          if (courses != null && courses.others.isNotEmpty) ...[
+            part(
+              32,
+              Semantics(
+                header: true,
+                child: Text(
+                  texts.dashboardHeaderCourses,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(child: _Others(courses.others, sides: sides)),
+          ],
+        ];
+      },
     );
   }
-}
-
-class _Waiting extends StatelessWidget {
-  const _Waiting();
-
-  @override
-  Widget build(BuildContext context) => CircularProgressIndicator(
-    semanticsLabel: Texts.of(context).coreAccessibilityPleaseWait,
-  );
 }
 
 class _NoCourses extends StatelessWidget {
@@ -113,38 +93,87 @@ class _NoCourses extends StatelessWidget {
   }
 }
 
-/// Says why the newest courses aren't here.
-class _TryAgain extends StatelessWidget {
-  const _TryAgain(this.why);
+/// Says why the newest courses aren't here. It stays while the app tries again.
+class _Trouble extends StatelessWidget {
+  const _Trouble(this.problem, {required this.busy});
 
-  final String why;
+  final Problem problem;
+  final bool busy;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      ProblemText(why),
-      TextButton(
-        onPressed: context.read<LearnCubit>().refresh,
-        child: Text(Texts.of(context).coreViewSnackbarTryAgainBtn),
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final why = problem.explain(texts);
+    return Appear(
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          child: Row(
+            spacing: 12,
+            children: [
+              Icon(
+                problem == ServerFailure.offline
+                    ? Icons.cloud_off_outlined
+                    : Icons.error_outline,
+                color: colors.error,
+              ),
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    // Said again if trying again didn't help.
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: busy ? Text(why) : AnnouncedText(why),
+                    ),
+                    TextButton(
+                      onPressed: busy
+                          ? null
+                          : context.read<LearnCubit>().refresh,
+                      child: busy
+                          ? const SmallWait()
+                          : Text(texts.coreViewSnackbarTryAgainBtn),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-    ],
-  );
+    );
+  }
 }
 
 /// The other courses, side by side.
 class _Others extends StatelessWidget {
   const _Others(this.courses, {required this.sides});
 
+  static const _between = 12.0;
+
+  /// How much of the next card shows, so that the learner sees there is more.
+  static const _peek = 0.35;
+
   final List<Course> courses;
   final EdgeInsets sides;
 
+  /// As many cards as fit when each is at least [least] wide, and part of the
+  /// next.
+  static double _cardWidth(double space, double least) {
+    final whole = max(
+      1,
+      ((space - _peek * least) / (least + _between)).floor(),
+    );
+    return (space - whole * _between) / (whole + _peek);
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Large text needs wide cards, but the next one should peek in.
-    final width = min(
-      MediaQuery.textScalerOf(context).scale(180),
-      MediaQuery.sizeOf(context).width * 0.8,
+    final width = _cardWidth(
+      MediaQuery.sizeOf(context).width - sides.left,
+      MediaQuery.textScalerOf(context).scale(140),
     );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -152,15 +181,10 @@ class _Others extends StatelessWidget {
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
+          spacing: _between,
           children: [
             for (final course in courses)
-              SizedBox(
-                // Its picture gets another chance after each answer.
-                key: ObjectKey(course),
-                width: width,
-                child: CourseCard(course),
-              ),
+              SizedBox(width: width, child: CourseCard(course)),
           ],
         ),
       ),

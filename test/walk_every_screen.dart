@@ -203,6 +203,7 @@ Future<void> _walk(
   expect(find.text('Tashi Dolma བཀྲ་ཤིས།'), findsOneWidget);
 
   await tester.ensureVisible(find.byIcon(Icons.info_outline));
+  await tester.pumpAndSettle();
   await tester.tap(find.byIcon(Icons.info_outline));
   await waitFor(tester, 'Open edX translations');
   await check();

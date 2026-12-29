@@ -5,12 +5,15 @@ import 'learn_repository.dart';
 import 'my_courses.dart';
 
 class LearnState {
-  const LearnState({this.courses, this.problem});
+  const LearnState({this.courses, this.busy = false, this.problem});
 
   /// Null until the app knows them.
   final MyCourses? courses;
 
-  /// Why the app couldn't get the newest courses. Until it could, [courses] are
+  /// Whether the app is asking for the newest.
+  final bool busy;
+
+  /// Why the app couldn't get the newest courses. Until it can, [courses] are
   /// the ones from before.
   final Problem? problem;
 }
@@ -37,7 +40,9 @@ class LearnCubit extends Cubit<LearnState> {
       _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
   Future<void> _refresh() async {
-    emit(LearnState(courses: state.courses));
+    emit(
+      LearnState(courses: state.courses, busy: true, problem: state.problem),
+    );
     LearnState next;
     try {
       next = LearnState(courses: await _repository.newest());

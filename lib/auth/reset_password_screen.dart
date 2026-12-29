@@ -35,68 +35,71 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     super.dispose();
   }
 
-  void _send() => context.read<ResetPasswordCubit>().send(_email.text);
+  Future<void> _send() async {
+    final reset = context.read<ResetPasswordCubit>();
+    await reset.send(_email.text);
+    if (mounted && reset.state.notAnEmail) {
+      announce(
+        context,
+        Texts.of(context).authorizationErrorInvalidEmailAddress,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final state = context.watch<ResetPasswordCubit>().state;
-    return BlocListener<ResetPasswordCubit, ResetPasswordState>(
-      listener: (context, state) {
-        if (state.notAnEmail) {
-          announce(context, texts.authorizationErrorInvalidEmailAddress);
-        }
-      },
-      child: SignedOutPage(
-        child: switch (state.sentTo) {
-          final email? => FormCard(
-            isNews: true,
-            title: texts.authorizationForgotCheckTitle,
-            message: texts.authorizationForgotCheckDescription,
-            children: [
-              Text(email, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(texts.coreSignInLogInBtn),
-              ),
-            ],
-          ),
-          null => FormCard(
-            title: texts.authorizationForgotTitle,
-            message: texts.authorizationForgotDescription,
-            children: [
-              Labelled(
-                texts.authorizationSignInEmail,
-                child: TextField(
-                  controller: _email,
-                  enabled: !state.busy,
-                  style: fieldText,
-                  strutStyle: fieldLines,
-                  autocorrect: false,
-                  autofillHints: const [AutofillHints.email],
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _send(),
-                  decoration: InputDecoration(
-                    errorText: state.notAnEmail
-                        ? texts.authorizationErrorInvalidEmailAddress
-                        : null,
-                  ),
+    return SignedOutPage(
+      child: switch (state.sentTo) {
+        final email? => FormCard(
+          isNews: true,
+          title: texts.authorizationForgotCheckTitle,
+          message: texts.authorizationForgotCheckDescription,
+          children: [
+            Text(email, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(texts.coreSignInLogInBtn),
+            ),
+          ],
+        ),
+        null => FormCard(
+          title: texts.authorizationForgotTitle,
+          message: texts.authorizationForgotDescription,
+          children: [
+            Labelled(
+              texts.authorizationSignInEmail,
+              child: TextField(
+                controller: _email,
+                enabled: !state.busy,
+                style: fieldText,
+                strutStyle: fieldLines,
+                autocorrect: false,
+                autofillHints: const [AutofillHints.email],
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.done,
+                onChanged: (_) => context.read<ResetPasswordCubit>().correct(),
+                onSubmitted: (_) => _send(),
+                decoration: InputDecoration(
+                  errorText: state.notAnEmail
+                      ? texts.authorizationErrorInvalidEmailAddress
+                      : null,
                 ),
               ),
-              if (state.problem case final problem?)
-                ProblemText(problem.explain(texts)),
-              const SizedBox(height: 24),
-              SendButton(
-                label: texts.authorizationForgotRequest,
-                busy: state.busy,
-                onPressed: _send,
-              ),
-            ],
-          ),
-        },
-      ),
+            ),
+            if (state.problem case final problem?)
+              ProblemText(problem.explain(texts)),
+            const SizedBox(height: 24),
+            SendButton(
+              label: texts.authorizationForgotRequest,
+              busy: state.busy,
+              onPressed: _send,
+            ),
+          ],
+        ),
+      },
     );
   }
 }

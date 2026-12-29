@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/pictures/picture_store.dart';
 import '../core/pictures/server_picture.dart';
 import 'my_courses.dart';
@@ -41,12 +42,18 @@ class CoursePicture extends StatelessWidget {
     final picture = switch (course.picture) {
       null => standIn,
       final address => Image(
+        // One that is still missing gets another chance after each answer.
+        key: ObjectKey(course),
         image: ServerPicture(address, context.read<PictureStore>()),
         width: double.infinity,
         fit: _whole ? BoxFit.contain : BoxFit.cover,
         excludeFromSemantics: true,
-        frameBuilder: (_, picture, frame, _) =>
-            frame == null ? standIn : picture,
+        frameBuilder: (context, picture, frame, atOnce) => atOnce
+            ? picture
+            : AnimatedSwitcher(
+                duration: motion(context, gentle),
+                child: frame == null ? standIn : picture,
+              ),
         errorBuilder: (_, _, _) => standIn,
       ),
     };

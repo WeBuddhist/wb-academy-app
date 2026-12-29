@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_repository.dart';
+import '../core/motion.dart';
 import '../l10n/texts.dart';
 import '../learn/learn_screen.dart';
 import '../profile/profile_screen.dart';
@@ -19,6 +22,16 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
 
+  /// Goes to [tab] or, if it is open already, back to the top of its page.
+  void _open(int tab) {
+    if (tab != _tab) return setState(() => _tab = tab);
+    // Shared by all pages. The others are then at the top as well.
+    final pages = PrimaryScrollController.of(context);
+    if (!pages.hasClients) return;
+    if (prefersStillness(context)) return pages.jumpTo(0);
+    unawaited(pages.animateTo(0, duration: gentle, curve: Curves.easeOutCubic));
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
@@ -33,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (tab) => setState(() => _tab = tab),
+        onDestinationSelected: _open,
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.school_outlined),

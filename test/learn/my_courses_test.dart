@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wb_academy/learn/course_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/sign_in_steps.dart';
@@ -280,6 +281,46 @@ void main() {
     await letRequestsFinish(tester);
   });
 
+  for (final width in [320.0, 390.0, 430.0]) {
+    testWidgets('on a screen $width wide, the row shows that it goes on', (
+      tester,
+    ) async {
+      await openLearn(tester);
+      tester.view.physicalSize = Size(width, 1200) * 3;
+      await tester.pumpAndSettle();
+
+      final cards = find.byType(CourseCard);
+      expect(cards, findsNWidgets(3));
+      expect(
+        [for (var i = 0; i < 3; i++) tester.getRect(cards.at(i))],
+        contains(
+          isA<Rect>()
+              .having((card) => card.left, 'left', lessThan(width - 24))
+              .having((card) => card.right, 'right', greaterThan(width + 24)),
+        ),
+      );
+    });
+  }
+
+  testWidgets('nothing moves for someone who asked for that', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    courses.holds = Completer();
+    await arrive(tester);
+    expect(find.bySemanticsLabel('Please wait'), findsOneWidget);
+    // Would never settle otherwise.
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 5),
+    );
+
+    courses.holds!.complete();
+    await waitFor(tester, 'Resume Course');
+    await letRequestsFinish(tester);
+  });
+
   testWidgets('the row of other courses stays where the learner moved it', (
     tester,
   ) async {
@@ -343,6 +384,7 @@ void main() {
     // The app's own time limit.
     await tester.pump(const Duration(seconds: 30));
     await waitFor(tester, offline);
+    await tester.pumpAndSettle();
     expect(find.text('No Courses'), findsNothing);
 
     courses.holds = null;
@@ -360,8 +402,17 @@ void main() {
     expect(find.text(failed), findsOneWidget);
     expect(find.text('No Courses'), findsNothing);
 
-    courses.trouble = null;
+    courses
+      ..trouble = null
+      ..holds = Completer();
     await tester.tap(find.text('Try Again'));
+    await tester.pump();
+    // The app says that it is trying.
+    expect(find.text(failed), findsOneWidget);
+    expect(find.text('Try Again'), findsNothing);
+    expect(find.bySemanticsLabel('Please wait'), findsOneWidget);
+
+    courses.holds!.complete();
     await waitFor(tester, 'Resume Course');
     await letRequestsFinish(tester);
     expect(find.text(failed), findsNothing);

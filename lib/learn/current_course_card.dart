@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/motion.dart';
 import '../core/theme.dart';
 import '../course/course_screen.dart';
 import '../l10n/texts.dart';
@@ -20,85 +21,163 @@ class CurrentCourseCard extends StatelessWidget {
     final now = DateTime.now();
     void open() =>
         Navigator.of(context).push(CourseScreen.route(current.course));
-    final name = _Name(current.course);
-    final progress = current.total > 0 ? _Progress(current) : null;
-    final whatToDo = [
-      if (current.lateAt(now) case final late when late.isNotEmpty)
-        _Due(
-          icon: Icons.warning_amber,
-          name: late.length == 1 ? late.single.name : null,
-          due: texts.dashboardPastDueAssignmentsCount(late.length),
-          onTap: open,
-        ),
-      if (current.nextAt(now) case final next when next.isNotEmpty)
-        _Due(
-          icon: Icons.assignment_outlined,
-          name: next.length == 1 ? next.single.name : null,
-          due: next.length == 1
-              ? _when(context, next.single.due, now)
-              : texts.dashboardLearnPrimaryCardFutureAssignments(
-                  next.length,
-                  _day(context, next.first.due),
-                ),
-          onTap: open,
-        ),
-      Padding(
-        padding: const EdgeInsets.all(16),
-        child: _GoOn(current, onPressed: open),
-      ),
-    ];
-    return LayoutBuilder(
-      builder: (context, space) => Card(
-        // As on a tablet, or a phone held sideways.
-        child: space.maxWidth >= MediaQuery.textScalerOf(context).scale(520)
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: open,
-                      child: Column(
-                        children: [
-                          CoursePicture.whole(current.course),
-                          if (progress != null) ...[
-                            const SizedBox(height: 16),
-                            progress,
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        InkWell(onTap: open, child: name),
-                        ...whatToDo,
-                      ],
-                    ),
-                  ),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  InkWell(
-                    onTap: open,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        CoursePicture.whole(current.course),
-                        name,
-                        ?progress,
-                      ],
-                    ),
-                  ),
-                  ...whatToDo,
-                ],
+    return GivesWay(
+      builder: (onPress) => _Layout(
+        picture: CoursePicture.whole(current.course),
+        name: _Name(current.course),
+        progress: current.total > 0 ? _Progress(current) : null,
+        whatToDo: [
+          if (current.lateAt(now) case final late when late.isNotEmpty)
+            _Due(
+              icon: Icon(
+                Icons.warning_amber,
+                color: Theme.of(context).colorScheme.error,
               ),
+              name: late.length == 1 ? late.single.name : null,
+              due: texts.dashboardPastDueAssignmentsCount(late.length),
+              onTap: open,
+            ),
+          if (current.nextAt(now) case final next when next.isNotEmpty)
+            _Due(
+              icon: const Icon(Icons.assignment_outlined),
+              name: next.length == 1 ? next.single.name : null,
+              due: next.length == 1
+                  ? _when(context, next.single.due, now)
+                  : texts.dashboardLearnPrimaryCardFutureAssignments(
+                      next.length,
+                      _day(context, next.first.due),
+                    ),
+              onTap: open,
+            ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: _GoOn(current, onPressed: open),
+          ),
+        ],
+        onTap: open,
+        onPress: onPress,
       ),
     );
   }
+}
+
+/// Where the card of the current course will be, while the app waits for it.
+class CurrentCourseOutline extends StatelessWidget {
+  const CurrentCourseOutline({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceDim;
+    Widget line(double width, double height) => FractionallySizedBox(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: width,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: const BorderRadius.all(Radius.circular(6)),
+        ),
+      ),
+    );
+    return Semantics(
+      label: Texts.of(context).coreAccessibilityPleaseWait,
+      child: Breathing(
+        child: _Layout(
+          picture: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: ColoredBox(color: color),
+          ),
+          name: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [line(0.8, 26), line(0.45, 14)],
+            ),
+          ),
+          progress: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 10,
+              children: [line(1, 6), line(0.6, 14)],
+            ),
+          ),
+          whatToDo: [
+            Padding(padding: const EdgeInsets.all(16), child: line(1, 64)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Where everything is on the card. On a tablet, or a phone held sideways, the
+/// picture is beside the text.
+class _Layout extends StatelessWidget {
+  const _Layout({
+    required this.picture,
+    required this.name,
+    required this.progress,
+    required this.whatToDo,
+    this.onTap,
+    this.onPress,
+  });
+
+  final Widget picture;
+  final Widget name;
+  final Widget? progress;
+  final List<Widget> whatToDo;
+
+  /// For the part that is about the course itself.
+  final VoidCallback? onTap;
+  final ValueChanged<bool>? onPress;
+
+  Widget _about(List<Widget> children) => InkWell(
+    onTap: onTap,
+    onHighlightChanged: onPress,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, space) => Card(
+      child: space.maxWidth >= MediaQuery.textScalerOf(context).scale(520)
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _about([
+                    picture,
+                    if (progress != null) ...[
+                      const SizedBox(height: 16),
+                      ?progress,
+                    ],
+                  ]),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _about([name]),
+                      ...whatToDo,
+                    ],
+                  ),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _about([picture, name, ?progress]),
+                ...whatToDo,
+              ],
+            ),
+    ),
+  );
 }
 
 /// The name and dates of [course].
@@ -147,7 +226,15 @@ class _Progress extends StatelessWidget {
         spacing: 6,
         children: [
           // The text below says the same.
-          ExcludeSemantics(child: LinearProgressIndicator(value: done / total)),
+          ExcludeSemantics(
+            // Moves when the learner has done more.
+            child: TweenAnimationBuilder(
+              tween: Tween(end: done / total),
+              duration: motion(context, const Duration(milliseconds: 600)),
+              curve: Curves.easeOutCubic,
+              builder: (_, done, _) => LinearProgressIndicator(value: done),
+            ),
+          ),
           Text(
             Texts.of(context)
                 .courseAccessibilityCarouselAssignmentsCompleted(done, total),
@@ -175,11 +262,20 @@ class _GoOn extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14),
         child: Column(
           children: [
-            Text(
-              current.started
-                  ? texts.dashboardLearnPrimaryCardResume
-                  : texts.dashboardLearnPrimaryCardStartCourse,
-              textAlign: TextAlign.center,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 6,
+              children: [
+                const Icon(Icons.play_arrow_rounded, size: 22),
+                Flexible(
+                  child: Text(
+                    current.started
+                        ? texts.dashboardLearnPrimaryCardResume
+                        : texts.dashboardLearnPrimaryCardStartCourse,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
             ),
             if (current.lastUnit case final unit?)
               Text(
@@ -205,7 +301,7 @@ class _Due extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final Icon icon;
   final String? name;
   final String due;
   final VoidCallback onTap;
@@ -215,7 +311,7 @@ class _Due extends StatelessWidget {
     children: [
       const Divider(height: 1),
       ListTile(
-        leading: Icon(icon),
+        leading: icon,
         title: switch (name) {
           final name? => Text(
             name,

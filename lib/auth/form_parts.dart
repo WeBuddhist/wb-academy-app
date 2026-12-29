@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
+import '../core/motion.dart';
+import '../core/small_wait.dart';
 import '../core/theme.dart';
 import '../l10n/texts.dart';
 
@@ -103,6 +105,7 @@ class PasswordField extends StatefulWidget {
     required this.enabled,
     required this.decoration,
     this.isNew = false,
+    this.onChanged,
     this.onSubmitted,
     super.key,
   });
@@ -114,6 +117,7 @@ class PasswordField extends StatefulWidget {
   /// Whether someone chooses a password here, instead of giving the one they
   /// have.
   final bool isNew;
+  final VoidCallback? onChanged;
   final VoidCallback? onSubmitted;
 
   @override
@@ -145,6 +149,7 @@ class _PasswordFieldState extends State<PasswordField> {
             : AutofillHints.password,
       ],
       textInputAction: TextInputAction.done,
+      onChanged: (_) => widget.onChanged?.call(),
       onSubmitted: (_) => widget.onSubmitted?.call(),
       decoration: widget.decoration.copyWith(
         suffixIcon: IconButton(
@@ -180,14 +185,9 @@ class SendButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FilledButton(
     onPressed: busy ? null : onPressed,
-    child: busy
-        ? SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              semanticsLabel: Texts.of(context).coreAccessibilityPleaseWait,
-            ),
-          )
-        : Text(label),
+    child: AnimatedSwitcher(
+      duration: motion(context, quick),
+      child: busy ? const SmallWait() : Text(label),
+    ),
   );
 }

@@ -27,6 +27,11 @@ class ResetPasswordCubit extends Cubit<ResetPasswordState> {
 
   final AccountRepository _accounts;
 
+  /// The learner types, so what was wrong is out of date.
+  void correct() {
+    if (!state.busy) emit(const ResetPasswordState());
+  }
+
   Future<void> send(String typed) async {
     if (state.busy) return;
     final email = typed.trim();

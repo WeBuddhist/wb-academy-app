@@ -60,6 +60,18 @@ class SignUpCubit extends Cubit<SignUpState> {
     if (!isClosed) emit(next);
   }
 
+  /// The visitor changes the answer to the field [name], so what was wrong with
+  /// it is out of date.
+  void correct(String name) {
+    if (state.busy || !state.mistakes.containsKey(name)) return;
+    emit(
+      SignUpState(
+        fields: state.fields,
+        mistakes: {...state.mistakes}..remove(name),
+      ),
+    );
+  }
+
   /// Creates an account from what was [typed] in each field, and signs in.
   Future<void> create(Map<String, String> typed) async {
     final fields = state.fields;

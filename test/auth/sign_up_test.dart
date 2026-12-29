@@ -141,6 +141,21 @@ void main() {
     await letRequestsFinish(tester);
   });
 
+  testWidgets('a mistake is gone once the visitor corrects it', (tester) async {
+    await openSignUpScreen(tester);
+    await waitFor(tester, 'Full Name');
+    await send(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Please fill this in'), findsNWidgets(4));
+
+    await tester.ensureVisible(field('Password'));
+    await tester.enterText(field('Password'), 'q');
+    await tester.pumpAndSettle();
+    expect(find.text('Please fill this in'), findsNWidgets(3));
+    // The page doesn't jump to another mistake meanwhile.
+    expect(field('Password').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('the first mistake is brought into view', (tester) async {
     await openSignUpScreen(tester);
     await waitFor(tester, 'Full Name');

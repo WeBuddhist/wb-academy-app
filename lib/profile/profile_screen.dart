@@ -6,6 +6,7 @@ import '../auth/auth_repository.dart';
 import '../core/settings/choose_language.dart';
 import '../core/settings/choose_theme.dart';
 import '../core/settings/preferences_cubit.dart';
+import '../core/tab_page.dart';
 import '../l10n/texts.dart';
 
 /// The Profile tab. For now it only says who is signed in and holds the
@@ -42,52 +43,77 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    final colors = Theme.of(context).colorScheme;
     final preferences = context.watch<PreferencesCubit>().state;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                children: [
-                  Text(
-                    learner.name,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  ListTile(
-                    leading: const Icon(Icons.language),
-                    title: Text(texts.profileSettingsLanguageTitle),
-                    subtitle: languageName(context, preferences.language),
-                    onTap: () => chooseLanguage(context),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.contrast),
-                    title: Text(texts.profileSettingsThemeTitle),
-                    subtitle: Text(themeName(preferences.theme, texts)),
-                    onTap: () => chooseTheme(context),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.info_outline),
-                    title: Text(
-                      MaterialLocalizations.of(context).licensesPageTitle,
+    return TabPage(
+      title: texts.coreMainscreenProfile,
+      slivers: (sides) => [
+        SliverPadding(
+          padding: sides.copyWith(top: 24),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              children: [
+                Row(
+                  spacing: 16,
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: colors.surfaceDim,
+                      foregroundColor: colors.onSurfaceVariant,
+                      child: const Icon(Icons.person, size: 32),
                     ),
-                    onTap: () => showLicensePage(context: context),
+                    Expanded(
+                      child: Text(
+                        learner.name,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.language),
+                        title: Text(texts.profileSettingsLanguageTitle),
+                        subtitle: languageName(context, preferences.language),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => chooseLanguage(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.contrast),
+                        title: Text(texts.profileSettingsThemeTitle),
+                        subtitle: Text(themeName(preferences.theme, texts)),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => chooseTheme(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.info_outline),
+                        title: Text(
+                          MaterialLocalizations.of(context).licensesPageTitle,
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => showLicensePage(context: context),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                  TextButton(
-                    onPressed: () => _logOut(context),
-                    child: Text(texts.coreAlertLogout),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.logout),
+                    title: Text(texts.coreAlertLogout),
+                    onTap: () => _logOut(context),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

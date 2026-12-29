@@ -75,6 +75,22 @@ void main() {
     expect(accounts.tokenRequests, isEmpty);
   });
 
+  testWidgets('a mistake is gone once the learner corrects it', (tester) async {
+    await openSignInScreen(tester);
+    await signIn(tester, username: '', password: '');
+
+    await tester.enterText(field('Email or username'), 't');
+    await tester.pump();
+    expect(find.text('Enter your email or username'), findsNothing);
+    expect(find.text('Enter your password'), findsOneWidget);
+
+    await signIn(tester, password: 'wrong');
+    await waitFor(tester, 'Wrong email, username or password');
+    await tester.enterText(field('Password'), 'wron');
+    await tester.pump();
+    expect(find.text('Wrong email, username or password'), findsNothing);
+  });
+
   testWidgets('no internet is not blamed on the password', (tester) async {
     await openSignInScreen(tester);
     lms.online = false;
@@ -279,7 +295,7 @@ void main() {
       await waitForHome(tester);
       await check();
 
-      await tap(find.text('Log out'));
+      await tap(find.text('Log out', skipOffstage: false));
       await check();
       semantics.dispose();
     });

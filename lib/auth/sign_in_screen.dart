@@ -69,8 +69,17 @@ class _FormState extends State<_Form> {
     super.dispose();
   }
 
-  void _signIn() =>
-      context.read<SignInCubit>().signIn(_username.text, _password.text);
+  Future<void> _signIn() async {
+    final signIn = context.read<SignInCubit>();
+    await signIn.signIn(_username.text, _password.text);
+    if (!mounted) return;
+    final texts = Texts.of(context);
+    if (signIn.state.needsUsername) {
+      announce(context, texts.authorizationSignInEnterEmailOrUsername);
+    } else if (signIn.state.needsPassword) {
+      announce(context, texts.authorizationSignInEnterPassword);
+    }
+  }
 
   void _resetPassword() {
     final typed = _username.text.trim();
@@ -85,82 +94,77 @@ class _FormState extends State<_Form> {
     final state = context.watch<SignInCubit>().state;
     final enabled =
         !state.busy && !context.watch<ProviderSignInCubit>().state.busy;
-    return BlocListener<SignInCubit, SignInState>(
-      listener: (context, state) {
-        if (state.needsUsername) {
-          announce(context, texts.authorizationSignInEnterEmailOrUsername);
-        } else if (state.needsPassword) {
-          announce(context, texts.authorizationSignInEnterPassword);
-        }
+    return FormCard(
+      title: texts.coreSignInLogInBtn,
+      message: switch (widget.reason) {
+        SignInReason.signInEnded => texts.authorizationSignInEnded,
+        SignInReason.accountReady => texts.authorizationSignInAccountReady,
+        null => texts.authorizationSignInWelcomeBack,
       },
-      child: FormCard(
-        title: texts.coreSignInLogInBtn,
-        message: switch (widget.reason) {
-          SignInReason.signInEnded => texts.authorizationSignInEnded,
-          SignInReason.accountReady => texts.authorizationSignInAccountReady,
-          null => texts.authorizationSignInWelcomeBack,
-        },
-        children: [
-          Labelled(
-            texts.authorizationSignInEmailOrUsername,
-            child: TextField(
-              controller: _username,
-              enabled: enabled,
-              style: fieldText,
-              strutStyle: fieldLines,
-              autocorrect: false,
-              autofillHints: const [AutofillHints.username],
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                errorText: state.needsUsername
-                    ? texts.authorizationSignInEnterEmailOrUsername
-                    : null,
-              ),
+      children: [
+        Labelled(
+          texts.authorizationSignInEmailOrUsername,
+          child: TextField(
+            controller: _username,
+            enabled: enabled,
+            style: fieldText,
+            strutStyle: fieldLines,
+            autocorrect: false,
+            autofillHints: const [AutofillHints.username],
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) =>
+                context.read<SignInCubit>().correct(username: true),
+            decoration: InputDecoration(
+              errorText: state.needsUsername
+                  ? texts.authorizationSignInEnterEmailOrUsername
+                  : null,
             ),
           ),
-          const SizedBox(height: 18),
-          Labelled(
-            texts.authorizationSignInPassword,
-            child: PasswordField(
-              controller: _password,
-              enabled: enabled,
-              onSubmitted: _signIn,
-              decoration: InputDecoration(
-                errorText: state.needsPassword
-                    ? texts.authorizationSignInEnterPassword
-                    : null,
-              ),
+        ),
+        const SizedBox(height: 18),
+        Labelled(
+          texts.authorizationSignInPassword,
+          child: PasswordField(
+            controller: _password,
+            enabled: enabled,
+            onChanged: () =>
+                context.read<SignInCubit>().correct(password: true),
+            onSubmitted: _signIn,
+            decoration: InputDecoration(
+              errorText: state.needsPassword
+                  ? texts.authorizationSignInEnterPassword
+                  : null,
             ),
           ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: enabled ? _resetPassword : null,
-              child: Text(texts.authorizationSignInForgotPassBtn),
-            ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            onPressed: enabled ? _resetPassword : null,
+            child: Text(texts.authorizationSignInForgotPassBtn),
           ),
-          if (state.problem case final problem?)
-            ProblemText(problem.explain(texts)),
-          const SizedBox(height: 12),
-          SendButton(
-            label: texts.coreSignInLogInBtn,
-            busy: state.busy,
-            onPressed: enabled ? _signIn : null,
-          ),
-          if (context.read<PhoneAccounts>().providers.isNotEmpty) ...[
-            const OrDivider(),
-            ProviderButtons(enabled: !state.busy),
-          ],
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: enabled
-                ? () => replaceScreen(context, SignUpScreen.route())
-                : null,
-            child: Text(texts.authorizationSignUpCreateAccountBtn),
-          ),
+        ),
+        if (state.problem case final problem?)
+          ProblemText(problem.explain(texts)),
+        const SizedBox(height: 12),
+        SendButton(
+          label: texts.coreSignInLogInBtn,
+          busy: state.busy,
+          onPressed: enabled ? _signIn : null,
+        ),
+        if (context.read<PhoneAccounts>().providers.isNotEmpty) ...[
+          const OrDivider(),
+          ProviderButtons(enabled: !state.busy),
         ],
-      ),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: enabled
+              ? () => replaceScreen(context, SignUpScreen.route())
+              : null,
+          child: Text(texts.authorizationSignUpCreateAccountBtn),
+        ),
+      ],
     );
   }
 }

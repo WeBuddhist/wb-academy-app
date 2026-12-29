@@ -122,9 +122,13 @@ class _FormState extends State<_Form> {
     super.dispose();
   }
 
-  void _create() => context.read<SignUpCubit>().create({
-    for (final MapEntry(:key, :value) in _answers.entries) key: value.text,
-  });
+  Future<void> _create() async {
+    final signUp = context.read<SignUpCubit>();
+    await signUp.create({
+      for (final MapEntry(:key, :value) in _answers.entries) key: value.text,
+    });
+    if (mounted) _show(signUp.state);
+  }
 
   void _signIn({bool accountReady = false}) => replaceScreen(
     context,
@@ -134,7 +138,8 @@ class _FormState extends State<_Form> {
     ),
   );
 
-  void _onChange(BuildContext context, SignUpState state) {
+  /// Leads the visitor to what came of it: sign in, or the first mistake.
+  void _show(SignUpState state) {
     if (state.accountReady) return _signIn(accountReady: true);
     bool isWrong(SignUpField field) => state.mistakes.containsKey(field.name);
     if (_optional.any(isWrong)) setState(() => _showsOptional = true);
@@ -159,8 +164,7 @@ class _FormState extends State<_Form> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    return BlocConsumer<SignUpCubit, SignUpState>(
-      listener: _onChange,
+    return BlocBuilder<SignUpCubit, SignUpState>(
       builder: (context, state) {
         final enabled =
             !state.busy && !context.watch<ProviderSignInCubit>().state.busy;
@@ -171,6 +175,7 @@ class _FormState extends State<_Form> {
             field: field,
             answer: _answers[field.name]!,
             enabled: enabled,
+            onChange: () => context.read<SignUpCubit>().correct(field.name),
             mistake: switch (state.mistakes[field.name]) {
               final mistake? => _explain(mistake, texts),
               null => null,
@@ -248,12 +253,14 @@ class _Question extends StatefulWidget {
     required this.field,
     required this.answer,
     required this.enabled,
+    required this.onChange,
     required this.mistake,
   });
 
   final SignUpField field;
   final TextEditingController answer;
   final bool enabled;
+  final VoidCallback onChange;
   final String? mistake;
 
   @override
@@ -271,6 +278,7 @@ class _QuestionState extends State<_Question> {
     );
     if (chosen != null && mounted) {
       setState(() => widget.answer.text = chosen);
+      widget.onChange();
     }
   }
 
@@ -301,6 +309,7 @@ class _QuestionState extends State<_Question> {
                 ? TextCapitalization.words
                 : TextCapitalization.none,
             textInputAction: TextInputAction.next,
+            onChanged: (_) => widget.onChange(),
             decoration: decoration,
           ),
         );
@@ -311,6 +320,7 @@ class _QuestionState extends State<_Question> {
             controller: answer,
             enabled: widget.enabled,
             isNew: true,
+            onChanged: widget.onChange,
             decoration: decoration,
           ),
         );
@@ -326,6 +336,7 @@ class _QuestionState extends State<_Question> {
             textCapitalization: TextCapitalization.sentences,
             minLines: 2,
             maxLines: 6,
+            onChanged: (_) => widget.onChange(),
             decoration: decoration,
           ),
         );
@@ -366,8 +377,10 @@ class _QuestionState extends State<_Question> {
                   mistake,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-          onChanged: (checked) =>
-              setState(() => answer.text = checked ?? false ? 'true' : ''),
+          onChanged: (checked) {
+            setState(() => answer.text = checked ?? false ? 'true' : '');
+            widget.onChange();
+          },
         );
     }
   }
