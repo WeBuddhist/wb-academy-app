@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../core/problem.dart';
 import 'auth_cubit.dart';
-import 'auth_repository.dart';
 import 'phone_accounts.dart';
 import 'provider_account.dart';
 
@@ -12,7 +12,7 @@ class ProviderSignInState {
   final AccountProvider? using;
   bool get busy => using != null;
 
-  final SignInProblem? problem;
+  final Problem? problem;
 
   /// An account nobody here has yet, so its owner still has to sign up.
   final ProviderAccount? newcomer;
@@ -37,7 +37,7 @@ class ProviderSignInCubit extends Cubit<ProviderSignInState> {
       // On success the app replaces this screen, so it stays busy until then.
       if (account != null && await _auth.signInWith(account)) return;
       next = ProviderSignInState(newcomer: account);
-    } on SignInProblem catch (problem) {
+    } on Problem catch (problem) {
       next = ProviderSignInState(problem: problem);
     }
     if (!isClosed) emit(next);

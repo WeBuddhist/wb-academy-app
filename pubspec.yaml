@@ -26,6 +26,7 @@ dependencies:
   webview_flutter_wkwebview: ^3.27.2
   # For the video trial, see docs/trials/video.md.
   video_player: ^2.14.1
+  # For the app itself.
   path_provider: ^2.1.7
   flutter_bloc: ^9.1.4
   flutter_secure_storage: ^11.2.0

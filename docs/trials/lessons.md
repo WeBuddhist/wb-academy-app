@@ -109,7 +109,7 @@ Also note how Tibetan and dark mode look on real lessons, and the oldest Android
 Delete the trial, or move what step 3 will reuse. [The video trial](video.md#when-the-answers-are-in) shares most of these files, so delete both together. All of this one is here:
 
 - `lib/trial`, `test/trial`, `integration_test/lesson_trial_test.dart` and `assets/trial`, with its entry in `pubspec.yaml`
-- The `node` step in `.github/workflows/checks.yml`, and the same command in `docs/LOCAL_SETUP.md`
+- The `node` line in the `Makefile`, and Node in `docs/LOCAL_SETUP.md`
 - `LessonPagePlugin.kt`, its line in `AppActivity.kt`, and `androidx.webkit` in `android/app/build.gradle.kts`
 - `LessonPagePlugin` in `ios/Runner/AppDelegate.swift`
 - The camera and microphone texts in `ios/Runner/Info.plist`

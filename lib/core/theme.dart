@@ -80,6 +80,15 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
   );
 }
 
+/// For every field someone types in, together with [fieldLines]. As high as
+/// Tibetan needs in any language, because names can be in Tibetan. Only a few
+/// stacks from Sanskrit are taller still.
+const fieldText = TextStyle(height: 1.7);
+
+/// Lets a line in a field grow with its letters. Flutter otherwise gives it the
+/// height of one font, and Tibetan loses what sticks out.
+const fieldLines = StrutStyle(forceStrutHeight: false);
+
 /// The font of ordinary text in [language], or null for the phone's own. A word
 /// with letters from two fonts looks broken, and [Brand.uiFont] doesn't have
 /// all the Vietnamese ones.

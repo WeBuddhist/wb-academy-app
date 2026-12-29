@@ -34,7 +34,12 @@ Future<void> startApp(AppSettings settings) async {
       providers: [
         RepositoryProvider.value(value: settings),
         RepositoryProvider(create: (_) => AccountRepository(server)),
-        RepositoryProvider(create: (_) => PhoneAccounts(settings)),
+        RepositoryProvider(
+          create: (_) => PhoneAccounts(
+            settings,
+            language: () => preferences.state.language,
+          ),
+        ),
         BlocProvider(create: (_) => preferences),
         BlocProvider(create: (_) => AuthCubit(AuthRepository(server))..open()),
       ],

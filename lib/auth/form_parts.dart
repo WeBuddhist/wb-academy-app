@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
+import '../core/theme.dart';
 import '../l10n/texts.dart';
 
 /// The white card the website puts its forms in, with the logo at the top.
@@ -128,6 +129,8 @@ class _PasswordFieldState extends State<PasswordField> {
     return TextField(
       controller: widget.controller,
       enabled: widget.enabled,
+      style: fieldText,
+      strutStyle: fieldLines,
       obscureText: !_visible,
       // While it can be seen, the keyboard would otherwise correct it.
       autocorrect: false,
@@ -158,22 +161,6 @@ class _PasswordFieldState extends State<PasswordField> {
       ),
     );
   }
-}
-
-/// Says why sending a form didn't work.
-class ProblemText extends StatelessWidget {
-  const ProblemText(this.message, {super.key});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 18),
-    child: AnnouncedText(
-      message,
-      style: TextStyle(color: Theme.of(context).colorScheme.error),
-    ),
-  );
 }
 
 /// Sends a form. While the app is [busy] it can't be pressed again, nor without

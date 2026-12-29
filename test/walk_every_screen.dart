@@ -137,7 +137,7 @@ Future<void> _walk(
   await tap(find.byIcon(Icons.visibility_outlined));
   await tester.ensureVisible(find.byType(FilledButton));
   await tester.tap(find.byType(FilledButton));
-  await waitFor(tester, texts.authorizationSignInWrongPassword);
+  await waitFor(tester, texts.coreErrorInvalidCredentials);
   await check();
 
   await tester.enterText(find.byType(TextField).last, 'correct horse');

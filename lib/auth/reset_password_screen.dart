@@ -2,8 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
+import '../core/problem_text.dart';
+import '../core/theme.dart';
 import '../l10n/texts.dart';
-import 'account_problem_text.dart';
 import 'form_parts.dart';
 import 'reset_password_cubit.dart';
 import 'signed_out_page.dart';
@@ -70,6 +71,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 child: TextField(
                   controller: _email,
                   enabled: !state.busy,
+                  style: fieldText,
+                  strutStyle: fieldLines,
                   autocorrect: false,
                   autofillHints: const [AutofillHints.email],
                   keyboardType: TextInputType.emailAddress,
@@ -83,10 +86,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 ),
               ),
               if (state.problem case final problem?)
-                AccountProblemText(
-                  problem,
-                  tooManyTries: texts.authorizationForgotTooManyTries,
-                ),
+                ProblemText(problem.explain(texts)),
               const SizedBox(height: 24),
               SendButton(
                 label: texts.authorizationForgotRequest,

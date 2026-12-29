@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../core/announce.dart';
 import '../core/choose.dart';
 import '../core/open_page.dart';
+import '../core/problem_text.dart';
+import '../core/replace_screen.dart';
 import '../core/settings/app_settings.dart';
+import '../core/theme.dart';
 import '../l10n/texts.dart';
-import 'account_problem_text.dart';
 import 'form_parts.dart';
 import 'phone_accounts.dart';
 import 'provider_account.dart';
@@ -64,10 +66,7 @@ class SignUpScreen extends StatelessWidget {
           if (state.fields case final fields?)
             _Form(fields: fields)
           else if (state.problem case final problem?) ...[
-            AccountProblemText(
-              problem,
-              tooManyTries: texts.authorizationSignUpTooManyTries,
-            ),
+            ProblemText(problem.explain(texts)),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: context.read<SignUpCubit>().open,
@@ -127,21 +126,16 @@ class _FormState extends State<_Form> {
     for (final MapEntry(:key, :value) in _answers.entries) key: value.text,
   });
 
-  void _signIn({bool accountReady = false}) =>
-      Navigator.of(context).pushReplacement(
-        SignInScreen.route(
-          reason: accountReady ? SignInReason.accountReady : null,
-          username: accountReady ? _answers['email']?.text.trim() ?? '' : '',
-        ),
-      );
+  void _signIn({bool accountReady = false}) => replaceScreen(
+    context,
+    SignInScreen.route(
+      reason: accountReady ? SignInReason.accountReady : null,
+      username: accountReady ? _answers['email']?.text.trim() ?? '' : '',
+    ),
+  );
 
   void _onChange(BuildContext context, SignUpState state) {
-    if (state.accountReady) {
-      // While this screen closes, opening another would replace the first
-      // screen of the app, which is the one that notices a sign-in.
-      if (ModalRoute.isCurrentOf(context) ?? false) _signIn(accountReady: true);
-      return;
-    }
+    if (state.accountReady) return _signIn(accountReady: true);
     bool isWrong(SignUpField field) => state.mistakes.containsKey(field.name);
     if (_optional.any(isWrong)) setState(() => _showsOptional = true);
     final first = [..._required, ..._optional].where(isWrong).firstOrNull;
@@ -213,10 +207,7 @@ class _FormState extends State<_Form> {
               if (!_answers.containsKey(name))
                 ProblemText(_explain(mistake, texts)),
             if (state.problem case final problem?)
-              AccountProblemText(
-                problem,
-                tooManyTries: texts.authorizationSignUpTooManyTries,
-              ),
+              ProblemText(problem.explain(texts)),
             if (_account case final account? when state.providerAccountRefused)
               ProblemText(
                 texts.authorizationSignUpAccountRefused(account.provider.title),
@@ -299,6 +290,8 @@ class _QuestionState extends State<_Question> {
           child: TextField(
             controller: answer,
             enabled: widget.enabled,
+            style: fieldText,
+            strutStyle: fieldLines,
             autocorrect: false,
             autofillHints: [?_autofillHints[field.name]],
             keyboardType: field.kind == SignUpFieldKind.email
@@ -327,6 +320,8 @@ class _QuestionState extends State<_Question> {
           child: TextField(
             controller: answer,
             enabled: widget.enabled,
+            style: fieldText,
+            strutStyle: fieldLines,
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
             minLines: 2,

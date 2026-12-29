@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/l10n/texts.dart';
 
 import '../open_app.dart';
 import '../wait_for.dart';
@@ -8,12 +9,19 @@ import 'field.dart';
 /// What the app says to the learner of `FakeAccounts` once they are signed in.
 const greeting = 'Hello, Tashi Dolma བཀྲ་ཤིས།';
 
-/// Opens the staging app and goes to the sign-in screen.
-Future<void> openSignInScreen(WidgetTester tester) async {
+/// Opens the staging app and goes to the sign-in screen, on a phone in
+/// [language] if the test gives one.
+Future<void> openSignInScreen(WidgetTester tester, {String? language}) async {
+  if (language != null) {
+    tester.platformDispatcher.localesTestValue = [Locale(language)];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  }
   await openApp(tester, 'staging');
   await waitFor(tester, 'Server connected');
-  await tester.ensureVisible(find.text('Sign in'));
-  await tester.tap(find.text('Sign in'));
+  final texts = lookupTexts(Locale(language ?? 'en'));
+  final button = find.text(texts.coreSignInLogInBtn);
+  await tester.ensureVisible(button);
+  await tester.tap(button);
   await tester.pumpAndSettle();
 }
 

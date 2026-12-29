@@ -66,10 +66,6 @@
     "description": "Shown after too many sign-in tries in a short time."
   },
   "authorizationSignInWelcomeBack": "Welcome back! Sign in to access your courses.",
-  "authorizationSignInWrongPassword": "Wrong email, username or password",
-  "@authorizationSignInWrongPassword": {
-    "description": "Shown when sign-in is refused."
-  },
   "authorizationSignUpAccountRefused": "We couldn't check your {provider} account. Please go back and try again.",
   "@authorizationSignUpAccountRefused": {
     "description": "When someone creates an account with Google or Apple, and too much time has passed since they chose it",
@@ -117,6 +113,10 @@
   "coreAccessibilityShowPassword": "Show password",
   "coreAlertCancel": "Cancel",
   "coreAlertLogout": "Log out",
+  "coreErrorInvalidCredentials": "Wrong email, username or password",
+  "@coreErrorInvalidCredentials": {
+    "description": "Shown when the server doesn't know this learner with this password"
+  },
   "coreErrorSlowOrNoInternetConnection": "Slow or no internet connection",
   "coreErrorUnknownError": "Something went wrong",
   "coreSignInLogInBtn": "Sign in",

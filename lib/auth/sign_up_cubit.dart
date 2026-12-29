@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../core/problem.dart';
 import 'account_repository.dart';
 import 'auth_cubit.dart';
-import 'auth_repository.dart';
 import 'provider_account.dart';
 import 'sign_up_form.dart';
 
@@ -23,7 +23,7 @@ class SignUpState {
   /// What is wrong with each field, by its name. The server can also name
   /// something that isn't in the form.
   final Map<String, SignUpMistake> mistakes;
-  final AccountProblem? problem;
+  final Problem? problem;
 
   /// Whether the server can't check the account the learner signs up with.
   final bool providerAccountRefused;
@@ -54,7 +54,7 @@ class SignUpCubit extends Cubit<SignUpState> {
               field,
         ],
       );
-    } on AccountProblem catch (problem) {
+    } on Problem catch (problem) {
       next = SignUpState(problem: problem);
     }
     if (!isClosed) emit(next);
@@ -87,23 +87,27 @@ class SignUpCubit extends Cubit<SignUpState> {
       // The learner may have left meanwhile.
       if (isClosed) return;
       // On success the app replaces this screen, so it stays busy until then.
-      if (account case final account?) {
-        final isKnown = await _auth.signInWith(account);
-        if (!isKnown) throw SignInProblem.other;
-      } else {
-        await _auth.signIn(answers['email'] ?? '', answers['password'] ?? '');
-      }
-      return;
+      if (await _signIn(answers)) return;
+      next = SignUpState(fields: fields, accountReady: true);
     } on AnswersRefused catch (refusal) {
       next = SignUpState(fields: fields, mistakes: refusal.reasons);
     } on ProviderAccountRefused {
       next = SignUpState(fields: fields, providerAccountRefused: true);
-    } on AccountProblem catch (problem) {
+    } on Problem catch (problem) {
       next = SignUpState(fields: fields, problem: problem);
-    } on SignInProblem {
-      next = SignUpState(fields: fields, accountReady: true);
     }
     if (!isClosed) emit(next);
+  }
+
+  /// Whether the new account lets the learner in.
+  Future<bool> _signIn(Map<String, String> answers) async {
+    try {
+      if (account case final account?) return await _auth.signInWith(account);
+      await _auth.signIn(answers['email'] ?? '', answers['password'] ?? '');
+      return true;
+    } on Problem {
+      return false;
+    }
   }
 
   /// The learner left the screen, so a late answer must not sign them in.

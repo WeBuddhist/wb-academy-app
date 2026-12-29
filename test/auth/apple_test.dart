@@ -13,21 +13,25 @@ import 'field.dart';
 import 'sign_in_steps.dart';
 
 void main() {
+  late FakeLms lms;
   late FakeAccounts accounts;
   late FakeApple apple;
 
   setUp(() async {
     useNewPhone();
     accounts = FakeAccounts();
-    (await FakeLms.start()).answer = accounts.answer;
+    lms = await FakeLms.start();
+    lms.answer = accounts.answer;
     apple = FakeApple.install();
     FakeGoogle.install();
   });
 
   Future<void> continueWithApple(WidgetTester tester) async {
-    await tester.ensureVisible(find.text('Continue with Apple'));
+    // In every language.
+    final button = find.textContaining('Apple');
+    await tester.ensureVisible(button);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue with Apple'));
+    await tester.tap(button);
     await tester.pump();
   }
 
@@ -60,6 +64,30 @@ void main() {
     expect(textIn(tester, 'Full Name'), 'Pema Lhamo');
     expect(textIn(tester, 'Email'), 'pema@example.org');
   }, variant: iPhone);
+
+  // What an iPhone's own formatter answers for the same names.
+  for (final (language, givenName, familyName, name) in [
+    ('en', '大文', '陳', '陳大文'),
+    ('zh', '大文', '陳', '陳大文'),
+    ('zh', 'Dawen', 'Chen', 'Chen Dawen'),
+    ('vi', 'An', 'Nguyễn', 'Nguyễn An'),
+    ('en', 'An', 'Nguyễn', 'An Nguyễn'),
+    ('bo', 'བཀྲ་ཤིས་', 'སྒྲོལ་མ་', 'བཀྲ་ཤིས་ སྒྲོལ་མ་'),
+  ]) {
+    testWidgets('writes $name as its owner does, in "$language"', (
+      tester,
+    ) async {
+      apple.picks = (
+        email: 'pema@example.org',
+        givenName: givenName,
+        familyName: familyName,
+      );
+      await openSignInScreen(tester, language: language);
+      await continueWithApple(tester);
+      await waitFor(tester, 'pema@example.org');
+      expect(find.text(name), findsOneWidget);
+    }, variant: iPhone);
+  }
 
   testWidgets('trying again keeps the name, which Apple tells only once', (
     tester,
@@ -125,10 +153,12 @@ void main() {
     );
     await openSignInScreen(tester);
     await continueWithApple(tester);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Something went wrong'), findsOneWidget);
+    await waitFor(tester, 'Something went wrong');
     expect(accounts.tokenRequests, isEmpty);
+
+    lms.online = false;
+    await continueWithApple(tester);
+    await waitFor(tester, 'Slow or no internet connection');
   }, variant: iPhone);
 
   testWidgets(

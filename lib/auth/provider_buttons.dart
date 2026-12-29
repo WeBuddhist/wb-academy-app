@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart'
     show AppleLogoPainter;
 
+import '../core/problem_text.dart';
+import '../core/replace_screen.dart';
 import '../l10n/texts.dart';
 import 'phone_accounts.dart';
 import 'provider_account.dart';
 import 'provider_sign_in_cubit.dart';
-import 'sign_in_problem_text.dart';
 import 'sign_up_screen.dart';
 
 /// A button for each kind of account from somewhere else. Opens the sign-up
@@ -23,11 +24,8 @@ class ProviderButtons extends StatelessWidget {
     return BlocListener<ProviderSignInCubit, ProviderSignInState>(
       listener: (context, state) {
         final account = state.newcomer;
-        // While this screen closes, opening another would replace the first
-        // screen of the app, which is the one that notices a sign-in.
-        if (account != null && (ModalRoute.isCurrentOf(context) ?? false)) {
-          Navigator.of(context)
-              .pushReplacement(SignUpScreen.route(account: account));
+        if (account != null) {
+          replaceScreen(context, SignUpScreen.route(account: account));
         }
       },
       child: Column(
@@ -42,7 +40,8 @@ class ProviderButtons extends StatelessWidget {
                   ? () => context.read<ProviderSignInCubit>().signIn(provider)
                   : null,
             ),
-          if (state.problem case final problem?) SignInProblemText(problem),
+          if (state.problem case final problem?)
+            ProblemText(problem.explain(Texts.of(context))),
         ],
       ),
     );

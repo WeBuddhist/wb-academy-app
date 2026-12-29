@@ -2,8 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../l10n/texts.dart';
+import '../problem.dart';
+
 /// Why the server's answer can't be used.
-enum ServerFailure implements Exception {
+enum ServerFailure implements Problem {
   /// The server couldn't be reached, or took too long.
   offline,
 
@@ -14,7 +17,13 @@ enum ServerFailure implements Exception {
   notAllowed,
 
   /// Anything else, such as a mistake on the server.
-  other,
+  other;
+
+  @override
+  String explain(Texts texts) => switch (this) {
+    offline => texts.coreErrorSlowOrNoInternetConnection,
+    signedOut || notAllowed || other => texts.coreErrorUnknownError,
+  };
 }
 
 class ServerAnswer {

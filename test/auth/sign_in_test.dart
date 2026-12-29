@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/problem_text.dart';
 
 import '../easy_to_tap.dart';
 import '../fake_accounts.dart';
@@ -46,6 +47,21 @@ void main() {
 
     await signIn(tester);
     await waitForHome(tester);
+  });
+
+  testWidgets('and says so in the language of the learner', (tester) async {
+    for (final language in ['bo', 'zh', 'vi']) {
+      await openSignInScreen(tester, language: language);
+      await tester.enterText(find.byType(TextField).first, 'tashi');
+      await tester.enterText(find.byType(TextField).last, 'wrong');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await waitUntil(tester, () => accounts.tokenRequests.isNotEmpty);
+      await letRequestsFinish(tester);
+      accounts.tokenRequests.clear();
+
+      expect(find.byType(ProblemText), findsOneWidget);
+      expect(find.text('Wrong email, username or password'), findsNothing);
+    }
   });
 
   testWidgets('empty fields are pointed out without asking the server', (

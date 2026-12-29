@@ -2,6 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
+import '../core/problem_text.dart';
+import '../core/replace_screen.dart';
+import '../core/theme.dart';
 import '../l10n/texts.dart';
 import 'email.dart';
 import 'form_parts.dart';
@@ -10,7 +13,6 @@ import 'provider_buttons.dart';
 import 'provider_sign_in_cubit.dart';
 import 'reset_password_screen.dart';
 import 'sign_in_cubit.dart';
-import 'sign_in_problem_text.dart';
 import 'sign_up_screen.dart';
 import 'signed_out_page.dart';
 
@@ -104,6 +106,8 @@ class _FormState extends State<_Form> {
             child: TextField(
               controller: _username,
               enabled: enabled,
+              style: fieldText,
+              strutStyle: fieldLines,
               autocorrect: false,
               autofillHints: const [AutofillHints.username],
               keyboardType: TextInputType.emailAddress,
@@ -136,7 +140,8 @@ class _FormState extends State<_Form> {
               child: Text(texts.authorizationSignInForgotPassBtn),
             ),
           ),
-          if (state.problem case final problem?) SignInProblemText(problem),
+          if (state.problem case final problem?)
+            ProblemText(problem.explain(texts)),
           const SizedBox(height: 12),
           SendButton(
             label: texts.coreSignInLogInBtn,
@@ -150,9 +155,7 @@ class _FormState extends State<_Form> {
           const SizedBox(height: 12),
           TextButton(
             onPressed: enabled
-                ? () =>
-                      Navigator.of(context)
-                          .pushReplacement(SignUpScreen.route())
+                ? () => replaceScreen(context, SignUpScreen.route())
                 : null,
             child: Text(texts.authorizationSignUpCreateAccountBtn),
           ),

@@ -1,6 +1,8 @@
+import '../core/problem.dart';
 import '../core/server/server_client.dart';
 import '../core/server/server_connection.dart';
 import '../core/server/sign_in_tokens.dart';
+import '../l10n/texts.dart';
 import 'provider_account.dart';
 
 class Learner {
@@ -9,8 +11,8 @@ class Learner {
   final String name;
 }
 
-/// Why signing in didn't work.
-enum SignInProblem implements Exception {
+/// Why the server doesn't let someone sign in.
+enum SignInProblem implements Problem {
   wrongPassword,
 
   /// Staff switched the learner's account off.
@@ -18,9 +20,15 @@ enum SignInProblem implements Exception {
 
   /// The server refuses this app, whoever the learner is.
   appRefused,
-  tooManyTries,
-  offline,
-  other,
+  tooManyTries;
+
+  @override
+  String explain(Texts texts) => switch (this) {
+    wrongPassword => texts.coreErrorInvalidCredentials,
+    disabled => texts.authorizationErrorDisabledAccount,
+    appRefused => texts.authorizationSignInAppRefused,
+    tooManyTries => texts.authorizationSignInTooManyTries,
+  };
 }
 
 class AuthRepository {
@@ -37,7 +45,7 @@ class AuthRepository {
     return tokens == null ? null : _learner(tokens);
   }
 
-  /// Throws a [SignInProblem] if it doesn't work.
+  /// Throws a [Problem] if it doesn't work.
   Future<Learner> signIn(String username, String password) async =>
       await _known(
         _server.signIn({
@@ -51,7 +59,7 @@ class AuthRepository {
   /// Returns null if nobody here has this [account] yet. The server says the
   /// same when it can't check the account.
   ///
-  /// Throws a [SignInProblem] if it doesn't work.
+  /// Throws a [Problem] if it doesn't work.
   Future<Learner?> signInWith(ProviderAccount account) => _known(
     _server.signIn({
       'access_token': account.token,
@@ -64,19 +72,14 @@ class AuthRepository {
       return _learner(await signingIn);
     } on TokensRefused catch (refusal) {
       if (refusal.isAboutLearner) return null;
-      throw _problem(refusal);
-    } on ServerFailure catch (failure) {
-      throw _problem(failure);
+      throw switch (refusal) {
+        TokensRefused(reason: 'account_disabled') => SignInProblem.disabled,
+        TokensRefused(status: 400 || 401) => SignInProblem.appRefused,
+        TokensRefused(status: 429) => SignInProblem.tooManyTries,
+        _ => ServerFailure.other,
+      };
     }
   }
-
-  static SignInProblem _problem(Exception failure) => switch (failure) {
-    TokensRefused(reason: 'account_disabled') => SignInProblem.disabled,
-    TokensRefused(status: 400 || 401) => SignInProblem.appRefused,
-    TokensRefused(status: 429) => SignInProblem.tooManyTries,
-    ServerFailure.offline => SignInProblem.offline,
-    _ => SignInProblem.other,
-  };
 
   void cancelSignIn() => _server.cancelSignIn();
 

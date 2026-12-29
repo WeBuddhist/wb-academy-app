@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../core/problem.dart';
 import 'auth_cubit.dart';
-import 'auth_repository.dart';
 
 class SignInState {
   const SignInState({
@@ -14,7 +14,7 @@ class SignInState {
   final bool busy;
   final bool needsUsername;
   final bool needsPassword;
-  final SignInProblem? problem;
+  final Problem? problem;
 }
 
 class SignInCubit extends Cubit<SignInState> {
@@ -38,7 +38,7 @@ class SignInCubit extends Cubit<SignInState> {
     try {
       // On success the app replaces this screen, so it stays busy until then.
       await _auth.signIn(trimmed, password);
-    } on SignInProblem catch (problem) {
+    } on Problem catch (problem) {
       // The learner may have left meanwhile.
       if (!isClosed) emit(SignInState(problem: problem));
     }

@@ -124,15 +124,31 @@ void main() {
   testWidgets('says so when Google fails', (tester) async {
     for (final failure in [
       const GoogleSignInException(code: GoogleSignInExceptionCode.unknownError),
-      PlatformException(code: 'NSURLErrorDomain: -1009'),
+      PlatformException(code: 'com.google.GIDSignIn: -2'),
     ]) {
       google.failure = failure;
       await openSignInScreen(tester);
       await continueWithGoogle(tester);
-      await tester.pumpAndSettle();
-      expect(find.text('Something went wrong'), findsOneWidget);
+      await waitFor(tester, 'Something went wrong');
     }
     expect(accounts.tokenRequests, isEmpty);
+  });
+
+  // An iPhone and an Android phone each say this in their own way, and neither
+  // says it clearly.
+  testWidgets('says so when Google fails without internet', (tester) async {
+    for (final failure in [
+      const GoogleSignInException(code: GoogleSignInExceptionCode.unknownError),
+      PlatformException(code: 'NSURLErrorDomain: -1009'),
+    ]) {
+      lms.online = true;
+      google.failure = failure;
+      await openSignInScreen(tester);
+      lms.online = false;
+      await continueWithGoogle(tester);
+      await waitFor(tester, 'Slow or no internet connection');
+      expect(find.text('Something went wrong'), findsNothing);
+    }
   });
 
   testWidgets('says so when the server fails', (tester) async {
