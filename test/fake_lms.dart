@@ -11,6 +11,8 @@ class FakeLms extends HttpOverrides {
     _server.listen((request) {
       // An idle connection would outlive the test that made it.
       request.response.persistentConnection = false;
+      activity++;
+      request.response.done.whenComplete(() => activity++).ignore();
       answer(request);
     });
   }
@@ -28,6 +30,10 @@ class FakeLms extends HttpOverrides {
     });
     return lms;
   }
+
+  /// Goes up whenever the app connects, asks or gets its answer, so that a test
+  /// can tell when it is quiet.
+  static int activity = 0;
 
   final HttpServer _server;
 
@@ -50,6 +56,7 @@ class FakeLms extends HttpOverrides {
     return super.createHttpClient(context)
       ..findProxy = null
       ..connectionFactory = (url, proxyHost, proxyPort) async {
+        activity++;
         connections.add(url.origin);
         if (!online) throw const SocketException('The fake LMS is offline');
         return Socket.startConnect(_server.address, _server.port);

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_lms.dart';
+
 /// Gives the app and the fake server real time to talk until [text] shows.
 Future<void> waitFor(WidgetTester tester, String text) async {
   await waitUntil(tester, () => find.text(text).evaluate().isNotEmpty);
@@ -20,12 +22,18 @@ Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
 }
 
 /// Gives requests that are on their way time to be answered, for tests that
-/// expect nothing to change.
+/// expect nothing to change. One answer can lead to the next request, such as for
+/// a picture, so this ends only when it has been quiet for a while.
 Future<void> letRequestsFinish(WidgetTester tester) async {
-  for (var i = 0; i < 20; i++) {
+  final waiting = Stopwatch()..start();
+  var before = FakeLms.activity;
+  for (var quiet = 0; quiet < 20; quiet++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 10)),
     );
     await tester.pump();
+    if (FakeLms.activity == before) continue;
+    before = FakeLms.activity;
+    if (waiting.elapsed < const Duration(seconds: 15)) quiet = 0;
   }
 }
