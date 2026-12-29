@@ -41,6 +41,7 @@ class CupertinoRow extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.value,
+    this.valueBelow = false,
     this.trailing,
     this.chosen,
     this.risky = false,
@@ -60,8 +61,11 @@ class CupertinoRow extends StatelessWidget {
   final Widget title;
   final AppIcon? icon;
 
-  /// What is chosen now.
+  /// What is chosen now, or what else to know.
   final Widget? value;
+
+  /// Whether [value] is always below [title], and not only in large text.
+  final bool valueBelow;
   final AppIcon? trailing;
 
   /// Whether this is the choice made, for a row that is a choice.
@@ -75,9 +79,11 @@ class CupertinoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final style = CupertinoTheme.of(context).textTheme.textStyle;
-    final beside = MediaQuery.textScalerOf(context).scale(1) <= _largestBeside;
+    final beside =
+        !valueBelow &&
+        MediaQuery.textScalerOf(context).scale(1) <= _largestBeside;
     final value = switch (this.value) {
-      final value? => _Whole(
+      final value? => WholeText(
         style: style.copyWith(color: colors.onSurfaceVariant),
         child: value,
       ),
@@ -99,12 +105,12 @@ class CupertinoRow extends StatelessWidget {
             null => null,
           },
           title: risky
-              ? _Whole(
+              ? WholeText(
                   style: style.copyWith(color: colors.error),
                   align: TextAlign.center,
                   child: title,
                 )
-              : _Whole(style: style, child: title),
+              : WholeText(style: style, child: title),
           subtitle: beside ? null : value,
           additionalInfo: beside && value != null
               ? ConstrainedBox(
@@ -134,8 +140,13 @@ class CupertinoRow extends StatelessWidget {
 }
 
 /// Shows all of a text. In Cupertino's own rows it ends with "…" after one line.
-class _Whole extends StatelessWidget {
-  const _Whole({required this.style, required this.child, this.align});
+class WholeText extends StatelessWidget {
+  const WholeText({
+    required this.style,
+    required this.child,
+    this.align,
+    super.key,
+  });
 
   final TextStyle style;
   final TextAlign? align;

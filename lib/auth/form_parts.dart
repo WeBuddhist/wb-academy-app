@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../core/announce.dart';
 import '../core/brand.dart';
 import '../core/motion.dart';
-import '../core/small_wait.dart';
-import '../core/theme.dart';
+import '../core/parts/app_icon.dart';
+import '../core/parts/boxes.dart';
+import '../core/parts/buttons.dart';
+import '../core/parts/wait.dart';
 import '../l10n/texts.dart';
 
 /// The white card the website puts its forms in, with the logo at the top.
@@ -77,48 +79,30 @@ class FormCard extends StatelessWidget {
   }
 }
 
-/// A field with its [label] above it. Inside the field, Flutter gives a label one
-/// line and cuts off the rest, which happens in large text and long languages.
-class Labelled extends StatelessWidget {
-  const Labelled(this.label, {required this.child, super.key});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      // A screen reader says it as the name of the field instead.
-      ExcludeSemantics(
-        child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
-      ),
-      const SizedBox(height: 6),
-      Semantics(container: true, label: label, child: child),
-    ],
-  );
-}
-
 /// A field whose letters stay hidden until someone asks to see them.
 class PasswordField extends StatefulWidget {
   const PasswordField({
+    required this.label,
     required this.controller,
     required this.enabled,
-    required this.decoration,
+    required this.onChanged,
+    this.help,
+    this.mistake,
     this.isNew = false,
-    this.onChanged,
     this.onSubmitted,
     super.key,
   });
 
+  final String label;
   final TextEditingController controller;
   final bool enabled;
-  final InputDecoration decoration;
+  final String? help;
+  final String? mistake;
 
   /// Whether someone chooses a password here, instead of giving the one they
   /// have.
   final bool isNew;
-  final VoidCallback? onChanged;
+  final VoidCallback onChanged;
   final VoidCallback? onSubmitted;
 
   @override
@@ -131,17 +115,15 @@ class _PasswordFieldState extends State<PasswordField> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    return TextField(
+    return TextBox(
+      label: widget.label,
       controller: widget.controller,
       enabled: widget.enabled,
-      style: fieldText,
-      strutStyle: fieldLines,
-      obscureText: !_visible,
+      help: widget.help,
+      mistake: widget.mistake,
+      hidden: !_visible,
       // While it can be seen, the keyboard would otherwise correct it.
-      autocorrect: false,
-      enableSuggestions: false,
-      smartDashesType: SmartDashesType.disabled,
-      smartQuotesType: SmartQuotesType.disabled,
+      isPassword: true,
       autofillHints: [
         // For a new password beside a username, an iPhone offers a strong one.
         // It then clears the field before each letter someone types instead.
@@ -149,21 +131,17 @@ class _PasswordFieldState extends State<PasswordField> {
             ? AutofillHints.newPassword
             : AutofillHints.password,
       ],
-      textInputAction: TextInputAction.done,
-      onChanged: (_) => widget.onChanged?.call(),
-      onSubmitted: (_) => widget.onSubmitted?.call(),
-      decoration: widget.decoration.copyWith(
-        suffixIcon: IconButton(
-          tooltip: _visible
-              ? texts.authorizationSignInHidePassword
-              : texts.coreAccessibilityShowPassword,
-          icon: Icon(
-            _visible
-                ? Icons.visibility_off_outlined
-                : Icons.visibility_outlined,
-          ),
-          onPressed: () => setState(() => _visible = !_visible),
-        ),
+      action: TextInputAction.done,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      button: IconAction(
+        icon: _visible ? AppIcon.hide : AppIcon.show,
+        label: _visible
+            ? texts.authorizationSignInHidePassword
+            : texts.coreAccessibilityShowPassword,
+        onPressed: widget.enabled
+            ? () => setState(() => _visible = !_visible)
+            : null,
       ),
     );
   }
@@ -184,11 +162,11 @@ class SendButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => FilledButton(
+  Widget build(BuildContext context) => MainButton(
     onPressed: busy ? null : onPressed,
     child: AnimatedSwitcher(
       duration: motion(context, quick),
-      child: busy ? const SmallWait() : Text(label),
+      child: busy ? const Wait.small() : Text(label),
     ),
   );
 }

@@ -1,13 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:wb_academy/auth/form_parts.dart';
+import 'package:wb_academy/core/parts/boxes.dart';
 
-/// The field to type in that is called [label].
-Finder field(String label) => find.descendant(
-  of: find.widgetWithText(Labelled, label),
-  matching: find.byType(TextField),
+/// The box to type in that is called [label].
+Finder field(String label) => find.byWidgetPredicate(
+  (it) => it is TextBox && it.label == label,
+  description: 'the box "$label"',
 );
 
-/// What is typed in the field called [label].
+/// What is typed in the box called [label].
 String textIn(WidgetTester tester, String label) =>
-    tester.widget<TextField>(field(label)).controller!.text;
+    tester.widget<TextBox>(field(label)).controller.text;

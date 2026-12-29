@@ -4,3 +4,7 @@ import 'package:material_ui/material_ui.dart';
 /// Google's. Only they need to ask.
 bool usesCupertino(BuildContext context) =>
     Theme.of(context).platform == TargetPlatform.iOS;
+
+/// The letters and icons of what can't be used now. Material fades its own.
+Color faded(BuildContext context) =>
+    Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.38);

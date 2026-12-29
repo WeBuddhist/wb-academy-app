@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/app.dart';
+import 'package:wb_academy/core/parts/boxes.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/settings/app_settings.dart';
 
 import '../test/auth/sign_in_steps.dart' show home, tashi;
@@ -62,10 +64,10 @@ void main() {
     await tester.ensureVisible(find.text('Sign in'));
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'tashi');
-    await tester.enterText(find.byType(TextField).last, 'correct horse');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.enterText(find.byType(TextBox).first, 'tashi');
+    await tester.enterText(find.byType(TextBox).last, 'correct horse');
+    await tester.ensureVisible(find.widgetWithText(MainButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(MainButton, 'Sign in'));
     await openProfile();
 
     Future<void> chooseTheme(String theme) async {

@@ -1,9 +1,13 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/boxes.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
+import 'package:wb_academy/core/parts/next_page.dart';
 
 import 'auth/sign_in_steps.dart';
 import 'both_phones.dart';
@@ -41,7 +45,11 @@ void main() {
       addTearDown(tester.view.reset);
       await openSignInScreen(tester, language: language);
 
-      final field = find.byType(TextField).first;
+      final field = find
+          .byWidgetPredicate(
+            (it) => it is TextField || it is CupertinoTextField,
+          )
+          .first;
       await tester.enterText(field, _long);
       // The cursor is as high as the field.
       FocusManager.instance.primaryFocus?.unfocus();
@@ -53,7 +61,7 @@ void main() {
       );
       expect(top, isFalse, reason: 'The vowels above are cut off');
       expect(bottom, isFalse, reason: 'The letters below are cut off');
-    });
+    }, variant: bothPhones);
 
     testWidgets('lines of a course name do not touch, in "$language"', (
       tester,
@@ -63,10 +71,10 @@ void main() {
       (others.first['course']! as Map)['name'] = _long;
       useTallScreen(tester);
       await openSignInScreen(tester, language: language);
-      await tester.enterText(find.byType(TextField).first, 'tashi');
-      await tester.enterText(find.byType(TextField).last, 'correct horse');
-      await tester.ensureVisible(find.byType(FilledButton));
-      await tester.tap(find.byType(FilledButton));
+      await tester.enterText(find.byType(TextBox).first, 'tashi');
+      await tester.enterText(find.byType(TextBox).last, 'correct horse');
+      await tester.ensureVisible(find.byType(MainButton));
+      await tester.tap(find.byType(MainButton));
       await waitUntil(tester, () => home.evaluate().isNotEmpty);
       await letRequestsFinish(tester);
       await tester.pumpAndSettle();
@@ -111,10 +119,10 @@ void main() {
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await openSignInScreen(tester, language: 'bo');
-      await tester.enterText(find.byType(TextField).first, 'tashi');
-      await tester.enterText(find.byType(TextField).last, 'correct horse');
-      await tester.ensureVisible(find.byType(FilledButton));
-      await tester.tap(find.byType(FilledButton));
+      await tester.enterText(find.byType(TextBox).first, 'tashi');
+      await tester.enterText(find.byType(TextBox).last, 'correct horse');
+      await tester.ensureVisible(find.byType(MainButton));
+      await tester.tap(find.byType(MainButton));
       await waitForHome(tester);
 
       Future<void> expectWhole(double top, double bottom) async {
@@ -133,6 +141,16 @@ void main() {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
       await tester.pumpAndSettle();
       // Below the title, the bar ends with a line.
+      await expectWhole(0, barHeight - 1);
+
+      // A page that a tab leads to has the tab's name in its bar.
+      await tester.tap(tabs.first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(currentCourse));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(currentCourse));
+      await tester.pumpAndSettle();
+      expect(find.byType(NextPage), findsOneWidget);
       await expectWhole(0, barHeight - 1);
     }, variant: onIPhone);
   }

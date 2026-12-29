@@ -2,9 +2,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
+import '../core/parts/boxes.dart';
+import '../core/parts/buttons.dart';
 import '../core/problem_text.dart';
 import '../core/replace_screen.dart';
-import '../core/theme.dart';
 import '../l10n/texts.dart';
 import 'email.dart';
 import 'form_parts.dart';
@@ -102,45 +103,32 @@ class _FormState extends State<_Form> {
         null => texts.authorizationSignInWelcomeBack,
       },
       children: [
-        Labelled(
-          texts.authorizationSignInEmailOrUsername,
-          child: TextField(
-            controller: _username,
-            enabled: enabled,
-            style: fieldText,
-            strutStyle: fieldLines,
-            autocorrect: false,
-            autofillHints: const [AutofillHints.username],
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            onChanged: (_) =>
-                context.read<SignInCubit>().correct(username: true),
-            decoration: InputDecoration(
-              errorText: state.needsUsername
-                  ? texts.authorizationSignInEnterEmailOrUsername
-                  : null,
-            ),
-          ),
+        TextBox(
+          label: texts.authorizationSignInEmailOrUsername,
+          controller: _username,
+          enabled: enabled,
+          mistake: state.needsUsername
+              ? texts.authorizationSignInEnterEmailOrUsername
+              : null,
+          autofillHints: const [AutofillHints.username],
+          keyboard: TextInputType.emailAddress,
+          action: TextInputAction.next,
+          onChanged: () => context.read<SignInCubit>().correct(username: true),
         ),
         const SizedBox(height: 18),
-        Labelled(
-          texts.authorizationSignInPassword,
-          child: PasswordField(
-            controller: _password,
-            enabled: enabled,
-            onChanged: () =>
-                context.read<SignInCubit>().correct(password: true),
-            onSubmitted: _signIn,
-            decoration: InputDecoration(
-              errorText: state.needsPassword
-                  ? texts.authorizationSignInEnterPassword
-                  : null,
-            ),
-          ),
+        PasswordField(
+          label: texts.authorizationSignInPassword,
+          controller: _password,
+          enabled: enabled,
+          mistake: state.needsPassword
+              ? texts.authorizationSignInEnterPassword
+              : null,
+          onChanged: () => context.read<SignInCubit>().correct(password: true),
+          onSubmitted: _signIn,
         ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: TextButton(
+          child: LinkButton(
             onPressed: enabled ? _resetPassword : null,
             child: Text(texts.authorizationSignInForgotPassBtn),
           ),
@@ -158,7 +146,7 @@ class _FormState extends State<_Form> {
           ProviderButtons(enabled: !state.busy),
         ],
         const SizedBox(height: 12),
-        TextButton(
+        LinkButton(
           onPressed: enabled
               ? () => replaceScreen(context, SignUpScreen.route())
               : null,

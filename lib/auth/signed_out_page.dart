@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/brand.dart';
+import '../core/parts/buttons.dart';
 
 /// The layout of every screen for someone who isn't signed in: [top], a back
 /// button if not said otherwise, stays at the top. [child] is in the middle, and
@@ -11,7 +12,7 @@ class SignedOutPage extends StatelessWidget {
   const SignedOutPage({
     this.top = const Align(
       alignment: AlignmentDirectional.centerStart,
-      child: BackButton(),
+      child: GoBack(),
     ),
     required this.child,
     this.bottom,

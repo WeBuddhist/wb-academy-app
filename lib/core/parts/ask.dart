@@ -40,6 +40,32 @@ Future<bool> ask(
   return answer ?? false;
 }
 
+/// Tells someone that what they wanted didn't work.
+void tell(BuildContext context, String problem) {
+  if (!usesCupertino(context)) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(problem)));
+    return;
+  }
+  final ThemeData(:colorScheme, :textTheme) = Theme.of(context);
+  showCupertinoDialog<void>(
+    context: context,
+    builder: (context) => CupertinoAlertDialog(
+      content: Text(problem, style: textTheme.bodyLarge),
+      actions: [
+        CupertinoDialogAction(
+          isDefaultAction: true,
+          textStyle: textTheme.bodyLarge!.copyWith(
+            color: colorScheme.secondary,
+          ),
+          onPressed: () => Navigator.pop(context),
+          child: Text(MaterialLocalizations.of(context).okButtonLabel),
+        ),
+      ],
+    ),
+  );
+}
+
 class _CupertinoQuestion extends StatelessWidget {
   const _CupertinoQuestion(this.title, this.question, this.cancel, this.yes);
 

@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/core/parts/app_icon.dart';
+import 'package:wb_academy/core/parts/boxes.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
+import 'package:wb_academy/core/parts/cupertino_rows.dart';
 import 'package:wb_academy/l10n/texts.dart';
 
 import 'auth/sign_in_steps.dart';
@@ -90,21 +93,21 @@ Future<void> _walk(
   await waitFor(tester, 'Server connected');
   await check();
 
-  await tap(find.byIcon(Icons.language));
+  await tap(findAppIcon(AppIcon.language));
   await tap(findAppIcon(AppIcon.chosen));
 
   // Creating an account.
   final create = find.text(texts.authorizationSignUpCreateAccountBtn);
   await tester.ensureVisible(create);
   await tester.tap(create);
-  await waitUntil(tester, () => find.byType(TextField).evaluate().isNotEmpty);
+  await waitUntil(tester, () => find.byType(TextBox).evaluate().isNotEmpty);
   await check();
   await tap(find.text(texts.authorizationSignUpShowFields));
-  await tap(find.byIcon(Icons.arrow_drop_down).first);
+  await tap(findAppIcon(AppIcon.choices).first);
   await tap(findAppIcon(AppIcon.chosen));
-  await tap(find.byType(FilledButton));
+  await tap(find.byType(MainButton));
   expect(find.text(texts.authorizationSignUpMissing), findsNWidgets(4));
-  await tap(find.byType(BackButton));
+  await tap(find.byType(GoBack));
 
   // Creating an account with one from Google.
   await tap(find.text(texts.coreSignInLogInBtn));
@@ -116,15 +119,15 @@ Future<void> _walk(
     () => find.text('pema@example.org').evaluate().isNotEmpty,
   );
   await check();
-  await tester.enterText(find.byType(TextField).at(1), 'pema');
-  await tester.ensureVisible(find.byType(FilledButton));
-  await tester.tap(find.byType(FilledButton));
+  await tester.enterText(find.byType(TextBox).at(1), 'pema');
+  await tester.ensureVisible(find.byType(MainButton));
+  await tester.tap(find.byType(MainButton));
   await waitFor(tester, texts.authorizationSignUpAccountRefused('Google'));
   await check();
-  await tap(find.byType(BackButton));
+  await tap(find.byType(GoBack));
 
   await tap(find.text(texts.coreSignInLogInBtn));
-  await tap(find.byType(FilledButton));
+  await tap(find.byType(MainButton));
   expect(
     find.text(texts.authorizationSignInEnterEmailOrUsername),
     findsOneWidget,
@@ -132,29 +135,29 @@ Future<void> _walk(
 
   // Asking for a new password.
   await tap(find.text(texts.authorizationSignInForgotPassBtn));
-  await tap(find.byType(FilledButton));
+  await tap(find.byType(MainButton));
   expect(
     find.text(texts.authorizationErrorInvalidEmailAddress),
     findsOneWidget,
   );
-  await tester.enterText(find.byType(TextField), 'tashi@example.org');
-  await tester.ensureVisible(find.byType(FilledButton));
-  await tester.tap(find.byType(FilledButton));
+  await tester.enterText(find.byType(TextBox), 'tashi@example.org');
+  await tester.ensureVisible(find.byType(MainButton));
+  await tester.tap(find.byType(MainButton));
   await waitFor(tester, texts.authorizationForgotCheckTitle);
   await check();
-  await tap(find.byType(FilledButton));
+  await tap(find.byType(MainButton));
 
-  await tester.enterText(find.byType(TextField).first, 'tashi');
-  await tester.enterText(find.byType(TextField).last, 'wrong');
-  await tap(find.byIcon(Icons.visibility_outlined));
-  await tester.ensureVisible(find.byType(FilledButton));
-  await tester.tap(find.byType(FilledButton));
+  await tester.enterText(find.byType(TextBox).first, 'tashi');
+  await tester.enterText(find.byType(TextBox).last, 'wrong');
+  await tap(findAppIcon(AppIcon.show));
+  await tester.ensureVisible(find.byType(MainButton));
+  await tester.tap(find.byType(MainButton));
   await waitFor(tester, texts.coreErrorInvalidCredentials);
   await check();
 
-  await tester.enterText(find.byType(TextField).last, 'correct horse');
-  await tester.ensureVisible(find.byType(FilledButton));
-  await tester.tap(find.byType(FilledButton));
+  await tester.enterText(find.byType(TextBox).last, 'correct horse');
+  await tester.ensureVisible(find.byType(MainButton));
+  await tester.tap(find.byType(MainButton));
   await waitUntil(tester, () => home.evaluate().isNotEmpty);
   await letRequestsFinish(tester);
   await check();
@@ -162,7 +165,7 @@ Future<void> _walk(
   // The current course and the others.
   final course = find.text(currentCourse);
   await tap(course);
-  await tap(find.byType(BackButton));
+  await tap(find.byType(GoBack));
   await tester.scrollUntilVisible(
     find.text('testing audio'),
     300,
@@ -193,12 +196,27 @@ Future<void> _walk(
   await tester.ensureVisible(findAppIcon(AppIcon.about));
   await tester.pumpAndSettle();
   await tester.tap(findAppIcon(AppIcon.about));
-  await waitFor(tester, 'Open edX translations');
+  await waitFor(tester, 'Cormorant Garamond');
   await check();
-  await tap(find.widgetWithText(ListTile, 'Open edX translations'));
-  // A phone shows one licence on a page of its own, a tablet beside the list.
-  while (find.byType(BackButton).evaluate().isNotEmpty) {
-    await tap(find.byType(BackButton));
+  final translations = find.ancestor(
+    of: find.text('Open edX translations'),
+    matching: find.byWidgetPredicate(
+      (it) => it is ListTile || it is CupertinoRow,
+    ),
+  );
+  // Further down on a small phone.
+  if (translations.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      translations,
+      200,
+      scrollable: find.byType(Scrollable).hitTestable(),
+    );
+  }
+  await tap(translations);
+  // One licence has a page of its own, except on an Android tablet, which shows
+  // it beside the list.
+  while (findAppIcon(AppIcon.back).evaluate().isNotEmpty) {
+    await tap(findAppIcon(AppIcon.back));
   }
 
   await tap(findAppIcon(AppIcon.theme));

@@ -1,9 +1,9 @@
-import 'dart:math';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'bar_text.dart';
 import 'look.dart';
+import 'page_sides.dart';
 
 /// The layout of the page of each tab: its [title], and below it what [slivers]
 /// makes with the space to leave on both sides.
@@ -15,10 +15,6 @@ class TabPage extends StatelessWidget {
     super.key,
   });
 
-  /// A tablet leaves space on both sides.
-  static const _widest = 800.0;
-  static const _side = 16.0;
-
   final String title;
   final List<Widget> Function(EdgeInsets sides) slivers;
 
@@ -29,8 +25,6 @@ class TabPage extends StatelessWidget {
   ScrollPhysics? get _physics =>
       onRefresh == null ? null : const AlwaysScrollableScrollPhysics();
 
-  static double _space(double width) => max(_side, (width - _widest) / 2);
-
   @override
   Widget build(BuildContext context) =>
       usesCupertino(context) ? _cupertino(context) : _material(context);
@@ -40,7 +34,7 @@ class TabPage extends StatelessWidget {
     child: LayoutBuilder(
       builder: (context, screen) {
         final edges = MediaQuery.paddingOf(context);
-        final space = _space(screen.maxWidth - edges.horizontal);
+        final sides = pageSides(screen.maxWidth, edges);
         final styles = CupertinoTheme.of(context).textTheme;
         return CustomScrollView(
           physics: _physics,
@@ -48,22 +42,17 @@ class TabPage extends StatelessWidget {
             CupertinoSliverNavigationBar(
               largeTitle: Padding(
                 // The bar has the first 16 already.
-                padding: EdgeInsetsDirectional.only(start: space - _side),
-                child: _inBar(styles.navLargeTitleTextStyle),
+                padding: EdgeInsets.only(left: sides.left - edges.left - 16),
+                child: BarText(title, style: styles.navLargeTitleTextStyle),
               ),
-              middle: _inBar(styles.navTitleTextStyle),
+              middle: BarText(title, style: styles.navTitleTextStyle),
               alwaysShowMiddle: false,
               // Each tab has a bar, and only one could move to the next page.
               transitionBetweenRoutes: false,
             ),
             if (onRefresh case final refresh?)
               CupertinoSliverRefreshControl(onRefresh: refresh),
-            ...slivers(
-              EdgeInsets.only(
-                left: edges.left + space,
-                right: edges.right + space,
-              ),
-            ),
+            ...slivers(sides),
             SliverPadding(padding: EdgeInsets.only(top: 24 + edges.bottom)),
           ],
         );
@@ -71,17 +60,10 @@ class TabPage extends StatelessWidget {
     ),
   );
 
-  /// The title, in the middle of its line. Tibetan otherwise stands so high in
-  /// it that the bar cuts off the vowels.
-  Text _inBar(TextStyle style) => Text(
-    title,
-    strutStyle: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
-  );
-
   Widget _material(BuildContext context) => SafeArea(
     child: LayoutBuilder(
       builder: (context, screen) {
-        final sides = EdgeInsets.symmetric(horizontal: _space(screen.maxWidth));
+        final sides = pageSides(screen.maxWidth, EdgeInsets.zero);
         final page = CustomScrollView(
           physics: _physics,
           slivers: [

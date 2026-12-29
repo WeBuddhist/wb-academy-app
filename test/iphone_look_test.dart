@@ -4,12 +4,16 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/core/parts/app_icon.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
+import 'package:wb_academy/core/parts/next_page.dart';
 
 import 'auth/sign_in_steps.dart';
 import 'both_phones.dart';
 import 'fake_accounts.dart';
+import 'fake_courses.dart';
 import 'fake_lms.dart';
 import 'open_app.dart';
+import 'wait_for.dart';
 
 /// What only an iPhone has, see docs/adr/0004.
 void main() {
@@ -37,15 +41,96 @@ void main() {
     expect(find.text('Same as phone'), findsOneWidget);
   }
 
+  /// Nothing on the screen now is a part that Google's phones have.
+  void expectNothingFromAndroid() {
+    final fromAndroid = find.byWidgetPredicate(
+      (it) =>
+          it is AppBar ||
+          it is NavigationBar ||
+          it is BackButton ||
+          it is ButtonStyleButton ||
+          it is IconButton ||
+          it is TextField ||
+          it is InputDecorator ||
+          it is Checkbox ||
+          it is ListTile ||
+          it is BottomSheet ||
+          it is SnackBar ||
+          it is CircularProgressIndicator ||
+          it is InkResponse,
+      description: 'parts from Android',
+    );
+    expect(fromAndroid, findsNothing);
+  }
+
   testWidgets('Profile has Apple\'s parts, and none of Google\'s', (
     tester,
   ) async {
     await openThemes(tester);
     expect(find.byType(CupertinoTabBar), findsOneWidget);
     expect(find.byType(CupertinoListSection), findsWidgets);
-    expect(find.byType(NavigationBar), findsNothing);
-    expect(find.byType(ListTile), findsNothing);
-    expect(find.byType(BottomSheet), findsNothing);
+    expectNothingFromAndroid();
+  }, variant: onIPhone);
+
+  testWidgets('the pages before sign-in have none of Google\'s parts', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await openApp(tester, 'staging');
+    await waitFor(tester, 'Server connected');
+    expectNothingFromAndroid();
+
+    await tester.tap(find.text('Create account'));
+    await waitFor(tester, 'Show optional fields');
+    await tester.pumpAndSettle();
+    expect(find.byType(CupertinoTextField), findsWidgets);
+    expectNothingFromAndroid();
+    await tester.tap(find.byType(GoBack));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expectNothingFromAndroid();
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expectNothingFromAndroid();
+  }, variant: onIPhone);
+
+  testWidgets('the way back says where it leads', (tester) async {
+    await openProfile(tester);
+    await tester.tap(tabs.first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(currentCourse));
+    await tester.pumpAndSettle();
+    expectNothingFromAndroid();
+
+    final back = find.byType(GoBack);
+    expect(
+      find.descendant(of: back, matching: find.text('Learn')),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSemantics(
+        find.descendant(of: back, matching: find.byType(Icon)),
+      ),
+      isSemantics(label: 'Back\nLearn', isButton: true, hasTapAction: true),
+    );
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(find.byType(NextPage), findsNothing);
+  }, variant: onIPhone);
+
+  testWidgets('the licences are a list, and each opens', (tester) async {
+    await openProfile(tester);
+    await tester.tap(find.text('Licenses'));
+    await waitFor(tester, 'DM Sans');
+    await tester.pumpAndSettle();
+    expectNothingFromAndroid();
+
+    await tester.tap(find.text('DM Sans'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('SIL Open Font License'), findsWidgets);
+    expectNothingFromAndroid();
   }, variant: onIPhone);
 
   testWidgets('a sheet closes when it is pulled down', (tester) async {
@@ -102,8 +187,11 @@ void main() {
   test('screens leave the two looks to lib/core/parts', () {
     // What a part there draws, or a part there has instead.
     final ofOnePhone = RegExp(
-      r'cupertino_ui\.dart|\b(NavigationBar|AlertDialog|showDialog'
-      r'|showModalBottomSheet|RefreshIndicator)\b',
+      r'cupertino_ui\.dart|\bIcons\.|\b(NavigationBar|AppBar|BackButton'
+      r'|AlertDialog|showDialog|showModalBottomSheet|SnackBar|RefreshIndicator'
+      r'|CircularProgressIndicator|ListTile|CheckboxListTile|TextField'
+      r'|InputDecorat\w+|FilledButton|OutlinedButton|TextButton|IconButton'
+      r'|showLicensePage)\b',
     );
     final wrong = [
       for (final file in Directory('lib').listSync(recursive: true))
@@ -111,6 +199,8 @@ void main() {
             file.path.endsWith('.dart') &&
             !file.path.startsWith('lib/core/parts/') &&
             !file.path.startsWith('lib/trial/') &&
+            // Sets the look of Material's parts.
+            file.path != 'lib/core/theme.dart' &&
             ofOnePhone.hasMatch(file.readAsStringSync()))
           file.path,
     ];

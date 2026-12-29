@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wb_academy/learn/course_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/boxes.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
+import 'package:wb_academy/learn/course_card.dart';
 
 import '../auth/sign_in_steps.dart';
 import '../both_phones.dart';
@@ -273,10 +275,10 @@ void main() {
     await signIn(tester);
     // The app asks while the page still slides away.
     await waitUntil(tester, () => courses.asked == 1);
-    expect(find.byType(TextField), findsWidgets);
+    expect(find.byType(TextBox), findsWidgets);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextBox), findsNothing);
 
     courses.holds!.complete();
     await waitFor(tester, 'Resume Course');
@@ -455,7 +457,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(home.hitTestable(), findsNothing);
       expect(find.text(course).hitTestable(), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byType(GoBack));
       await tester.pumpAndSettle();
       expect(home.hitTestable(), findsOneWidget);
     }

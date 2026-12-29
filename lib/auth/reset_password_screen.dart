@@ -2,8 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
+import '../core/parts/boxes.dart';
+import '../core/parts/buttons.dart';
 import '../core/problem_text.dart';
-import '../core/theme.dart';
 import '../l10n/texts.dart';
 import 'form_parts.dart';
 import 'reset_password_cubit.dart';
@@ -59,7 +60,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           children: [
             Text(email, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 24),
-            FilledButton(
+            MainButton(
               onPressed: () => Navigator.pop(context),
               child: Text(texts.coreSignInLogInBtn),
             ),
@@ -69,25 +70,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           title: texts.authorizationForgotTitle,
           message: texts.authorizationForgotDescription,
           children: [
-            Labelled(
-              texts.authorizationSignInEmail,
-              child: TextField(
-                controller: _email,
-                enabled: !state.busy,
-                style: fieldText,
-                strutStyle: fieldLines,
-                autocorrect: false,
-                autofillHints: const [AutofillHints.email],
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.done,
-                onChanged: (_) => context.read<ResetPasswordCubit>().correct(),
-                onSubmitted: (_) => _send(),
-                decoration: InputDecoration(
-                  errorText: state.notAnEmail
-                      ? texts.authorizationErrorInvalidEmailAddress
-                      : null,
-                ),
-              ),
+            TextBox(
+              label: texts.authorizationSignInEmail,
+              controller: _email,
+              enabled: !state.busy,
+              mistake: state.notAnEmail
+                  ? texts.authorizationErrorInvalidEmailAddress
+                  : null,
+              autofillHints: const [AutofillHints.email],
+              keyboard: TextInputType.emailAddress,
+              action: TextInputAction.done,
+              onChanged: context.read<ResetPasswordCubit>().correct,
+              onSubmitted: _send,
             ),
             if (state.problem case final problem?)
               ProblemText(problem.explain(texts)),

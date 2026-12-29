@@ -6,25 +6,24 @@ import 'easy_to_tap.dart';
 import 'real_fonts.dart';
 import 'walk_every_screen.dart';
 
-/// Tests that everything fits, shows in full and is large enough to tap, on
-/// each of [screens].
+/// Tests that everything fits, shows in full and is large enough to tap on
+/// [device].
 ///
-/// Phones and tablets have a file each, so that they run at the same time.
-void testEverythingFits(Map<String, (Size, double textScale)> screens) {
+/// Each device has a file of its own, because files run at the same time.
+void testEverythingFits(
+  String device,
+  Size screen, {
+  required double textScale,
+}) {
   setUpAll(loadRealFonts);
 
-  for (final MapEntry(key: name, value: (screen, textScale))
-      in screens.entries) {
-    group(name, () {
-      testEveryScreen(
-        'everything fits',
-        screen: screen,
-        textScale: textScale,
-        check: (tester) async {
-          expectNothingCutOff(tester);
-          await expectEasyToTap(tester);
-        },
-      );
-    });
-  }
+  testEveryScreen(
+    'everything fits on $device',
+    screen: screen,
+    textScale: textScale,
+    check: (tester) async {
+      expectNothingCutOff(tester);
+      await expectEasyToTap(tester);
+    },
+  );
 }

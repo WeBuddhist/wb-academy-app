@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/boxes.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
 
 import '../fake_accounts.dart';
 import '../fake_lms.dart';
@@ -32,7 +33,7 @@ void main() {
 
   Future<void> send(WidgetTester tester, [String? email]) async {
     if (email != null) await tester.enterText(emailField, email);
-    final button = find.widgetWithText(FilledButton, 'Reset password');
+    final button = find.widgetWithText(MainButton, 'Reset password');
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pump();
@@ -48,7 +49,7 @@ void main() {
     expect(find.text('tashi@example.org'), findsOneWidget);
     expect(accounts.passwordResets, ['tashi@example.org']);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(MainButton, 'Sign in'));
     await tester.pumpAndSettle();
     await signIn(tester, username: 'tashi@example.org');
     await waitForHome(tester);
@@ -71,7 +72,7 @@ void main() {
     }
     expect(accounts.passwordResets, isEmpty);
 
-    await tester.enterText(find.byType(TextField), 'ta');
+    await tester.enterText(find.byType(TextBox), 'ta');
     await tester.pump();
     expect(find.text('Invalid email address'), findsNothing);
 

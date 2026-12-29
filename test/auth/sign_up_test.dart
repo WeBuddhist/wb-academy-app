@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/boxes.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
 
 import '../both_phones.dart';
 import '../fake_accounts.dart';
@@ -20,7 +21,7 @@ import 'sign_in_steps.dart';
 String? mistakeIn(String label) =>
     field(label)
         .evaluate()
-        .map((field) => (field.widget as TextField).decoration?.errorText)
+        .map((field) => (field.widget as TextBox).mistake)
         .single;
 
 void main() {
@@ -45,7 +46,7 @@ void main() {
   }
 
   Future<void> send(WidgetTester tester) async {
-    final button = find.widgetWithText(FilledButton, 'Create account');
+    final button = find.widgetWithText(MainButton, 'Create account');
     await tester.pumpAndSettle();
     await tester.ensureVisible(button);
     await tester.pump();
@@ -295,7 +296,7 @@ void main() {
       (sent['country'], sent['rules'], sent['town']),
       ('BT', 'true', 'Paro'),
     );
-  });
+  }, variant: bothPhones);
 
   testWidgets('the terms the server asks people to accept are shown', (
     tester,
@@ -342,7 +343,7 @@ void main() {
         isSemantics(label: label, isTextField: true),
       );
     }
-  });
+  }, variant: bothPhones);
 
   testWidgets('a screen reader on an iPhone says what is wrong', (
     tester,
@@ -437,7 +438,7 @@ void main() {
 
     accounts.tokenAnswer = null;
     await tester.enterText(field('Password'), 'quiet mountain');
-    await tap(tester, 'Sign in', of: FilledButton);
+    await tap(tester, 'Sign in', of: MainButton);
     await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
     expect(accounts.signUps, hasLength(1));
@@ -447,7 +448,7 @@ void main() {
     await openSignUpScreen(tester);
     await fillIn(tester);
     await send(tester);
-    await tester.tap(find.byType(FilledButton), warnIfMissed: false);
+    await tester.tap(find.byType(MainButton), warnIfMissed: false);
 
     await waitForHome(tester, name: 'Pema Lhamo');
     await letRequestsFinish(tester);
@@ -525,8 +526,13 @@ void main() {
     expect(browser.opened, hasLength(2));
     expect(find.text('Something went wrong'), findsNothing);
 
+    browser.offline = true;
+    await tap(tester, 'Privacy policy');
+    expect(browser.opened, hasLength(3));
+    expect(find.text('Something went wrong'), findsNothing);
+
     browser.works = false;
     await tap(tester, 'Privacy policy');
     expect(find.text('Something went wrong'), findsOneWidget);
-  });
+  }, variant: bothPhones);
 }

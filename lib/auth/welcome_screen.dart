@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/parts/app_icon.dart';
+import '../core/parts/buttons.dart';
 import '../core/settings/app_settings.dart';
 import '../core/settings/choose_language.dart';
 import '../core/settings/preferences_cubit.dart';
@@ -28,10 +30,10 @@ class WelcomeScreen extends StatelessWidget {
           child: MergeSemantics(
             child: Semantics(
               label: texts.profileSettingsLanguageTitle,
-              child: TextButton.icon(
+              child: LinkButton(
                 onPressed: () => chooseLanguage(context),
-                icon: const Icon(Icons.language),
-                label: languageName(context, language),
+                icon: AppIcon.language,
+                child: languageName(context, language),
               ),
             ),
           ),
@@ -41,12 +43,12 @@ class WelcomeScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 32),
-          FilledButton(
+          MainButton(
             onPressed: () => Navigator.of(context).push(SignInScreen.route()),
             child: Text(texts.coreSignInLogInBtn),
           ),
           const SizedBox(height: 12),
-          OutlinedButton(
+          OtherButton(
             onPressed: () => Navigator.of(context).push(SignUpScreen.route()),
             child: Text(texts.authorizationSignUpCreateAccountBtn),
           ),

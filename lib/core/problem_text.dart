@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'announce.dart';
 import 'motion.dart';
+import 'parts/app_icon.dart';
 
 /// Says why something didn't work.
 class ProblemText extends StatelessWidget {
@@ -19,7 +20,7 @@ class ProblemText extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            Icon(Icons.error_outline, color: color, size: 20),
+            Icon(AppIcon.problem.of(context), color: color, size: 20),
             Expanded(
               child: AnnouncedText(message, style: TextStyle(color: color)),
             ),

@@ -2,12 +2,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
-import '../core/parts/choose.dart';
 import '../core/open_page.dart';
+import '../core/parts/app_icon.dart';
+import '../core/parts/boxes.dart';
+import '../core/parts/buttons.dart';
+import '../core/parts/choose.dart';
+import '../core/parts/wait.dart';
 import '../core/problem_text.dart';
 import '../core/replace_screen.dart';
 import '../core/settings/app_settings.dart';
-import '../core/theme.dart';
 import '../l10n/texts.dart';
 import 'form_parts.dart';
 import 'phone_accounts.dart';
@@ -68,16 +71,12 @@ class SignUpScreen extends StatelessWidget {
           else if (state.problem case final problem?) ...[
             ProblemText(problem.explain(texts)),
             const SizedBox(height: 24),
-            FilledButton(
+            MainButton(
               onPressed: context.read<SignUpCubit>().open,
               child: Text(texts.coreViewSnackbarTryAgainBtn),
             ),
           ] else
-            Center(
-              child: CircularProgressIndicator(
-                semanticsLabel: texts.coreAccessibilityPleaseWait,
-              ),
-            ),
+            const Center(child: Wait()),
         ],
       ),
     );
@@ -189,13 +188,11 @@ class _FormState extends State<_Form> {
             if (_optional.isNotEmpty) ...[
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
+                child: LinkButton(
                   onPressed: () =>
                       setState(() => _showsOptional = !_showsOptional),
-                  icon: Icon(
-                    _showsOptional ? Icons.expand_less : Icons.expand_more,
-                  ),
-                  label: Text(
+                  icon: _showsOptional ? AppIcon.less : AppIcon.more,
+                  child: Text(
                     _showsOptional
                         ? texts.authorizationSignUpHideFields
                         : texts.authorizationSignUpShowFields,
@@ -227,11 +224,11 @@ class _FormState extends State<_Form> {
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               children: [
-                TextButton(
+                LinkButton(
                   onPressed: enabled ? _signIn : null,
                   child: Text(texts.coreSignInLogInBtn),
                 ),
-                TextButton(
+                LinkButton(
                   onPressed: () => openPage(
                     context,
                     context.read<AppSettings>().privacyPage,
@@ -286,99 +283,66 @@ class _QuestionState extends State<_Question> {
   Widget build(BuildContext context) {
     final field = widget.field;
     final answer = widget.answer;
-    final decoration = InputDecoration(
-      helperText: field.help.isEmpty ? null : field.help,
-      errorText: widget.mistake,
-      enabled: widget.enabled,
-    );
+    final help = field.help.isEmpty ? null : field.help;
     switch (field.kind) {
       case SignUpFieldKind.text || SignUpFieldKind.email:
-        return Labelled(
-          field.label,
-          child: TextField(
-            controller: answer,
-            enabled: widget.enabled,
-            style: fieldText,
-            strutStyle: fieldLines,
-            autocorrect: false,
-            autofillHints: [?_autofillHints[field.name]],
-            keyboardType: field.kind == SignUpFieldKind.email
-                ? TextInputType.emailAddress
-                : TextInputType.text,
-            textCapitalization: field.name == 'name'
-                ? TextCapitalization.words
-                : TextCapitalization.none,
-            textInputAction: TextInputAction.next,
-            onChanged: (_) => widget.onChange(),
-            decoration: decoration,
-          ),
+        return TextBox(
+          label: field.label,
+          controller: answer,
+          enabled: widget.enabled,
+          help: help,
+          mistake: widget.mistake,
+          autofillHints: [?_autofillHints[field.name]],
+          keyboard: field.kind == SignUpFieldKind.email
+              ? TextInputType.emailAddress
+              : TextInputType.text,
+          capitals: field.name == 'name'
+              ? TextCapitalization.words
+              : TextCapitalization.none,
+          action: TextInputAction.next,
+          onChanged: widget.onChange,
         );
       case SignUpFieldKind.password:
-        return Labelled(
-          field.label,
-          child: PasswordField(
-            controller: answer,
-            enabled: widget.enabled,
-            isNew: true,
-            onChanged: widget.onChange,
-            decoration: decoration,
-          ),
+        return PasswordField(
+          label: field.label,
+          controller: answer,
+          enabled: widget.enabled,
+          help: help,
+          mistake: widget.mistake,
+          isNew: true,
+          onChanged: widget.onChange,
         );
       case SignUpFieldKind.longText:
-        return Labelled(
-          field.label,
-          child: TextField(
-            controller: answer,
-            enabled: widget.enabled,
-            style: fieldText,
-            strutStyle: fieldLines,
-            keyboardType: TextInputType.multiline,
-            textCapitalization: TextCapitalization.sentences,
-            minLines: 2,
-            maxLines: 6,
-            onChanged: (_) => widget.onChange(),
-            decoration: decoration,
-          ),
+        return TextBox(
+          label: field.label,
+          controller: answer,
+          enabled: widget.enabled,
+          help: help,
+          mistake: widget.mistake,
+          keyboard: TextInputType.multiline,
+          capitals: TextCapitalization.sentences,
+          autocorrect: true,
+          lines: (2, 6),
+          onChanged: widget.onChange,
         );
       case SignUpFieldKind.choice:
-        final name = answer.text.isEmpty ? null : field.options[answer.text];
-        return MergeSemantics(
-          child: Semantics(
-            button: true,
-            child: InkWell(
-              onTap: widget.enabled ? _choose : null,
-              borderRadius: const BorderRadius.all(Radius.circular(10)),
-              child: Labelled(
-                field.label,
-                child: InputDecorator(
-                  decoration: decoration.copyWith(
-                    suffixIcon: const Icon(Icons.arrow_drop_down),
-                  ),
-                  child: Text(name ?? ''),
-                ),
-              ),
-            ),
-          ),
+        return ChoiceBox(
+          label: field.label,
+          chosen: answer.text.isEmpty ? '' : field.options[answer.text] ?? '',
+          help: help,
+          mistake: widget.mistake,
+          onTap: widget.enabled ? _choose : null,
         );
       case SignUpFieldKind.statement:
         return Text(field.label);
       case SignUpFieldKind.checkbox:
-        final mistake = widget.mistake;
-        return CheckboxListTile(
-          value: answer.text == 'true',
+        return Agreement(
+          label: field.label,
+          agreed: answer.text == 'true',
           enabled: widget.enabled,
-          isError: mistake != null,
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          title: Text(field.label),
-          subtitle: mistake == null
-              ? null
-              : Text(
-                  mistake,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-          onChanged: (checked) {
-            setState(() => answer.text = checked ?? false ? 'true' : '');
+          mistake: widget.mistake,
+          onChanged: (agreed) {
+            setState(() => answer.text = agreed ? 'true' : '');
             widget.onChange();
           },
         );

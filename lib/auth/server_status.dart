@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/parts/buttons.dart';
 import '../core/server/server_check.dart';
 
 /// Tells testers and developers which server the app uses, and whether it
@@ -41,7 +42,7 @@ class _ServerStatusState extends State<ServerStatus> {
             const SizedBox(height: 8),
             Text(status, textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            TextButton(
+            LinkButton(
               onPressed: checking ? null : _checkAgain,
               child: const Text('Check again'),
             ),

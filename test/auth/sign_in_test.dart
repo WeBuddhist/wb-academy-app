@@ -3,8 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/boxes.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/problem_text.dart';
 
+import '../both_phones.dart';
 import '../easy_to_tap.dart';
 import '../fake_accounts.dart';
 import '../fake_lms.dart';
@@ -52,8 +55,8 @@ void main() {
   testWidgets('and says so in the language of the learner', (tester) async {
     for (final language in ['bo', 'zh', 'vi']) {
       await openSignInScreen(tester, language: language);
-      await tester.enterText(find.byType(TextField).first, 'tashi');
-      await tester.enterText(find.byType(TextField).last, 'wrong');
+      await tester.enterText(find.byType(TextBox).first, 'tashi');
+      await tester.enterText(find.byType(TextBox).last, 'wrong');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await waitUntil(tester, () => accounts.tokenRequests.isNotEmpty);
       await letRequestsFinish(tester);
@@ -142,7 +145,7 @@ void main() {
   testWidgets('pressing twice signs in once', (tester) async {
     await openSignInScreen(tester);
     await signIn(tester);
-    await tester.tap(find.byType(FilledButton), warnIfMissed: false);
+    await tester.tap(find.byType(MainButton), warnIfMissed: false);
 
     await waitForHome(tester);
     expect(accounts.tokenRequests, hasLength(1));
@@ -185,7 +188,7 @@ void main() {
     tester,
   ) async {
     await openSignInScreen(tester);
-    await tester.tap(find.byTooltip('Show password'));
+    await tester.tap(iconAction('Show password'));
     await tester.pump();
     await tester.showKeyboard(field('Password'));
 
@@ -194,7 +197,7 @@ void main() {
     expect(keyboard['smartDashesType'], '0');
     expect(keyboard['autocorrect'], isFalse);
     expect(keyboard['enableSuggestions'], isFalse);
-  });
+  }, variant: bothPhones);
 
   testWidgets('a learner can see the password they typed', (tester) async {
     await openSignInScreen(tester);
@@ -208,14 +211,42 @@ void main() {
         .obscureText;
     expect(hidden(), isTrue);
 
-    await tester.tap(find.byTooltip('Show password'));
+    await tester.tap(iconAction('Show password'));
     await tester.pump();
     expect(hidden(), isFalse);
 
-    await tester.tap(find.byTooltip('Hide password'));
+    await tester.tap(iconAction('Hide password'));
     await tester.pump();
     expect(hidden(), isTrue);
-  });
+  }, variant: bothPhones);
+
+  testWidgets('while signing in, only the way back can be pressed', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await openSignInScreen(tester);
+    accounts.holdsTokens = Completer();
+    await signIn(tester);
+    await waitUntil(tester, () => accounts.tokenRequests.isNotEmpty);
+    await tester.pump();
+
+    for (final button in [
+      find.byType(MainButton),
+      iconAction('Show password'),
+      find.widgetWithText(LinkButton, 'Forgot password?'),
+      find.widgetWithText(LinkButton, 'Create account'),
+    ]) {
+      expect(
+        tester.getSemantics(button),
+        isSemantics(isButton: true, isEnabled: false, hasTapAction: false),
+        reason: '$button',
+      );
+    }
+
+    accounts.holdsTokens!.complete();
+    await waitForHome(tester);
+    expect(accounts.tokenRequests, hasLength(1));
+  }, variant: bothPhones);
 
   testWidgets('leaving while signing in cancels it', (tester) async {
     await openSignInScreen(tester);
@@ -289,7 +320,7 @@ void main() {
       await check();
 
       await tap(find.text('Sign in'));
-      await tap(find.byType(FilledButton));
+      await tap(find.byType(MainButton));
       expect(find.text('Enter your password'), findsOneWidget);
       await check();
 

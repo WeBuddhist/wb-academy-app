@@ -6,6 +6,7 @@ import '../auth/auth_repository.dart';
 import '../core/brand.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/ask.dart';
+import '../core/parts/licences_page.dart';
 import '../core/parts/row_group.dart';
 import '../core/parts/tab_page.dart';
 import '../core/settings/choose_language.dart';
@@ -64,7 +65,10 @@ class ProfileScreen extends StatelessWidget {
                       icon: AppIcon.about,
                       title: MaterialLocalizations.of(context)
                           .licensesPageTitle,
-                      onTap: () async => showLicensePage(context: context),
+                      onTap: () => showLicences(
+                        context,
+                        from: texts.coreMainscreenProfile,
+                      ),
                     ),
                   ],
                 ),

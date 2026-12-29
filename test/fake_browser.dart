@@ -22,6 +22,10 @@ class FakeBrowser extends UrlLauncherPlatform {
   /// reports as a page that didn't open.
   bool closesEarly = false;
 
+  /// Whether the phone is offline. An iPhone then opens the page all the same,
+  /// which says that it doesn't load, and tells the app too.
+  bool offline = false;
+
   @override
   LinkDelegate? get linkDelegate => null;
 
@@ -29,6 +33,7 @@ class FakeBrowser extends UrlLauncherPlatform {
   Future<bool> launchUrl(String url, LaunchOptions options) async {
     if (!works) throw PlatformException(code: 'ACTIVITY_NOT_FOUND');
     opened.add(url);
+    if (offline) throw PlatformException(code: 'Error');
     return !closesEarly;
   }
 }

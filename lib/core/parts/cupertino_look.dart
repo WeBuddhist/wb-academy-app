@@ -20,7 +20,11 @@ CupertinoThemeData cupertinoLook(
       primaryColor: colors.secondary,
       textStyle: text,
       actionTextStyle: link,
-      navActionTextStyle: link,
+      // Beside the title, on the same line.
+      navActionTextStyle: barTitle.copyWith(
+        color: colors.secondary,
+        fontWeight: FontWeight.w400,
+      ),
       navTitleTextStyle: barTitle,
       navLargeTitleTextStyle: largeTitle,
       tabLabelTextStyle: tabLabel,

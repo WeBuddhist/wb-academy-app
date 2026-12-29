@@ -1,8 +1,10 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/brand.dart';
 import '../core/motion.dart';
+import '../core/parts/app_icon.dart';
+import '../core/parts/buttons.dart';
+import '../core/parts/notice_row.dart';
 import '../core/theme.dart';
 import '../course/course_screen.dart';
 import '../l10n/texts.dart';
@@ -30,7 +32,7 @@ class CurrentCourseCard extends StatelessWidget {
         whatToDo: [
           if (current.lateAt(now) case final late when late.isNotEmpty)
             _Due(
-              icon: Icons.warning_amber,
+              icon: AppIcon.late,
               late: true,
               name: late.length == 1 ? late.single.name : null,
               due: texts.dashboardPastDueAssignmentsCount(late.length),
@@ -38,7 +40,7 @@ class CurrentCourseCard extends StatelessWidget {
             ),
           if (current.nextAt(now) case final next when next.isNotEmpty)
             _Due(
-              icon: Icons.assignment_outlined,
+              icon: AppIcon.assignment,
               name: next.length == 1 ? next.single.name : null,
               due: next.length == 1
                   ? _when(context, next.single.due, now)
@@ -284,7 +286,7 @@ class _GoOn extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final theme = Theme.of(context);
-    return FilledButton(
+    return MainButton(
       onPressed: onPressed,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14),
@@ -294,7 +296,7 @@ class _GoOn extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 6,
               children: [
-                const Icon(Icons.play_arrow_rounded, size: 22),
+                Icon(AppIcon.goOn.of(context), size: 22),
                 Flexible(
                   child: Text(
                     current.started
@@ -330,7 +332,7 @@ class _Due extends StatelessWidget {
     this.late = false,
   });
 
-  final IconData icon;
+  final AppIcon icon;
 
   /// Whether the time for it is over, which must not be missed.
   final bool late;
@@ -345,20 +347,14 @@ class _Due extends StatelessWidget {
     final title = theme.textTheme.titleSmall!.copyWith(
       color: late ? colors.onErrorContainer : null,
     );
-    return ListTile(
-      shape: const RoundedRectangleBorder(borderRadius: Brand.controlCorners),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-      horizontalTitleGap: 12,
-      tileColor: late ? colors.errorContainer : colors.surface,
-      textColor: late ? colors.onErrorContainer : null,
-      iconColor: late ? colors.onErrorContainer : null,
-      leading: Icon(icon),
+    return NoticeRow(
+      icon: icon,
+      urgent: late,
       title: switch (name) {
         final name? => Text(name, style: title.forNames),
         null => Text(due, style: title),
       },
-      subtitle: name == null ? null : Text(due),
-      trailing: const Icon(Icons.chevron_right),
+      note: name == null ? null : Text(due),
       onTap: onTap,
     );
   }

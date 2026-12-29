@@ -42,6 +42,7 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
     fontFamilyFallback: fallback,
   );
   final largeTitle = tibetan ? 28.0 : 36.0;
+  final isIPhone = defaultTargetPlatform == TargetPlatform.iOS;
   return ThemeData(
     colorScheme: colors,
     cupertinoOverrideTheme: cupertinoLook(
@@ -62,10 +63,9 @@ ThemeData appTheme(Brightness brightness, AppLanguage language) {
         heading(largeTitle).copyWith(height: 44 / largeTitle),
       ),
     ),
-    // On an iPhone, what is touched changes colour without a ripple.
-    splashFactory: defaultTargetPlatform == TargetPlatform.iOS
-        ? NoSplash.splashFactory
-        : null,
+    // On an iPhone, what is touched gives way or fades, without a ripple.
+    splashFactory: isIPhone ? NoSplash.splashFactory : null,
+    highlightColor: isIPhone ? Colors.transparent : null,
     cardTheme: CardThemeData(
       color: colors.surfaceContainer,
       // In the dark, a shadow can't be seen.

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show BackButton;
 import 'package:sign_in_with_apple_platform_interface/sign_in_with_apple_platform_interface.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
 
 import '../both_phones.dart';
 import '../fake_accounts.dart';
@@ -104,7 +104,7 @@ void main() {
 
     Future<void> tryAgain() async {
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byType(GoBack));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Sign in'));
       await tester.tap(find.text('Sign in'));

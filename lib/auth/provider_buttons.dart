@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart'
     show AppleLogoPainter;
 
+import '../core/parts/buttons.dart';
+import '../core/parts/wait.dart';
 import '../core/problem_text.dart';
 import '../core/replace_screen.dart';
 import '../l10n/texts.dart';
@@ -66,44 +68,38 @@ class _ProviderButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final (background, border, letters) = switch (provider) {
+    final ButtonColors colors = switch (provider) {
       AccountProvider.google when isLight => (
-        Colors.white,
-        const Color(0xFF747775),
-        const Color(0xFF1F1F1F),
+        background: Colors.white,
+        border: const Color(0xFF747775),
+        letters: const Color(0xFF1F1F1F),
       ),
       AccountProvider.google => (
-        const Color(0xFF131314),
-        const Color(0xFF8E918F),
-        const Color(0xFFE3E3E3),
+        background: const Color(0xFF131314),
+        border: const Color(0xFF8E918F),
+        letters: const Color(0xFFE3E3E3),
       ),
       AccountProvider.apple when isLight => (
-        Colors.black,
-        Colors.black,
-        Colors.white,
+        background: Colors.black,
+        border: Colors.black,
+        letters: Colors.white,
       ),
-      AccountProvider.apple => (Colors.white, Colors.white, Colors.black),
+      AccountProvider.apple => (
+        background: Colors.white,
+        border: Colors.white,
+        letters: Colors.black,
+      ),
     };
     final size = MediaQuery.textScalerOf(context).scale(20);
     return Opacity(
       opacity: onPressed == null && !busy ? 0.5 : 1,
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: background,
-          disabledBackgroundColor: background,
-          foregroundColor: letters,
-          disabledForegroundColor: letters,
-          side: BorderSide(color: border),
-        ),
+      child: OtherButton(
+        colors: colors,
         onPressed: onPressed,
         icon: SizedBox.square(
           dimension: size,
           child: busy
-              ? CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: letters,
-                  semanticsLabel: texts.coreAccessibilityPleaseWait,
-                )
+              ? Wait.small(size: size, color: colors.letters)
               : switch (provider) {
                   AccountProvider.google => Image.asset(
                     'assets/images/google.png',
@@ -112,12 +108,12 @@ class _ProviderButton extends StatelessWidget {
                   AccountProvider.apple => Center(
                     child: CustomPaint(
                       size: Size(size * 25 / 31, size),
-                      painter: AppleLogoPainter(color: letters),
+                      painter: AppleLogoPainter(color: colors.letters),
                     ),
                   ),
                 },
         ),
-        label: Text(texts.authorizationContinueWithProvider(provider.title)),
+        child: Text(texts.authorizationContinueWithProvider(provider.title)),
       ),
     );
   }

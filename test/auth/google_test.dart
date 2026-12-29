@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/boxes.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/settings/app_settings.dart';
 
+import '../both_phones.dart';
 import '../fake_accounts.dart';
 import '../fake_google.dart';
 import '../fake_lms.dart';
@@ -37,7 +39,7 @@ void main() {
   }
 
   Future<void> createAccount(WidgetTester tester) async {
-    final button = find.widgetWithText(FilledButton, 'Create account');
+    final button = find.widgetWithText(MainButton, 'Create account');
     await tester.pumpAndSettle();
     await tester.ensureVisible(button);
     await tester.pump();
@@ -193,15 +195,15 @@ void main() {
     await waitUntil(tester, () => accounts.tokenRequests.isNotEmpty);
 
     // Nothing else can be sent meanwhile.
-    expect(tester.widget<TextField>(field('Password')).enabled, isFalse);
+    expect(tester.widget<TextBox>(field('Password')).enabled, isFalse);
     expect(
       tester
-          .widget<FilledButton>(find.byType(FilledButton).hitTestable())
-          .enabled,
-      isFalse,
+          .widget<MainButton>(find.byType(MainButton).hitTestable())
+          .onPressed,
+      isNull,
     );
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byType(GoBack));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     accounts.holdsTokens!.complete();
@@ -210,7 +212,7 @@ void main() {
     expect(accounts.revoked, ['refresh-1']);
     expect(home, findsNothing);
     expect(find.text('Server connected'), findsOneWidget);
-  });
+  }, variant: bothPhones);
 
   testWidgets('someone new who leaves meanwhile is not taken to sign up', (
     tester,
@@ -221,7 +223,7 @@ void main() {
     await continueWithGoogle(tester);
     await waitUntil(tester, () => accounts.tokenRequests.isNotEmpty);
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byType(GoBack));
     // The screen is still closing when the answer comes.
     await tester.pump();
     accounts.holdsTokens!.complete();
@@ -234,7 +236,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Server connected'), findsOneWidget);
-    expect(find.byType(BackButton), findsNothing);
+    expect(find.byType(GoBack), findsNothing);
   });
 
   testWidgets('nothing of Google stays on the phone', (tester) async {

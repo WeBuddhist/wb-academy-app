@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/parts/page_tabs.dart';
 import 'package:wb_academy/l10n/texts.dart';
 
@@ -40,8 +41,8 @@ Future<void> signIn(
 }) async {
   await tester.enterText(field('Email or username'), username);
   await tester.enterText(field('Password'), password);
-  await tester.ensureVisible(find.widgetWithText(FilledButton, 'Sign in'));
-  await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+  await tester.ensureVisible(find.widgetWithText(MainButton, 'Sign in'));
+  await tester.tap(find.widgetWithText(MainButton, 'Sign in'));
   await tester.pump();
 }
 

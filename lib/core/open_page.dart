@@ -3,17 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/texts.dart';
+import 'parts/ask.dart';
 
 /// Shows the web page at [address] in the phone's browser, on top of the app.
 Future<void> openPage(BuildContext context, Uri address) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final problem = Texts.of(context).coreErrorUnknownError;
   try {
     // An iPhone answers false if the page is closed before it has loaded, which
     // is no problem.
     await launchUrl(address, mode: LaunchMode.inAppBrowserView);
-  } on PlatformException {
+  } on PlatformException catch (error) {
+    // An iPhone also reports a page that doesn't load. The browser is open then,
+    // and says so itself.
+    if (error.code == 'Error') return;
     // Such as a phone without a browser.
-    messenger.showSnackBar(SnackBar(content: Text(problem)));
+    if (context.mounted) tell(context, Texts.of(context).coreErrorUnknownError);
   }
 }

@@ -14,7 +14,18 @@ enum AppIcon {
   about(Icons.info_outline, CupertinoIcons.info_circle),
   logOut(Icons.logout, CupertinoIcons.square_arrow_right),
   chosen(Icons.check, CupertinoIcons.checkmark_alt),
-  leadsOn(Icons.chevron_right, CupertinoIcons.right_chevron);
+  choices(Icons.arrow_drop_down, CupertinoIcons.chevron_up_chevron_down),
+  leadsOn(Icons.chevron_right, CupertinoIcons.right_chevron),
+  back(Icons.arrow_back, CupertinoIcons.back),
+  more(Icons.expand_more, CupertinoIcons.chevron_down),
+  less(Icons.expand_less, CupertinoIcons.chevron_up),
+  show(Icons.visibility_outlined, CupertinoIcons.eye),
+  hide(Icons.visibility_off_outlined, CupertinoIcons.eye_slash),
+  problem(Icons.error_outline, CupertinoIcons.exclamationmark_circle),
+  offline(Icons.cloud_off_outlined, CupertinoIcons.wifi_slash),
+  late(Icons.warning_amber, CupertinoIcons.exclamationmark_triangle),
+  assignment(Icons.assignment_outlined, CupertinoIcons.doc_text),
+  goOn(Icons.play_arrow_rounded, CupertinoIcons.play_fill);
 
   const AppIcon(this.material, this.cupertino);
 

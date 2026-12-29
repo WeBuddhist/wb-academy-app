@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
 import '../core/motion.dart';
+import '../core/parts/app_icon.dart';
+import '../core/parts/buttons.dart';
+import '../core/parts/tab_page.dart';
+import '../core/parts/wait.dart';
 import '../core/problem.dart';
 import '../core/server/server_connection.dart';
-import '../core/small_wait.dart';
-import '../core/parts/tab_page.dart';
 import '../l10n/texts.dart';
 import 'course_card.dart';
 import 'current_course_card.dart';
@@ -83,7 +85,7 @@ class _NoCourses extends StatelessWidget {
           radius: 56,
           backgroundColor: theme.colorScheme.secondaryContainer,
           foregroundColor: theme.colorScheme.onSurfaceVariant,
-          child: const Icon(Icons.school_outlined, size: 56),
+          child: Icon(AppIcon.learn.of(context), size: 56),
         ),
         const SizedBox(height: 24),
         Text(
@@ -118,9 +120,10 @@ class _Trouble extends StatelessWidget {
             spacing: 12,
             children: [
               Icon(
-                problem == ServerFailure.offline
-                    ? Icons.cloud_off_outlined
-                    : Icons.error_outline,
+                (problem == ServerFailure.offline
+                        ? AppIcon.offline
+                        : AppIcon.problem)
+                    .of(context),
                 color: colors.error,
               ),
               Expanded(
@@ -133,12 +136,12 @@ class _Trouble extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: busy ? Text(why) : AnnouncedText(why),
                     ),
-                    TextButton(
+                    LinkButton(
                       onPressed: busy
                           ? null
                           : context.read<LearnCubit>().refresh,
                       child: busy
-                          ? const SmallWait()
+                          ? const Wait.small()
                           : Text(texts.coreViewSnackbarTryAgainBtn),
                     ),
                   ],
