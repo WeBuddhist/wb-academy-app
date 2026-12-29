@@ -129,8 +129,9 @@ A store can pause a rollout, but it can't put the old app back on someone's phon
 | Install Flutter on each developer's computer | Step 0a |
 | Create the sign-in application on staging, and share its client ID | Step 0b |
 | Decide on crash reports and, if we want them, create a Firebase project | Beta |
-| Register the staging app with Google and Apple, and let the server accept it ([how](GOOGLE_AND_APPLE.md)) | Step 1 |
-| Do the same for production | Beta |
+| Register the staging app with Google ([how](GOOGLE_AND_APPLE.md)). Done, and tried with a real account on both platforms | Step 1 |
+| Switch on Apple sign-in for the staging app, let the server accept it, and [try it with a real Apple Account](GOOGLE_AND_APPLE.md#still-to-try) | First TestFlight build |
+| Register the live app with Google and Apple in the same way | Beta |
 | Write the terms of use. Their page is blank on the test site and on the live one, so sign-up links only to the privacy policy and doesn't ask people to agree to anything. Once `honor_code` is set to `required` in the server's `REGISTRATION_EXTRA_FIELDS`, the app shows the server's own sentence | Beta |
 | Decide whether 60 new accounts a week from one internet connection is enough, for example when a whole class joins at school. It is a setting on the server, `REGISTRATION_RATELIMIT` | Beta |
 | Add signing keys and store credentials to GitHub secrets, and keep a safe backup of the Android key | First test build |

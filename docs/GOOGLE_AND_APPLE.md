@@ -44,4 +44,11 @@ An app that offers Google must offer Apple too, or Apple rejects it.
 
 If the server doesn't accept the app, everyone who uses Apple is taken to sign up, even with an account. Creating one then says that their Apple account couldn't be checked.
 
-TestFlight builds are signed on GitHub, in a step that adds Apple's permission by itself. It hasn't run yet, so try the button in the first build that testers get.
+### Still to try
+
+Nobody has signed in with a real Apple Account yet. Do it in the first TestFlight build, after steps 1 and 2 above. That build also tests its own signing: GitHub adds Apple's permission in a separate step, which hasn't run yet.
+
+- An Apple Account goes straight in if staging has an account with the same, confirmed email.
+- Any other opens the sign-up form, with the name and email filled in. After that, signing in again goes straight in.
+- **Hide My Email** opens the sign-up form too, because the server sees a different address.
+- Closing Apple's window leaves the learner on the sign-in page, with no error.
