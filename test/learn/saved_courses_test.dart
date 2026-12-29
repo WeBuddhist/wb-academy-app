@@ -187,11 +187,12 @@ void main() {
     File('${files.path}/support/signed_in').deleteSync();
 
     courses.holds = Completer();
+    final before = courses.asked;
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitUntil(tester, () => home.evaluate().isNotEmpty);
+    // The app looks for courses on the phone before it asks.
+    await waitUntil(tester, () => courses.asked > before);
     await tester.pump(const Duration(seconds: 1));
-    await letRequestsFinish(tester);
     expect(find.text(currentCourse), findsNothing);
 
     courses.holds!.complete();

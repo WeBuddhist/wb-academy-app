@@ -221,11 +221,12 @@ void main() {
     await openSignInScreen(tester);
     accounts.holdsTokens = Completer();
     await signIn(tester);
-    await letRequestsFinish(tester);
+    await waitUntil(tester, () => accounts.tokenRequests.isNotEmpty);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
     accounts.holdsTokens!.complete();
+    await waitUntil(tester, () => accounts.revoked.isNotEmpty);
     await letRequestsFinish(tester);
 
     expect(home, findsNothing);
@@ -238,7 +239,7 @@ void main() {
     await openSignInScreen(tester);
     final late = accounts.holdsTokens = Completer();
     await signIn(tester);
-    await letRequestsFinish(tester);
+    await waitUntil(tester, () => accounts.tokenRequests.isNotEmpty);
     await tester.pageBack();
     await tester.pumpAndSettle();
     accounts.holdsTokens = null;
@@ -248,6 +249,7 @@ void main() {
     await waitForHome(tester);
 
     late.complete();
+    await waitUntil(tester, () => accounts.revoked.isNotEmpty);
     await letRequestsFinish(tester);
     expect(accounts.revoked, ['refresh-1']);
 

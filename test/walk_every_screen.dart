@@ -13,8 +13,8 @@ import 'open_app.dart';
 import 'wait_for.dart';
 
 /// Tests every screen as on an iPhone and as on Android, in every language,
-/// light and dark, on a [screen] of that many points. [check] runs on each of them. Add each new screen to the walk
-/// below.
+/// light and dark, on a [screen] of that many points. [check] runs on each of
+/// them. Add each new screen to the walk below.
 void testEveryScreen(
   String description, {
   required Size screen,

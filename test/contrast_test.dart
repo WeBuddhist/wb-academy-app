@@ -14,7 +14,10 @@ void main() {
     // Large enough that nothing scrolls: text that is half scrolled away can't
     // be measured.
     screen: const Size(1024, 4000),
-    textScale: 1,
+    // Chinese letters are hollow blocks here. In the smallest text, their lines
+    // would be too thin to show their colour. The limits stay those for text of
+    // the ordinary size.
+    textScale: 1.3,
     check: (tester) =>
         expectLater(tester, meetsGuideline(textContrastGuideline)),
   );
