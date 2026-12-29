@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wb_academy/core/database.dart';
 import 'package:wb_academy/core/pictures/picture_store.dart';
 import 'package:wb_academy/core/server/answer_store.dart';
 import 'package:wb_academy/core/server/server_client.dart';
@@ -20,7 +19,7 @@ void main() {
     lms.answer = accounts.answer;
     final client = ServerClient(
       AppSettings.forVersion('staging'),
-      answers: AnswerStore(AppDatabase()),
+      answers: AnswerStore(),
       pictures: PictureStore(),
       language: () => 'en',
     );

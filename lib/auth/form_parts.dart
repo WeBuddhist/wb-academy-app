@@ -6,6 +6,7 @@ import '../core/motion.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/boxes.dart';
 import '../core/parts/buttons.dart';
+import '../core/parts/heading.dart';
 import '../core/parts/wait.dart';
 import '../l10n/texts.dart';
 
@@ -57,8 +58,7 @@ class FormCard extends StatelessWidget {
                   excludeFromSemantics: true,
                 ),
                 const SizedBox(height: 24),
-                Semantics(
-                  header: true,
+                Heading(
                   child: isNews
                       ? AnnouncedText(
                           title,
@@ -166,7 +166,7 @@ class SendButton extends StatelessWidget {
     onPressed: busy ? null : onPressed,
     child: AnimatedSwitcher(
       duration: motion(context, quick),
-      child: busy ? const Wait.small() : Text(label),
+      child: busy ? const Wait() : Text(label),
     ),
   );
 }

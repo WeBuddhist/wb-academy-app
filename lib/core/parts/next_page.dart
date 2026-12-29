@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'bar_text.dart';
 import 'buttons.dart';
+import 'heading.dart';
 import 'look.dart';
 import 'page_sides.dart';
 
@@ -31,7 +32,9 @@ class NextPage extends StatelessWidget {
         appBar: AppBar(
           leading: back,
           title: switch (title) {
-            final title? => Text(title),
+            // The bar says already that this is a heading and names the page. A
+            // whole Heading in it would come between the two.
+            final title? => Semantics(headingLevel: 1, child: Text(title)),
             null => null,
           },
         ),
@@ -44,7 +47,7 @@ class NextPage extends StatelessWidget {
         padding: EdgeInsetsDirectional.zero,
         leading: back,
         middle: switch (title) {
-          final title? => BarText(title, style: style),
+          final title? => Heading(child: BarText(title, style: style)),
           null => null,
         },
         // The bars of the tabs don't move into the next one either.

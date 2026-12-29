@@ -24,14 +24,24 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
 
+  /// How far each page is scrolled.
+  final _places = [ScrollController(), ScrollController()];
+
+  @override
+  void dispose() {
+    for (final place in _places) {
+      place.dispose();
+    }
+    super.dispose();
+  }
+
   /// Goes to [tab] or, if it is open already, back to the top of its page.
   void _open(int tab) {
     if (tab != _tab) return setState(() => _tab = tab);
-    // Shared by all pages. The others are then at the top as well.
-    final pages = PrimaryScrollController.of(context);
-    if (!pages.hasClients) return;
-    if (prefersStillness(context)) return pages.jumpTo(0);
-    unawaited(pages.animateTo(0, duration: gentle, curve: Curves.easeOutCubic));
+    final place = _places[tab];
+    if (!place.hasClients) return;
+    if (prefersStillness(context)) return place.jumpTo(0);
+    unawaited(place.animateTo(0, duration: gentle, curve: Curves.easeOutCubic));
   }
 
   @override
@@ -41,12 +51,19 @@ class _HomeScreenState extends State<HomeScreen> {
       // The tabs float above the page, which leaves room for them at its end.
       extendBody: true,
       // Keeps each page as it was left.
-      body: IndexedStack(
-        index: _tab,
-        children: [
-          const LearnScreen(),
-          ProfileScreen(learner: widget.learner),
-        ],
+      // A keyboard goes through all of the page before the tabs, though they lie
+      // on top of it.
+      body: FocusTraversalGroup(
+        child: IndexedStack(
+          index: _tab,
+          children: [
+            for (final (index, page) in [
+              const LearnScreen(),
+              ProfileScreen(learner: widget.learner),
+            ].indexed)
+              PrimaryScrollController(controller: _places[index], child: page),
+          ],
+        ),
       ),
       bottomNavigationBar: PageTabs(
         open: _tab,

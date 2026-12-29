@@ -2,13 +2,13 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/texts.dart';
 import '../brand.dart';
-import '../motion.dart';
 import 'app_icon.dart';
 import 'cupertino_rows.dart';
+import 'heading.dart';
 import 'look.dart';
 import 'next_page.dart';
+import 'wait.dart';
 
 /// Shows the licences of everything the app is made with. [from] is the name of
 /// the page that leads there.
@@ -108,13 +108,10 @@ class _LicencesPageState extends State<_LicencesPage> {
             SliverPadding(
               padding: sides.copyWith(top: 8),
               sliver: SliverToBoxAdapter(
-                child: Semantics(
-                  label: Texts.of(context).coreAccessibilityPleaseWait,
-                  child: Breathing(
-                    child: SizedBox(
-                      height: 480,
-                      child: DecoratedBox(decoration: card),
-                    ),
+                child: Outline(
+                  child: SizedBox(
+                    height: 480,
+                    child: DecoratedBox(decoration: card),
                   ),
                 ),
               ),
@@ -150,10 +147,7 @@ class _LicencePage extends StatelessWidget {
         SliverPadding(
           padding: sides.copyWith(bottom: 8),
           sliver: SliverToBoxAdapter(
-            child: Semantics(
-              header: true,
-              child: Text(name, style: text.headlineSmall),
-            ),
+            child: Heading(child: Text(name, style: text.headlineSmall)),
           ),
         ),
         SliverPadding(

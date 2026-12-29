@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/core/parts/boxes.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/learn/course_card.dart';
+import 'package:wb_academy/learn/course_picture.dart';
 
 import '../auth/sign_in_steps.dart';
 import '../both_phones.dart';
@@ -49,7 +50,10 @@ void main() {
     ) async {
       await openLearn(tester);
 
-      expect(find.text(currentCourse), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(currentCourse)).dy,
+        lessThan(tester.getTopLeft(find.text('Courses')).dy),
+      );
       expect(find.text('Course Starts Sep 26, 2023'), findsOneWidget);
       expect(find.text('1 of 37 assignments completed'), findsOneWidget);
       expect(find.text('2%'), findsOneWidget);
@@ -88,6 +92,29 @@ void main() {
       await openApp(tester, 'staging');
       await letRequestsFinish(tester);
       expect(find.text('Course Ended Mar 5, 2024'), findsOneWidget);
+    });
+
+    testWidgets('says when it starts if that is still to come', (tester) async {
+      (courses.current!['course']! as Map<String, Object?>)
+        ..['start'] = '2099-03-05T12:00:00Z'
+        ..['end'] = '2100-03-05T12:00:00Z';
+      await openLearn(tester);
+
+      expect(find.text('Course Starts Mar 5, 2099'), findsOneWidget);
+      expect(find.textContaining('Course Ends'), findsNothing);
+    });
+
+    testWidgets('says when it starts in the words of the staff', (
+      tester,
+    ) async {
+      (courses.current!['course']! as Map<String, Object?>)
+        ..['start_type'] = 'string'
+        ..['start_display'] = 'Spring'
+        // What the server says if staff gave words alone.
+        ..['start'] = '2030-01-01T00:00:00Z';
+      await openLearn(tester);
+
+      expect(find.text('Course Starts Spring'), findsOneWidget);
     });
 
     testWidgets('has no date if staff gave it none', (tester) async {
@@ -266,6 +293,50 @@ void main() {
     expect(find.text('2 of 37 assignments completed'), findsOneWidget);
   }, variant: bothPhones);
 
+  /// Leaves the app for another one, and opens it again.
+  void leaveAndComeBack(WidgetTester tester) => [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ].forEach(tester.binding.handleAppLifecycleStateChanged);
+
+  testWidgets('and once more if the app was still asking', (tester) async {
+    await openLearn(tester);
+    courses.holds = Completer();
+    await openApp(tester, 'staging');
+    await waitUntil(tester, () => courses.asked == 2);
+
+    leaveAndComeBack(tester);
+    await tester.pump(const Duration(seconds: 1));
+    expect(courses.asked, 2);
+
+    // The internet from before is gone.
+    courses.trouble = 500;
+    courses.holds!.complete();
+    await waitUntil(tester, () => courses.asked == 3);
+    await letRequestsFinish(tester);
+    expect(courses.asked, 3);
+  });
+
+  testWidgets('coming back to the app asks for the newest courses', (
+    tester,
+  ) async {
+    await openLearn(tester);
+    courses.current!['course_progress'] = {
+      'assignments_completed': 2,
+      'total_assignments_count': 37,
+    };
+
+    leaveAndComeBack(tester);
+    await letRequestsFinish(tester);
+
+    expect(courses.asked, 2);
+    expect(find.text('2 of 37 assignments completed'), findsOneWidget);
+  });
+
   testWidgets('courses show even if they come once the sign-in page is gone', (
     tester,
   ) async {
@@ -283,6 +354,21 @@ void main() {
     courses.holds!.complete();
     await waitFor(tester, 'Resume Course');
     await letRequestsFinish(tester);
+  });
+
+  testWidgets('a wide picture fills its place in the row', (tester) async {
+    courses.picture = widePicture;
+    await openLearn(tester);
+    final place = find.descendant(
+      of: find.byType(CourseCard).first,
+      matching: find.byType(CoursePicture),
+    );
+    expect(
+      tester.getRect(
+        find.descendant(of: place, matching: find.byType(RawImage)),
+      ),
+      tester.getRect(place),
+    );
   });
 
   for (final width in [320.0, 390.0, 430.0]) {

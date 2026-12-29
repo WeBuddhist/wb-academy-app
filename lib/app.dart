@@ -8,7 +8,6 @@ import 'auth/auth_repository.dart';
 import 'auth/phone_accounts.dart';
 import 'auth/sign_in_screen.dart';
 import 'auth/welcome_screen.dart';
-import 'core/database.dart';
 import 'core/licences.dart';
 import 'core/pictures/picture_store.dart';
 import 'core/server/answer_store.dart';
@@ -33,7 +32,7 @@ Future<void> startApp(AppSettings settings) async {
   final pictures = PictureStore();
   final server = ServerClient(
     settings,
-    answers: AnswerStore(AppDatabase()),
+    answers: AnswerStore(),
     pictures: pictures,
     language: () => preferences.state.language.code,
   );

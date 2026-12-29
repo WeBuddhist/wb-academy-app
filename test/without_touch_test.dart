@@ -1,0 +1,348 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
+import 'package:wb_academy/core/parts/next_page.dart';
+import 'package:wb_academy/core/parts/page_tabs.dart';
+import 'package:wb_academy/l10n/texts.dart';
+
+import 'auth/sign_in_steps.dart';
+import 'both_phones.dart';
+import 'fake_accounts.dart';
+import 'fake_courses.dart';
+import 'fake_lms.dart';
+import 'open_app.dart';
+import 'voice_over.dart';
+import 'wait_for.dart';
+
+/// For someone who uses the app with a screen reader or a keyboard.
+void main() {
+  late FakeAccounts accounts;
+  late FakeCourses courses;
+
+  setUp(() async {
+    useNewPhone();
+    accounts = FakeAccounts();
+    courses = accounts.courses;
+    (await FakeLms.start()).answer = accounts.answer;
+  });
+
+  /// Signs in and opens the Learn tab, on a [screen] of that many points.
+  Future<void> openLearn(
+    WidgetTester tester, {
+    Size screen = const Size(390, 1200),
+  }) async {
+    tester.view.physicalSize = screen;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openSignInScreen(tester);
+    await signIn(tester);
+    await waitForHome(tester);
+    await tester.tap(tabs.first);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  group('a screen reader', () {
+    void expectHeading(WidgetTester tester, Finder title, {int level = 1}) =>
+        expect(
+          tester.getSemantics(title).getSemanticsData().headingLevel,
+          level,
+          reason: '$title',
+        );
+
+    testWidgets('can jump to the title of each page', (tester) async {
+      tester.view.physicalSize = const Size(390, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openApp(tester, 'staging');
+      await waitFor(tester, 'Server connected');
+      expectHeading(tester, find.textContaining('Buddhist studies'));
+      await tester.tap(find.text('Create account'));
+      await waitFor(tester, 'Full Name');
+      await tester.pumpAndSettle();
+      expectHeading(tester, find.text('Create account').first);
+
+      await openLearn(tester);
+      expectHeading(tester, find.text('Learn').first);
+      expectHeading(tester, find.text('Courses'), level: 2);
+      await tap(tester, find.text(currentCourse));
+      expectHeading(tester, find.text(currentCourse));
+      await tap(tester, find.byType(GoBack));
+
+      await tap(tester, tabs.last);
+      expectHeading(tester, find.text('Profile').first);
+      await tap(tester, find.text('Theme'));
+      expectHeading(tester, find.text('Theme').last);
+    }, variant: bothPhones);
+
+    testWidgets('of an Android phone is told which page opens', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: Texts.localizationsDelegates,
+          home: NextPage(from: 'Learn', title: 'Page', slivers: (_) => []),
+        ),
+      );
+      final title = find.text('Page');
+      expect(
+        tester.getSemantics(title),
+        isSemantics(label: 'Page', namesRoute: true),
+      );
+      expectHeading(tester, title);
+    });
+
+    testWidgets('of an Android phone says each time that it failed', (
+      tester,
+    ) async {
+      useTalkBack(tester);
+      courses.trouble = 500;
+      await openLearn(tester);
+      const problem = 'Something went wrong';
+      final first = tester.getSemantics(find.text(problem));
+      expect(first, isSemantics(label: problem, isLiveRegion: true));
+
+      await tester.tap(find.text('Try Again'));
+      await tester.pump();
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+      // It says only what is new to it.
+      final second = tester.getSemantics(find.text(problem));
+      expect(second, isSemantics(label: problem, isLiveRegion: true));
+      expect(second.id, isNot(first.id));
+    });
+
+    testWidgets('says that a course can be pressed', (tester) async {
+      await openLearn(tester);
+      expect(
+        tester.getSemantics(find.text('The Way of Bodhisattva')),
+        isSemantics(
+          label: 'The Way of Bodhisattva',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.text(currentCourse)),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+    }, variant: bothPhones);
+
+    testWidgets('finds nothing without a name on a wide screen', (
+      tester,
+    ) async {
+      courses.current!['course_progress'] = {
+        'assignments_completed': 0,
+        'total_assignments_count': 0,
+      };
+      await openLearn(tester, screen: const Size(1180, 820));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    }, variant: bothPhones);
+
+    testWidgets('says how far the learner is on a wide screen too', (
+      tester,
+    ) async {
+      await openLearn(tester, screen: const Size(1180, 820));
+      expect(
+        find.semantics.byLabel(RegExp('1 of 37 assignments completed')),
+        findsOne,
+      );
+    }, variant: bothPhones);
+
+    testWidgets('of an iPhone is told once what went wrong', (tester) async {
+      useVoiceOver(tester);
+      await openSignInScreen(tester);
+      await signIn(tester, password: 'wrong');
+      const mistake = 'Wrong email, username or password';
+      await waitFor(tester, mistake);
+      await tester.pumpAndSettle();
+      expect(announced(tester), [mistake]);
+      // The iPhone would say this one by itself.
+      expect(
+        tester.getSemantics(find.text(mistake)),
+        isSemantics(isLiveRegion: false),
+      );
+    }, variant: onIPhone);
+
+    testWidgets('says nothing about a page that is not open', (tester) async {
+      useVoiceOver(tester);
+      await openLearn(tester);
+      for (final leave in [tabs.last, find.text(currentCourse)]) {
+        courses
+          ..holds = Completer()
+          ..trouble = 500;
+        final asked = courses.asked;
+        await openApp(tester, 'staging');
+        await waitFor(tester, currentCourse);
+        await waitUntil(tester, () => courses.asked > asked);
+        await tap(tester, leave);
+        announced(tester);
+
+        courses.holds!.complete();
+        await letRequestsFinish(tester);
+        await tester.pumpAndSettle();
+        expect(announced(tester), isEmpty);
+      }
+    }, variant: onIPhone);
+
+    testWidgets('of an iPhone is told that a sheet has opened', (tester) async {
+      await openLearn(tester);
+      await tap(tester, tabs.last);
+      await tap(tester, find.text('Theme'));
+      final title = tester.getSemantics(find.text('Theme').last);
+      expect(title, isSemantics(label: 'Theme', namesRoute: true));
+      var around = title.parent;
+      while (around != null &&
+          !around.getSemanticsData().flagsCollection.scopesRoute) {
+        around = around.parent;
+      }
+      expect(around, isNotNull);
+    }, variant: onIPhone);
+  });
+
+  group('a keyboard', () {
+    /// Goes on to the next thing to press until [found], and presses it.
+    Future<void> pressWithKeyboard(
+      WidgetTester tester,
+      bool Function(FocusNode focus) found,
+    ) async {
+      for (var step = 0; step < 30; step++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        if (found(FocusManager.instance.primaryFocus!)) break;
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+    }
+
+    /// Whether what has the focus is, or is in, the thing with that [text].
+    bool Function(FocusNode) isAt(String text) =>
+        (focus) => find
+            .descendant(
+              of: find.byElementPredicate((it) => it == focus.context),
+              matching: find.text(text),
+            )
+            .evaluate()
+            .isNotEmpty;
+
+    testWidgets('leads to the tabs, the settings and their choices', (
+      tester,
+    ) async {
+      await openLearn(tester);
+      await pressWithKeyboard(tester, isAt('Profile'));
+      expect(find.text('Log out'), findsOneWidget);
+      await pressWithKeyboard(tester, isAt('Theme'));
+      await pressWithKeyboard(tester, isAt('Dark'));
+      expect(find.text('Dark'), findsOneWidget);
+      expect(find.text('Light'), findsNothing);
+    }, variant: bothPhones);
+
+    testWidgets('leads to the answers of an alert', (tester) async {
+      await openLearn(tester);
+      await tap(tester, tabs.last);
+      await pressWithKeyboard(tester, isAt('Log out'));
+      expect(find.text('Cancel'), findsOneWidget);
+      await pressWithKeyboard(tester, isAt('Cancel'));
+      expect(find.text('Cancel'), findsNothing);
+      expect(find.text('Log out'), findsOneWidget);
+    }, variant: bothPhones);
+
+    testWidgets('leads through the whole page before the tabs', (tester) async {
+      await openLearn(tester, screen: const Size(375, 667));
+      Future<bool> comesTo(String text) async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        return isAt(text)(FocusManager.instance.primaryFocus!);
+      }
+
+      var steps = 0;
+      while (!await comesTo('Resume Course')) {
+        expect(++steps, lessThan(10));
+      }
+      expect(await comesTo('The Way of Bodhisattva'), isTrue);
+    }, variant: bothPhones);
+
+    testWidgets('leads to a course, with a line around it', (tester) async {
+      await openLearn(tester);
+      for (final name in [currentCourse, 'The Way of Bodhisattva']) {
+        while (true) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          if (isAt(name)(FocusManager.instance.primaryFocus!)) break;
+        }
+        final line = find.ancestor(
+          of: find.text(name),
+          matching: find.byWidgetPredicate(
+            (it) =>
+                it is DecoratedBox &&
+                it.position == DecorationPosition.foreground &&
+                it.decoration is ShapeDecoration &&
+                ((it.decoration as ShapeDecoration).shape as OutlinedBorder)
+                        .side
+                        .width ==
+                    3,
+          ),
+        );
+        expect(line, findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.byType(NextPage), findsOneWidget);
+        await tap(tester, find.byType(GoBack));
+      }
+    }, variant: bothPhones);
+
+    testWidgets('leads to the current course only once', (tester) async {
+      await openLearn(tester, screen: const Size(1180, 820));
+      for (var step = 0; step < 12; step++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        // Beside its name, on the half with the picture.
+        final focus = FocusManager.instance.primaryFocus!;
+        expect(isAt('1 of 37 assignments completed')(focus), isFalse);
+      }
+    }, variant: bothPhones);
+  });
+
+  for (final (how, move) in [
+    (
+      'a screen reader',
+      (WidgetTester tester) async {
+        tester.renderObject(find.text('Log out')).showOnScreen();
+      },
+    ),
+    (
+      'a keyboard',
+      (WidgetTester tester) async {
+        final row = find.text('Log out');
+        for (var step = 0; step < 30; step++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          final at = find.byElementPredicate(
+            (it) => it == FocusManager.instance.primaryFocus!.context,
+          );
+          if (find.descendant(of: at, matching: row).evaluate().isNotEmpty) {
+            return;
+          }
+        }
+        fail('The keyboard never got there');
+      },
+    ),
+  ]) {
+    testWidgets('what $how moves to stays clear of the tabs', (tester) async {
+      await openLearn(tester, screen: const Size(390, 600));
+      await tap(tester, tabs.last);
+      final row = find.text('Log out');
+      final bar = tester.getTopLeft(find.byType(PageTabs)).dy;
+      expect(tester.getBottomLeft(row).dy, greaterThan(bar));
+
+      await move(tester);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(row).dy, lessThanOrEqualTo(bar));
+    }, variant: bothPhones);
+  }
+}

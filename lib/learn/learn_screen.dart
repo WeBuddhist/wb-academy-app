@@ -7,6 +7,7 @@ import '../core/announce.dart';
 import '../core/motion.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/buttons.dart';
+import '../core/parts/heading.dart';
 import '../core/parts/tab_page.dart';
 import '../core/parts/wait.dart';
 import '../core/problem.dart';
@@ -18,8 +19,31 @@ import 'learn_cubit.dart';
 import 'my_courses.dart';
 
 /// The Learn tab: the learner's courses.
-class LearnScreen extends StatelessWidget {
+class LearnScreen extends StatefulWidget {
   const LearnScreen({super.key});
+
+  @override
+  State<LearnScreen> createState() => _LearnScreenState();
+}
+
+class _LearnScreenState extends State<LearnScreen> {
+  /// Asks again when the learner comes back to the app. Since they left, they may
+  /// have done something on the website, and what was due tomorrow may be late.
+  late final AppLifecycleListener _comesBack;
+
+  @override
+  void initState() {
+    super.initState();
+    _comesBack = AppLifecycleListener(
+      onShow: context.read<LearnCubit>().comeBack,
+    );
+  }
+
+  @override
+  void dispose() {
+    _comesBack.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,8 +79,7 @@ class LearnScreen extends StatelessWidget {
           if (courses != null && courses.others.isNotEmpty) ...[
             part(
               32,
-              Semantics(
-                header: true,
+              Heading.ofPart(
                 child: Text(
                   texts.dashboardHeaderCourses,
                   style: Theme.of(context).textTheme.titleLarge,
@@ -114,6 +137,8 @@ class _Trouble extends StatelessWidget {
     final why = problem.explain(texts);
     return Appear(
       child: Card(
+        // Android says only what is new to it, and the card stays the same.
+        semanticContainer: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
           child: Row(
@@ -141,7 +166,7 @@ class _Trouble extends StatelessWidget {
                           ? null
                           : context.read<LearnCubit>().refresh,
                       child: busy
-                          ? const Wait.small()
+                          ? const Wait()
                           : Text(texts.coreViewSnackbarTryAgainBtn),
                     ),
                   ],

@@ -58,7 +58,7 @@ class OtherButton extends StatelessWidget {
     final colors = this.colors;
     return _WideCupertinoButton(
       // An iPhone has no outlines, so the button must differ from what is behind.
-      // The app's own are only used on the parchment, never on a white card.
+      // The app's own are never used on a white card.
       background:
           colors?.background ??
           switch (app.brightness) {

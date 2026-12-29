@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/parts/app_icon.dart';
 import '../core/parts/buttons.dart';
+import '../core/parts/heading.dart';
 import '../core/settings/app_settings.dart';
 import '../core/settings/choose_language.dart';
 import '../core/settings/preferences_cubit.dart';
@@ -73,9 +74,11 @@ class WelcomeScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 32),
-          Text(
-            texts.authorizationStartupInfoMessage,
-            style: text.headlineLarge,
+          Heading(
+            child: Text(
+              texts.authorizationStartupInfoMessage,
+              style: text.headlineLarge,
+            ),
           ),
         ],
       ),

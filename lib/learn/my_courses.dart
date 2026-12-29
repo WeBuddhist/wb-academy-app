@@ -5,6 +5,7 @@ class Course {
     required this.name,
     required this.picture,
     required this.starts,
+    required this.startsInWords,
     required this.ends,
   });
 
@@ -21,6 +22,9 @@ class Course {
             : server.resolve(picture),
         // Without a start, the server still sends one, far in the future.
         starts: json['start_type'] == 'empty' ? null : _date(json['start']),
+        startsInWords: json['start_type'] == 'string'
+            ? _text(json['start_display'])
+            : null,
         ends: _date(json['end']),
       );
     }
@@ -33,6 +37,10 @@ class Course {
 
   /// Null if staff haven't said when.
   final DateTime? starts;
+
+  /// What staff want to say instead of the date, such as "Spring". [starts] can
+  /// then be far in the future too.
+  final String? startsInWords;
   final DateTime? ends;
 }
 

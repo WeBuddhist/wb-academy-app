@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
 import 'app_icon.dart';
+import 'keyboard_press.dart';
 
 /// Rows that belong together, in one white block, as in the iPhone's settings.
 class CupertinoRows extends StatelessWidget {
@@ -56,7 +57,7 @@ class CupertinoRow extends StatelessWidget {
   static const space = 24.0;
 
   /// With larger text than this, [value] doesn't fit beside [title].
-  static const _largestBeside = 1.3;
+  static const largestBeside = 1.3;
 
   final Widget title;
   final AppIcon? icon;
@@ -81,7 +82,7 @@ class CupertinoRow extends StatelessWidget {
     final style = CupertinoTheme.of(context).textTheme.textStyle;
     final beside =
         !valueBelow &&
-        MediaQuery.textScalerOf(context).scale(1) <= _largestBeside;
+        MediaQuery.textScalerOf(context).scale(1) <= largestBeside;
     final value = switch (this.value) {
       final value? => WholeText(
         style: style.copyWith(color: colors.onSurfaceVariant),
@@ -93,46 +94,53 @@ class CupertinoRow extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: chosen,
-        child: CupertinoListTile(
-          padding: const EdgeInsets.symmetric(
-            horizontal: _side,
-            vertical: space / 2,
+        child: KeyboardPress(
+          onPress: onTap,
+          // As the block's own, which would cut off square ones.
+          shape: const RoundedSuperellipseBorder(
+            borderRadius: Brand.cardCorners,
           ),
-          leadingSize: _iconSize,
-          leadingToTitle: _iconToTitle,
-          leading: switch (icon) {
-            final icon? => Icon(icon.of(context), color: colors.secondary),
-            null => null,
-          },
-          title: risky
-              ? WholeText(
-                  style: style.copyWith(color: colors.error),
-                  align: TextAlign.center,
-                  child: title,
-                )
-              : WholeText(style: style, child: title),
-          subtitle: beside ? null : value,
-          additionalInfo: beside && value != null
-              ? ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.widthOf(context) * 0.45,
-                  ),
-                  child: value,
-                )
-              : null,
-          trailing: switch (trailing) {
-            final trailing? => Icon(
-              trailing.of(context),
-              size: trailing == AppIcon.leadsOn ? 17 : 24,
-              color: trailing == AppIcon.leadsOn
-                  ? colors.outline
-                  : colors.secondary,
+          child: CupertinoListTile(
+            padding: const EdgeInsets.symmetric(
+              horizontal: _side,
+              vertical: space / 2,
             ),
-            null => null,
-          },
-          backgroundColorActivated: colors.surfaceDim,
-          // Stays coloured until what it opened is closed.
-          onTap: onTap,
+            leadingSize: _iconSize,
+            leadingToTitle: _iconToTitle,
+            leading: switch (icon) {
+              final icon? => Icon(icon.of(context), color: colors.secondary),
+              null => null,
+            },
+            title: risky
+                ? WholeText(
+                    style: style.copyWith(color: colors.error),
+                    align: TextAlign.center,
+                    child: title,
+                  )
+                : WholeText(style: style, child: title),
+            subtitle: beside ? null : value,
+            additionalInfo: beside && value != null
+                ? ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.widthOf(context) * 0.45,
+                    ),
+                    child: value,
+                  )
+                : null,
+            trailing: switch (trailing) {
+              final trailing? => Icon(
+                trailing.of(context),
+                size: trailing == AppIcon.leadsOn ? 17 : 24,
+                color: trailing == AppIcon.leadsOn
+                    ? colors.outline
+                    : colors.secondary,
+              ),
+              null => null,
+            },
+            backgroundColorActivated: colors.surfaceDim,
+            // Stays coloured until what it opened is closed.
+            onTap: onTap,
+          ),
         ),
       ),
     );

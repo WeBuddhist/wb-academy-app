@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/brand.dart';
 import '../core/motion.dart';
+import '../core/parts/keyboard_press.dart';
 import '../core/theme.dart';
 import '../course/course_screen.dart';
 import 'course_picture.dart';
@@ -13,25 +15,38 @@ class CourseCard extends StatelessWidget {
   final Course course;
 
   @override
-  Widget build(BuildContext context) => GivesWay(
-    builder: (onPress) => Card(
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(CourseScreen.route(course)),
-        onHighlightChanged: onPress,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CoursePicture(course),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(
-                course.name,
-                style: Theme.of(context).textTheme.titleSmall!.forNames,
+  Widget build(BuildContext context) {
+    void open() => Navigator.of(context).push(CourseScreen.route(course));
+    return GivesWay(
+      builder: (onPress) => Card(
+        child: Semantics(
+          button: true,
+          child: KeyboardPress(
+            onPress: open,
+            shape: const RoundedRectangleBorder(
+              borderRadius: Brand.cardCorners,
+            ),
+            child: InkWell(
+              onTap: open,
+              onHighlightChanged: onPress,
+              canRequestFocus: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CoursePicture(course),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      course.name,
+                      style: Theme.of(context).textTheme.titleSmall!.forNames,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

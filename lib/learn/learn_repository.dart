@@ -1,5 +1,4 @@
 import '../core/server/server_client.dart';
-import '../core/server/server_connection.dart';
 import 'my_courses.dart';
 
 /// Knows the courses of the learner called [username].
@@ -21,8 +20,7 @@ class LearnRepository {
   Future<MyCourses?> kept() async => _read(await _server.kept(_path));
 
   /// Asks the server. Throws a `Problem` if it doesn't work.
-  Future<MyCourses> newest() async =>
-      _read(await _server.getAndKeep(_path)) ?? (throw ServerFailure.other);
+  Future<MyCourses> newest() => _server.getAndKeep(_path, read: _read);
 
   MyCourses? _read(Object? json) =>
       MyCourses.fromJson(json, server: _server.address);

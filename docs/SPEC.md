@@ -225,9 +225,9 @@ Learners sign in once after updating, download their videos again, and carry on.
 ### Data on the device
 
 - One SQLite database, through Drift, holds courses, course structure, dates, progress, downloads, video positions and unsent work.
-- The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows.
-- Pictures of courses are in the phone's cache folder, and are asked for again after a week.
-- Logging out deletes the answers and the pictures, and so does the next sign-in. An answer or picture that arrives after logging out is thrown away. If the database is damaged, the app does without it until the next sign-in begins a new one.
+- The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows. An answer the app can't read doesn't replace the one it has. The Learn tab also asks again each time the learner comes back to the app.
+- Pictures of courses are in the phone's cache folder. A picture older than a week still shows at once, while the app asks for it again.
+- Logging out deletes the answers and the pictures, and so does the next sign-in. An answer or picture that arrives after logging out is thrown away. If the database is damaged, the app does without it until the learner logs out or signs in, which begins a new one.
 - The design leaves room for offline text and problem lessons, so adding them needs no restructuring.
 
 ### Server contracts
@@ -265,9 +265,11 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 - Page titles, the way back, buttons, boxes to type in, switches, lists of settings, sheets and alerts look as people know them from their phone: Apple's style on an iPhone, Google's on Android. What they say and do is the same.
 - Colours and fonts are the website's, copied by hand from its brand package. Only the values are copied, because the package has a different licence. The website has no dark colours, so the dark ones are ours, made from its browns.
 - Cards are the website's too: white, with a fine border, soft corners and a light shadow. They lie on parchment, where the website has white, so that they stand out on a small screen.
-- Something late is red and has an icon, because not everyone sees the colour. Each page has one saffron button, for what most people come to do.
+- Something late is red and has an icon, because not everyone sees the colour. Each page has at most one saffron button, for what most people come to do.
 - DM Sans, the website's font for ordinary text, has no Vietnamese letters, so Vietnamese uses the phone's own font there.
 - Light, dark or the same as the phone, which is what it starts with.
+- Everything can also be reached with a keyboard, as many iPads have, and a line or another colour shows where it is. What a keyboard or a screen reader moves to stops above the bar with the tabs, not behind it.
+- The title of each page is a heading, so someone with a screen reader can jump to it. Only Android's licences are without, because that page is Flutter's own.
 - The name of a field stands above it, not inside as on the website. Inside, Flutter gives it one line, which cuts off long names in large text.
 
 ### Settings, crash reports and releases
@@ -313,7 +315,7 @@ A fake can't prove that a real lesson page or video works. Before each test buil
 
 ### Tested on its own
 
-The small script that detects completion runs inside a web page, so it has its own tests. `make pull_translations` isn't part of the app, so it is tested against a small made-up translations repository.
+The small script that detects completion runs inside a web page, so it has its own tests. `make pull_translations` isn't part of the app, so it is tested against a small made-up translations repository. The server client has a small test of its own too: when several requests need a new token at once, they share one renewal. On a screen they only meet by chance.
 
 ### Prior art
 

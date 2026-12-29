@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
+import '../core/brand.dart';
+import '../core/motion.dart';
 import '../core/open_page.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/boxes.dart';
@@ -76,7 +78,41 @@ class SignUpScreen extends StatelessWidget {
               child: Text(texts.coreViewSnackbarTryAgainBtn),
             ),
           ] else
-            const Center(child: Wait()),
+            const _FormOutline(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where the first questions will be.
+class _FormOutline extends StatelessWidget {
+  const _FormOutline();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceDim;
+    Widget block(double width, double height) => FractionallySizedBox(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: width,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: Brand.controlCorners,
+        ),
+      ),
+    );
+    return Outline(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final label in [0.3, 0.45, 0.35]) ...[
+            block(label, 14),
+            const SizedBox(height: 8),
+            block(1, 48),
+            const SizedBox(height: 20),
+          ],
         ],
       ),
     );
@@ -155,7 +191,7 @@ class _FormState extends State<_Form> {
       Scrollable.ensureVisible(
         place,
         alignment: 0.1,
-        duration: const Duration(milliseconds: 300),
+        duration: motion(place, gentle),
       );
     });
   }

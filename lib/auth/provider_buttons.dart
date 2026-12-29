@@ -99,7 +99,7 @@ class _ProviderButton extends StatelessWidget {
         icon: SizedBox.square(
           dimension: size,
           child: busy
-              ? Wait.small(size: size, color: colors.letters)
+              ? Wait(size: size, color: colors.letters)
               : switch (provider) {
                   AccountProvider.google => Image.asset(
                     'assets/images/google.png',

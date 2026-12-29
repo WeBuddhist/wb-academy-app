@@ -40,7 +40,7 @@ class ServerPicture extends ImageProvider<ServerPicture> {
               TargetImageSize(width: width > _widest ? _widest : null),
         );
       } on Exception {
-        // Not a picture, such as the sign-in page of a hotel's Wi-Fi.
+        // Not a picture, or a damaged one.
         await _store.delete(address);
         rethrow;
       }

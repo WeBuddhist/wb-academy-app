@@ -2,6 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/texts.dart';
+import '../brand.dart';
+import 'keyboard_press.dart';
 import 'look.dart';
 
 /// Asks [question] before doing something someone could regret. Answers whether
@@ -47,19 +49,15 @@ void tell(BuildContext context, String problem) {
         .showSnackBar(SnackBar(content: Text(problem)));
     return;
   }
-  final ThemeData(:colorScheme, :textTheme) = Theme.of(context);
+  final textTheme = Theme.of(context).textTheme;
   showCupertinoDialog<void>(
     context: context,
     builder: (context) => CupertinoAlertDialog(
       content: Text(problem, style: textTheme.bodyLarge),
       actions: [
-        CupertinoDialogAction(
-          isDefaultAction: true,
-          textStyle: textTheme.bodyLarge!.copyWith(
-            color: colorScheme.secondary,
-          ),
+        _Answer(
+          MaterialLocalizations.of(context).okButtonLabel,
           onPressed: () => Navigator.pop(context),
-          child: Text(MaterialLocalizations.of(context).okButtonLabel),
         ),
       ],
     ),
@@ -76,27 +74,49 @@ class _CupertinoQuestion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData(:colorScheme, :textTheme) = Theme.of(context);
     // Cupertino's alert takes the colours of the app, but not its fonts.
-    TextStyle action(Color color) =>
-        textTheme.bodyLarge!.copyWith(color: color);
+    final textTheme = Theme.of(context).textTheme;
     return CupertinoAlertDialog(
       title: Text(title, style: textTheme.titleMedium),
       content: Text(question, style: textTheme.bodyMedium),
       actions: [
-        CupertinoDialogAction(
-          isDefaultAction: true,
-          textStyle: action(colorScheme.secondary),
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(cancel),
-        ),
-        CupertinoDialogAction(
-          isDestructiveAction: true,
-          textStyle: action(colorScheme.error),
+        _Answer(cancel, onPressed: () => Navigator.pop(context, false)),
+        _Answer(
+          yes,
+          risky: true,
           onPressed: () => Navigator.pop(context, true),
-          child: Text(yes),
         ),
       ],
+    );
+  }
+}
+
+/// A button below an iPhone's alert.
+class _Answer extends StatelessWidget {
+  const _Answer(this.label, {required this.onPressed, this.risky = false});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  /// Whether someone could regret it.
+  final bool risky;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData(:colorScheme, :textTheme) = Theme.of(context);
+    return KeyboardPress(
+      onPress: onPressed,
+      // The alert would cut off square ones.
+      shape: const RoundedSuperellipseBorder(borderRadius: Brand.cardCorners),
+      child: CupertinoDialogAction(
+        isDefaultAction: !risky,
+        isDestructiveAction: risky,
+        textStyle: textTheme.bodyLarge!.copyWith(
+          color: risky ? colorScheme.error : colorScheme.secondary,
+        ),
+        onPressed: onPressed,
+        child: Text(label),
+      ),
     );
   }
 }

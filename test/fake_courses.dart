@@ -9,6 +9,13 @@ import 'courses/my_courses.dart';
 /// The name of the course the learner is busy with.
 const currentCourse = 'བྱིས་སྒྲུང་ཚད་ལྡན་འབྲི་སྟངས།';
 
+/// A picture for [FakeCourses.picture] that is 36 wide and 12 high. The app has
+/// none of that size itself.
+final widePicture = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAACQAAAAMCAIAAACFnYiUAAAAG0lEQVR42mOI'
+  '0uCiG2IYtWzUslHLRi0bGpYBADsA7EHdu8KVAAAAAElFTkSuQmCC',
+);
+
 /// The part of Open edX that knows which courses a learner joined. It begins
 /// with what staging answered on 29 December 2026: a course that was begun, and
 /// three others.
@@ -43,6 +50,9 @@ class FakeCourses {
 
   /// Holds back the pictures until it completes.
   Completer<void>? holdsPictures;
+
+  /// What every picture is. The logo, if none is given.
+  Uint8List? picture;
 
   /// How often the app asked for the courses.
   int asked = 0;
@@ -81,10 +91,10 @@ class FakeCourses {
   Future<void> answerPicture(HttpRequest request) async {
     picturesAsked.add(request.uri.path);
     await holdsPictures?.future;
-    final picture = await rootBundle.load('assets/images/logo.png');
+    final logo = await rootBundle.load('assets/images/logo.png');
     request.response
       ..headers.contentType = ContentType('image', 'png')
-      ..add(picture.buffer.asUint8List());
+      ..add(picture ?? logo.buffer.asUint8List());
     await request.response.close();
   }
 }

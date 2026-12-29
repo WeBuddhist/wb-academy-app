@@ -13,13 +13,19 @@ import 'fake_accounts.dart';
 import 'fake_courses.dart';
 import 'fake_lms.dart';
 import 'open_app.dart';
+import 'real_fonts.dart';
 import 'wait_for.dart';
 
 /// What only an iPhone has, see docs/adr/0004.
 void main() {
+  late FakeAccounts accounts;
+
+  setUpAll(loadRealFonts);
+
   setUp(() async {
     useNewPhone();
-    (await FakeLms.start()).answer = FakeAccounts().answer;
+    accounts = FakeAccounts();
+    (await FakeLms.start()).answer = accounts.answer;
   });
 
   Future<void> openProfile(WidgetTester tester) async {
@@ -41,8 +47,9 @@ void main() {
     expect(find.text('Same as phone'), findsOneWidget);
   }
 
-  /// Nothing on the screen now is a part that Google's phones have.
-  void expectNothingFromAndroid() {
+  /// Nothing on the screen now is a part that Google's phones have. The cards of
+  /// courses are ours, and the same on both.
+  void expectNothingFromAndroid({bool hasCourses = false}) {
     final fromAndroid = find.byWidgetPredicate(
       (it) =>
           it is AppBar ||
@@ -57,7 +64,8 @@ void main() {
           it is BottomSheet ||
           it is SnackBar ||
           it is CircularProgressIndicator ||
-          it is InkResponse,
+          it is RefreshIndicator ||
+          (it is InkResponse && !hasCourses),
       description: 'parts from Android',
     );
     expect(fromAndroid, findsNothing);
@@ -69,6 +77,25 @@ void main() {
     await openThemes(tester);
     expect(find.byType(CupertinoListSection), findsWidgets);
     expectNothingFromAndroid();
+  }, variant: onIPhone);
+
+  testWidgets('Learn has none of Google\'s parts', (tester) async {
+    accounts.courses.current!['course_assignments'] = {
+      'past_assignments': [
+        {
+          'title': 'Homework',
+          'date': '2024-03-05T12:00:00Z',
+          'complete': false,
+        },
+      ],
+      'future_assignments': <Object?>[],
+    };
+    await openProfile(tester);
+    await tester.tap(tabs.first);
+    await tester.pumpAndSettle();
+    expect(find.text('Homework'), findsOneWidget);
+    expect(find.byType(CupertinoListTile), findsOneWidget);
+    expectNothingFromAndroid(hasCourses: true);
   }, variant: onIPhone);
 
   testWidgets('the pages before sign-in have none of Google\'s parts', (
@@ -146,6 +173,23 @@ void main() {
     await tester.tapAt(const Offset(200, 100));
     await tester.pumpAndSettle();
     expectClosedWithoutChoosing();
+  }, variant: onIPhone);
+
+  testWidgets('a sheet shows every choice in the largest text', (tester) async {
+    await openProfile(tester);
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 62, bottom: 34);
+    tester.view.viewPadding = const FakeViewPadding(top: 62, bottom: 34);
+    tester.platformDispatcher.textScaleFactorTestValue = 53 / 17;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    final row = find.text('Theme');
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(find.text('Dark')).dy, lessThan(874 - 34));
   }, variant: onIPhone);
 
   testWidgets('a sheet has a button to close it', (tester) async {

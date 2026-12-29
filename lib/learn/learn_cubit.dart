@@ -39,6 +39,13 @@ class LearnCubit extends Cubit<LearnState> {
   Future<void> refresh() =>
       _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
+  /// Asks for the newest courses when the learner comes back to the app. If the
+  /// app is asking already, it asks once more: that answer may be from before.
+  Future<void> comeBack() async {
+    await _refreshing;
+    if (!isClosed) await refresh();
+  }
+
   Future<void> _refresh() async {
     emit(
       LearnState(courses: state.courses, busy: true, problem: state.problem),

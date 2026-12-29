@@ -1,5 +1,7 @@
 # How can the iPhone app look like an iPhone app?
 
+What we decided afterwards is in [ADR 0004](../adr/0004-cupertino-on-iphone-material-on-android.md). This page is what we knew before, so "today" means then.
+
 Researched 29 December 2026, from Flutter's and Apple's own docs, source code and licences. **We ran nothing:** no build, no simulator, no phone. **(measured)** means we calculated it from our own files. **(inferred)** means we concluded it and did not read it anywhere.
 
 Three words to know:
@@ -41,10 +43,10 @@ Four things to know before saying yes:
 | Our part | iPhone | Android | Where it is used today |
 |---|---|---|---|
 | Tab bar | `CupertinoTabBar` | `NavigationBar` | [home_screen.dart](../../lib/home/home_screen.dart) |
-| Page with a large title | Large title that shrinks into the bar | As now | [tab_page.dart](../../lib/core/tab_page.dart) |
+| Page with a large title | Large title that shrinks into the bar | As now | [tab_page.dart](../../lib/core/parts/tab_page.dart) |
 | Page with a back button | `CupertinoNavigationBar` | `AppBar` | [course_screen.dart](../../lib/course/course_screen.dart), [signed_out_page.dart](../../lib/auth/signed_out_page.dart) |
 | List with rows | `CupertinoListSection.insetGrouped` | `Card` with `ListTile` | [profile_screen.dart](../../lib/profile/profile_screen.dart), [current_course_card.dart](../../lib/learn/current_course_card.dart) |
-| Choose one | Cupertino sheet, tick on the chosen row | As now | [choose.dart](../../lib/core/choose.dart) |
+| Choose one | Cupertino sheet, tick on the chosen row | As now | [choose.dart](../../lib/core/parts/choose.dart) |
 | Ask before doing | `CupertinoAlertDialog` | `AlertDialog` | [profile_screen.dart](../../lib/profile/profile_screen.dart) |
 
 4. **Keep these the same on both:** cards for courses, the saffron button, and text fields. They are our brand, or Cupertino's version does less ([below](#traps-when-mixing)). Our fields already have their name above them, not floating inside as Material does.

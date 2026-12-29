@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_icon.dart';
 import 'cupertino_rows.dart';
+import 'heading.dart';
 import 'look.dart';
 
 /// Lets someone pick one of [options] from a sheet at the bottom of the screen.
@@ -16,6 +17,12 @@ Future<T?> choose<T>(
   required Map<T, Text> options,
   required T current,
 }) {
+  // Otherwise the keyboard comes back when the sheet closes, and the page goes
+  // to the box someone typed in before.
+  final focus = FocusManager.instance.primaryFocus;
+  if (focus?.context?.findAncestorStateOfType<EditableTextState>() != null) {
+    focus!.unfocus();
+  }
   if (usesCupertino(context)) {
     return Navigator.of(context, rootNavigator: true).push(
       _CupertinoSheet<T>(
@@ -48,8 +55,7 @@ Future<T?> choose<T>(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Semantics(
-                header: true,
+              child: Heading(
                 child: Text(
                   title,
                   style: Theme.of(context).textTheme.titleLarge,
@@ -75,11 +81,16 @@ Future<T?> choose<T>(
 
 /// Whether a sheet with that many [choices] needs no more than half the screen.
 bool _fitsInHalf(BuildContext context, int choices) {
-  const titleAndSpace = 130;
+  const aroundTitle = 82;
+  final scaler = MediaQuery.textScalerOf(context);
+  final titleText = Theme.of(context).textTheme.titleLarge!;
+  final title = max(_Close.size, scaler.scale(titleText.fontSize!) * 1.3);
   final text = CupertinoTheme.of(context).textTheme.textStyle;
-  final line =
-      MediaQuery.textScalerOf(context).scale(text.fontSize!) * text.height!;
-  return titleAndSpace + choices * (line + CupertinoRow.space) <
+  // In large text, some choices need a second line.
+  final lines = scaler.scale(1) > CupertinoRow.largestBeside ? 2 : 1;
+  final choice =
+      lines * scaler.scale(text.fontSize!) * text.height! + CupertinoRow.space;
+  return aroundTitle + title + choices * choice <
       MediaQuery.heightOf(context) / 2;
 }
 
@@ -132,63 +143,73 @@ class _CupertinoChoices<T> extends StatelessWidget {
       Brightness.dark => (colors.surfaceContainer, colors.surface),
     };
     final edges = MediaQuery.viewPaddingOf(context);
-    return ColoredBox(
-      color: sheet,
-      child: LayoutBuilder(
-        builder: (context, space) {
-          final side = max(
-            16.0,
-            (space.maxWidth - edges.horizontal - _widest) / 2,
-          );
-          return Column(
-            children: [
-              const _Handle(),
-              Expanded(
-                child: ListView(
-                  controller: scroll,
-                  padding: EdgeInsets.fromLTRB(
-                    edges.left + side,
-                    8,
-                    edges.right + side,
-                    edges.bottom + 16,
-                  ),
-                  children: [
-                    Row(
-                      spacing: 8,
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              style: Theme.of(context).textTheme.titleLarge,
+    return Semantics(
+      // Flutter's own doesn't tell a screen reader that something has opened.
+      scopesRoute: true,
+      explicitChildNodes: true,
+      child: ColoredBox(
+        color: sheet,
+        child: LayoutBuilder(
+          builder: (context, space) {
+            final side = max(
+              16.0,
+              (space.maxWidth - edges.horizontal - _widest) / 2,
+            );
+            return Column(
+              children: [
+                const _Handle(),
+                Expanded(
+                  child: ListView(
+                    controller: scroll,
+                    padding: EdgeInsets.fromLTRB(
+                      edges.left + side,
+                      8,
+                      edges.right + side,
+                      edges.bottom + 16,
+                    ),
+                    children: [
+                      Row(
+                        spacing: 8,
+                        children: [
+                          Expanded(
+                            // The name of the sheet, when it opens.
+                            child: Semantics(
+                              namesRoute: true,
+                              child: Heading(
+                                child: Text(
+                                  title,
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                        // Or a screen reader takes it for part of the title.
-                        Semantics(container: true, child: const _Close()),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    CupertinoRows(
-                      color: rows,
-                      children: [
-                        for (final MapEntry(key: option, value: text)
-                            in options.entries)
-                          CupertinoRow(
-                            title: text,
-                            chosen: option == current,
-                            trailing: option == current ? AppIcon.chosen : null,
-                            onTap: () async => Navigator.pop(context, option),
-                          ),
-                      ],
-                    ),
-                  ],
+                          // Or a screen reader takes it for part of the title.
+                          Semantics(container: true, child: const _Close()),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      CupertinoRows(
+                        color: rows,
+                        children: [
+                          for (final MapEntry(key: option, value: text)
+                              in options.entries)
+                            CupertinoRow(
+                              title: text,
+                              chosen: option == current,
+                              trailing: option == current
+                                  ? AppIcon.chosen
+                                  : null,
+                              onTap: () async => Navigator.pop(context, option),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -215,12 +236,14 @@ class _Handle extends StatelessWidget {
 class _Close extends StatelessWidget {
   const _Close();
 
+  static const size = 48.0;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return CupertinoButton(
       padding: EdgeInsets.zero,
-      minimumSize: const Size.square(48),
+      minimumSize: const Size.square(size),
       onPressed: () => Navigator.pop(context),
       child: DecoratedBox(
         decoration: BoxDecoration(

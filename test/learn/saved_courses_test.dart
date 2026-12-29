@@ -51,6 +51,15 @@ void main() {
     await finish(tester);
   }
 
+  /// Signs in after [logOut], without closing the app.
+  Future<void> signInAgain(WidgetTester tester) async {
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    await waitUntil(tester, () => home.evaluate().isNotEmpty);
+    await finish(tester);
+  }
+
   /// Whether anything on the phone still mentions the learner's course.
   bool phoneKnowsCourse() => [
     for (final file in files.listSync(recursive: true))
@@ -63,7 +72,25 @@ void main() {
       .where((file) => file is File && file.path.contains('/pictures/'))
       .length;
 
+  /// How wide each picture on the screen is. The logo that stands in for a
+  /// missing one is wider than [widePicture].
+  List<int?> pictureWidths() => [
+    for (final picture in find.byType(RawImage).evaluate())
+      (picture.widget as RawImage).image?.width,
+  ];
+
+  /// Makes the pictures on the phone [days] old.
+  void agePictures(int days) {
+    final then = DateTime.now().subtract(Duration(days: days));
+    for (final file in files.listSync(recursive: true)) {
+      if (file is File && file.path.contains('/pictures/')) {
+        file.setLastModifiedSync(then);
+      }
+    }
+  }
+
   testWidgets('a learner sees their courses without internet', (tester) async {
+    courses.picture = widePicture;
     await openSignedIn(tester);
     final asked = {...courses.picturesAsked};
     expect(asked, hasLength(4));
@@ -78,12 +105,7 @@ void main() {
     expect(find.text('The Way of Bodhisattva'), findsOneWidget);
     expect(find.text(_offline), findsOneWidget);
     // Their pictures too.
-    expect(
-      find.byType(RawImage).evaluate().map((picture) {
-        return (picture.widget as RawImage).image?.width;
-      }),
-      everyElement(isNotNull),
-    );
+    expect(pictureWidths(), [36, 36, 36, 36]);
     expect(courses.picturesAsked.toSet(), asked);
   });
 
@@ -118,6 +140,96 @@ void main() {
 
     expect(find.text(currentCourse), findsOneWidget);
     expect(courses.picturesAsked, hasLength(asked));
+  });
+
+  testWidgets('a picture of last week shows while the app asks for it again', (
+    tester,
+  ) async {
+    courses.picture = widePicture;
+    await openSignedIn(tester);
+    agePictures(8);
+    final asked = courses.picturesAsked.length;
+
+    courses.holdsPictures = Completer();
+    imageCache.clear();
+    await openApp(tester, 'staging');
+    await finish(tester);
+    expect(pictureWidths(), [36, 36, 36, 36]);
+    expect(courses.picturesAsked, hasLength(asked + 4));
+
+    // The new ones are then on the phone.
+    courses.holdsPictures!.complete();
+    await finish(tester);
+    imageCache.clear();
+    await openApp(tester, 'staging');
+    await finish(tester);
+    expect(courses.picturesAsked, hasLength(asked + 4));
+  });
+
+  testWidgets('without internet, a picture of last week shows too', (
+    tester,
+  ) async {
+    courses.picture = widePicture;
+    await openSignedIn(tester);
+    agePictures(8);
+
+    lms.online = false;
+    imageCache.clear();
+    await openApp(tester, 'staging');
+    await finish(tester);
+    expect(pictureWidths(), [36, 36, 36, 36]);
+  });
+
+  testWidgets('a page in place of a picture leaves the saved one', (
+    tester,
+  ) async {
+    courses.picture = widePicture;
+    await openSignedIn(tester);
+    agePictures(8);
+
+    // As the Wi-Fi of a hotel answers until someone signs in.
+    final usual = lms.answer;
+    var pages = 0;
+    lms.answer = (request) {
+      if (!request.uri.path.startsWith(FakeCourses.pictures)) {
+        return usual(request);
+      }
+      pages++;
+      request.response
+        ..headers.contentType = ContentType.html
+        ..write('<html>Welcome</html>')
+        ..close();
+    };
+    for (var visit = 1; visit <= 2; visit++) {
+      imageCache.clear();
+      await openApp(tester, 'staging');
+      await finish(tester);
+      expect(pictureWidths(), [36, 36, 36, 36]);
+      expect(pages, 4 * visit);
+    }
+  });
+
+  testWidgets('an answer that makes no sense leaves the saved courses', (
+    tester,
+  ) async {
+    await openSignedIn(tester);
+    final usual = lms.answer;
+    lms.answer = (request) {
+      if (!request.uri.path.contains('course_enrollments')) {
+        return usual(request);
+      }
+      request.response
+        ..write('{"enrollments": []}')
+        ..close();
+    };
+    await openApp(tester, 'staging');
+    await finish(tester);
+    expect(find.text('Something went wrong'), findsOneWidget);
+
+    lms.online = false;
+    await openApp(tester, 'staging');
+    await finish(tester);
+    expect(find.text(currentCourse), findsOneWidget);
   });
 
   testWidgets('logging out leaves nothing of the learner on the phone', (
@@ -164,16 +276,28 @@ void main() {
     expect(pictures(), 0);
   });
 
+  testWidgets('a picture for the learner before leaves that of the next', (
+    tester,
+  ) async {
+    final late = courses.holdsPictures = Completer();
+    await openSignedIn(tester);
+    await waitUntil(tester, () => courses.picturesAsked.length == 4);
+    await logOut(tester);
+    courses.holdsPictures = null;
+    await signInAgain(tester);
+    expect(pictures(), 4);
+
+    late.complete();
+    await finish(tester);
+    expect(pictures(), 4);
+  });
+
   testWidgets('after signing in again, courses are saved again', (
     tester,
   ) async {
     await openSignedIn(tester);
     await logOut(tester);
-    await tester.tap(find.text('Sign in'));
-    await tester.pumpAndSettle();
-    await signIn(tester);
-    await waitUntil(tester, () => home.evaluate().isNotEmpty);
-    await finish(tester);
+    await signInAgain(tester);
 
     expect(phoneKnowsCourse(), isTrue);
     expect(pictures(), 4);
@@ -213,10 +337,7 @@ void main() {
 
     // Logging out clears it away, and the app begins a new one.
     await logOut(tester);
-    await openSignInScreen(tester);
-    await signIn(tester);
-    await waitUntil(tester, () => home.evaluate().isNotEmpty);
-    await finish(tester);
+    await signInAgain(tester);
     lms.online = false;
     await openApp(tester, 'staging');
     await finish(tester);

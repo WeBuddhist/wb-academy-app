@@ -11,7 +11,7 @@ import 'package:path_provider/path_provider.dart';
 /// internet, until the phone needs the space.
 class PictureStore {
   /// Staff can replace a picture under the same address, so an older one is
-  /// asked for again.
+  /// asked for again. Until the new one is there, the old one shows.
   static const _fresh = Duration(days: 7);
 
   static const _patience = Duration(seconds: 30);
@@ -23,21 +23,16 @@ class PictureStore {
 
   /// Throws an [Exception] if the picture can't be had.
   Future<Uint8List> load(Uri address) async {
-    final file = await _file(address);
-    if (await _age(file) case final age? when age < _fresh) {
-      return file.readAsBytes();
-    }
     final cleared = _cleared;
-    try {
-      final picture = await _download(address);
-      await _keep(file, picture);
-      // The learner logged out meanwhile, and nothing of theirs may stay.
-      if (!identical(cleared, _cleared)) await delete(address);
-      return picture;
-    } on Exception {
-      if (await file.exists()) return file.readAsBytes();
-      rethrow;
-    }
+    // Once the learner has logged out, nothing of theirs may stay.
+    bool mayKeep() => identical(cleared, _cleared);
+
+    final file = await _file(address);
+    final age = await _age(file);
+    if (age == null) return _renew(address, file, mayKeep: mayKeep);
+    final picture = await file.readAsBytes();
+    if (age >= _fresh) _renew(address, file, mayKeep: mayKeep).ignore();
+    return picture;
   }
 
   /// Forgets a picture that turned out to be something else.
@@ -55,6 +50,16 @@ class PictureStore {
     await (await _folder).delete(recursive: true);
   });
 
+  Future<Uint8List> _renew(
+    Uri address,
+    File file, {
+    required bool Function() mayKeep,
+  }) async {
+    final picture = await _download(address);
+    if (mayKeep()) await _keep(file, picture, mayKeep: mayKeep);
+    return picture;
+  }
+
   Future<Uint8List> _download(Uri address) async {
     HttpClientRequest? request;
 
@@ -64,6 +69,11 @@ class PictureStore {
       if (response.statusCode != HttpStatus.ok) {
         await response.drain<void>();
         throw HttpException('${response.statusCode}', uri: address);
+      }
+      // Such as the sign-in page of a hotel's Wi-Fi.
+      if (response.headers.contentType?.primaryType == 'text') {
+        await response.drain<void>();
+        throw HttpException('Not a picture', uri: address);
       }
       return consolidateHttpClientResponseBytes(response);
     }
@@ -76,11 +86,20 @@ class PictureStore {
     }
   }
 
-  Future<void> _keep(File file, Uint8List picture) => _ifItWorks(() async {
+  Future<void> _keep(
+    File file,
+    Uint8List picture, {
+    required bool Function() mayKeep,
+  }) => _ifItWorks(() async {
     await file.parent.create(recursive: true);
     // Under another name first, so that half a picture never counts as one.
     final half = await File('${file.path}.half').writeAsBytes(picture);
-    await half.rename(file.path);
+    // At once, or the learner could log out in between.
+    if (mayKeep()) {
+      half.renameSync(file.path);
+    } else {
+      half.deleteSync();
+    }
   });
 
   static Future<Duration?> _age(File file) async => await file.exists()

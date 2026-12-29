@@ -138,7 +138,10 @@ void main() {
       final page = tester.getTopLeft(find.byType(Card).first).dy - 16;
       await expectWhole(barHeight, page);
 
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.drag(
+        find.bySubtype<CustomScrollView>(),
+        const Offset(0, -300),
+      );
       await tester.pumpAndSettle();
       // Below the title, the bar ends with a line.
       await expectWhole(0, barHeight - 1);

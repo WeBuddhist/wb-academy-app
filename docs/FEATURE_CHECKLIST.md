@@ -41,7 +41,7 @@ What the Flutter app must do before it replaces the native apps. Launch needs ev
 | # | A learner can… | Today | Step | Android | iOS |
 |---|---|---|---|---|---|
 | L1 | See their current course first, with a button to start or resume it | Both | 2 | ☐ | ☐ |
-| L2 | See all their courses, filtered by in progress, completed or expired | Both | 2 | ☐ | ☐ |
+| L2 | See all their courses, filtered by in progress, completed or expired, with a lock on those that can't be opened | Both | 2 | ☐ | ☐ |
 | L3 | Pull down to refresh | Both | 2 | ☐ | ☐ |
 | L4 | See saved courses with no internet | Both | 2 | ☐ | ☐ |
 
@@ -51,7 +51,7 @@ What the Flutter app must do before it replaces the native apps. Launch needs ev
 |---|---|---|---|---|---|
 | C1 | See course home: completion, next video, next assignment and grades | Both | 2 | ☐ | ☐ |
 | C2 | Browse content by All, Videos or Assignments, and hide completed sections | Both | 2 | ☐ | ☐ |
-| C3 | See when a course hasn't started, or when access has expired | Both | 2 | ☐ | ☐ |
+| C3 | See when a course hasn't started, and when access expires or has expired (Android today) | Partly | 2 | ☐ | ☐ |
 | C4 | See that a section is locked, and go to the prerequisite that opens it | Both | 3 | ☐ | ☐ |
 | C5 | See overall progress, weighted grade and grade details | Both | 5 | ☐ | ☐ |
 | C6 | See **Course Dates**, and shift missed deadlines when the course allows it | Both | 5 | ☐ | ☐ |

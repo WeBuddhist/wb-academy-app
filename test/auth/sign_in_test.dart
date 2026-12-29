@@ -10,6 +10,7 @@ import 'package:wb_academy/core/problem_text.dart';
 import '../both_phones.dart';
 import '../easy_to_tap.dart';
 import '../fake_accounts.dart';
+import '../fake_courses.dart' show currentCourse;
 import '../fake_lms.dart';
 import '../open_app.dart';
 import '../voice_over.dart';
@@ -284,6 +285,15 @@ void main() {
     await letRequestsFinish(tester);
     expect(accounts.revoked, ['refresh-1']);
 
+    // Their courses are still on the phone.
+    lms.online = false;
+    await openApp(tester, 'staging');
+    await letRequestsFinish(tester);
+    await tester.tap(tabs.first);
+    await tester.pumpAndSettle();
+    expect(find.text(currentCourse), findsOneWidget);
+
+    lms.online = true;
     accounts.expireToken();
     await openApp(tester, 'staging');
     await waitForHome(tester);

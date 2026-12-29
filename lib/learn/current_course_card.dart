@@ -1,10 +1,13 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/brand.dart';
 import '../core/motion.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/buttons.dart';
+import '../core/parts/keyboard_press.dart';
 import '../core/parts/notice_row.dart';
+import '../core/parts/wait.dart';
 import '../core/theme.dart';
 import '../course/course_screen.dart';
 import '../l10n/texts.dart';
@@ -77,33 +80,30 @@ class CurrentCourseOutline extends StatelessWidget {
         ),
       ),
     );
-    return Semantics(
-      label: Texts.of(context).coreAccessibilityPleaseWait,
-      child: Breathing(
-        child: _Layout(
-          picture: AspectRatio(
-            aspectRatio: 16 / 9,
-            child: ColoredBox(color: color),
-          ),
-          name: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
-              children: [line(0.8, 26), line(0.45, 14)],
-            ),
-          ),
-          progress: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 10,
-              children: [line(1, 6), line(0.6, 14)],
-            ),
-          ),
-          whatToDo: [line(1, 56)],
-          goOn: line(1, 64),
+    return Outline(
+      child: _Layout(
+        picture: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: ColoredBox(color: color),
         ),
+        name: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [line(0.8, 26), line(0.45, 14)],
+          ),
+        ),
+        progress: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
+            children: [line(1, 6), line(0.6, 14)],
+          ),
+        ),
+        whatToDo: [line(1, 56)],
+        goOn: line(1, 64),
       ),
     );
   }
@@ -145,14 +145,31 @@ class _Layout extends StatelessWidget {
     ),
   );
 
-  Widget _about(List<Widget> children) => InkWell(
-    onTap: onTap,
-    onHighlightChanged: onPress,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
-    ),
-  );
+  /// Two of these lead to the same course. Someone who can't see or touch the
+  /// screen then only needs the one with [name].
+  Widget _about(List<Widget> children) {
+    final onTap = this.onTap;
+    final isNamed = children.contains(name);
+    final about = InkWell(
+      onTap: onTap,
+      onHighlightChanged: onPress,
+      excludeFromSemantics: !isNamed,
+      canRequestFocus: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+    if (!isNamed || onTap == null) return about;
+    return Semantics(
+      button: true,
+      child: KeyboardPress(
+        onPress: onTap,
+        shape: const RoundedRectangleBorder(borderRadius: Brand.cardCorners),
+        child: about,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -360,20 +377,22 @@ class _Due extends StatelessWidget {
   }
 }
 
-/// When [course] ends or, if it has no end, when it starts. Null if nobody has
-/// said either.
+/// When [course] ends or, if it has no end or is still to begin, when it starts.
+/// Null if nobody has said.
 String? _dates(BuildContext context, Course course) {
   final texts = Texts.of(context);
-  if (course.ends case final ends?) {
-    final label = ends.isAfter(DateTime.now())
+  final now = DateTime.now();
+  final Course(:starts, :startsInWords, :ends) = course;
+  final isToBegin = starts != null && starts.isAfter(now);
+  if (ends != null && !isToBegin) {
+    final label = ends.isAfter(now)
         ? texts.coreDateCourseEnds
         : texts.coreDateCourseEnded;
     return '$label ${_day(context, ends)}';
   }
-  if (course.starts case final starts?) {
-    return '${texts.coreDateCourseStarts} ${_day(context, starts)}';
-  }
-  return null;
+  if (starts == null) return null;
+  return '${texts.coreDateCourseStarts} '
+      '${startsInWords ?? _day(context, starts)}';
 }
 
 /// How long there is from [now] until [due], in days as on a calendar.

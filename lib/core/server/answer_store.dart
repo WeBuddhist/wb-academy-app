@@ -7,9 +7,7 @@ import '../database.dart';
 /// If the database doesn't work, the app does without: it then knows only what
 /// the server tells it now.
 class AnswerStore {
-  AnswerStore(this._database);
-
-  final AppDatabase _database;
+  AppDatabase _database = AppDatabase();
 
   /// The last answer at [address], or null if there is none.
   Future<Object?> read(String address) => _ifItWorks(() async {
@@ -31,8 +29,10 @@ class AnswerStore {
     try {
       await _database.delete(_database.keptAnswers).go();
     } on Exception {
-      // It is damaged. Without its file, the app begins a new one next time.
+      // It is damaged, and stays so for as long as it is open.
+      await _ifItWorks(_database.close);
       await AppDatabase.deleteFile();
+      _database = AppDatabase();
     }
   }
 

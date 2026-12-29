@@ -2,22 +2,30 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/texts.dart';
+import '../motion.dart';
 import 'look.dart';
 
-/// Turns while the app is busy.
-class Wait extends StatelessWidget {
-  const Wait({super.key}) : size = 36, color = null, _line = 4;
+/// What will be there, in [child], while the app waits for it.
+class Outline extends StatelessWidget {
+  const Outline({required this.child, super.key});
 
-  /// In a button, in place of its text or icon.
-  const Wait.small({this.size = 20, this.color, super.key}) : _line = 2;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: Texts.of(context).coreAccessibilityPleaseWait,
+    child: Breathing(child: child),
+  );
+}
+
+/// Turns in a button while the app is busy, in place of its text or icon.
+class Wait extends StatelessWidget {
+  const Wait({this.size = 20, this.color, super.key});
 
   final double size;
 
   /// The app's own, if none is given.
   final Color? color;
-
-  /// How thick Android's circle is.
-  final double _line;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +41,7 @@ class Wait extends StatelessWidget {
               ),
             )
           : CircularProgressIndicator(
-              strokeWidth: _line,
+              strokeWidth: 2,
               color: color,
               semanticsLabel: label,
             ),

@@ -2,7 +2,9 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'bar_text.dart';
+import 'heading.dart';
 import 'look.dart';
+import 'page_behind_tabs.dart';
 import 'page_sides.dart';
 
 /// The layout of the page of each tab: its [title], and below it what [slivers]
@@ -36,16 +38,20 @@ class TabPage extends StatelessWidget {
         final edges = MediaQuery.paddingOf(context);
         final sides = pageSides(screen.maxWidth, edges);
         final styles = CupertinoTheme.of(context).textTheme;
-        return CustomScrollView(
+        return PageBehindTabs(
           physics: _physics,
           slivers: [
             CupertinoSliverNavigationBar(
               largeTitle: Padding(
                 // The bar has the first 16 already.
                 padding: EdgeInsets.only(left: sides.left - edges.left - 16),
-                child: BarText(title, style: styles.navLargeTitleTextStyle),
+                child: Heading(
+                  child: BarText(title, style: styles.navLargeTitleTextStyle),
+                ),
               ),
-              middle: BarText(title, style: styles.navTitleTextStyle),
+              middle: Heading(
+                child: BarText(title, style: styles.navTitleTextStyle),
+              ),
               alwaysShowMiddle: false,
               // Each tab has a bar, and only one could move to the next page.
               transitionBetweenRoutes: false,
@@ -66,14 +72,13 @@ class TabPage extends StatelessWidget {
     child: LayoutBuilder(
       builder: (context, screen) {
         final sides = pageSides(screen.maxWidth, EdgeInsets.zero);
-        final page = CustomScrollView(
+        final page = PageBehindTabs(
           physics: _physics,
           slivers: [
             SliverPadding(
               padding: sides.copyWith(top: 24),
               sliver: SliverToBoxAdapter(
-                child: Semantics(
-                  header: true,
+                child: Heading(
                   child: Text(
                     title,
                     style: Theme.of(context).textTheme.headlineLarge,

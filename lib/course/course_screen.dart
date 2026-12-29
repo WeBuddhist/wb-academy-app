@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/parts/heading.dart';
 import '../core/parts/next_page.dart';
 import '../l10n/texts.dart';
 import '../learn/course_picture.dart';
@@ -26,9 +27,11 @@ class CourseScreen extends StatelessWidget {
             spacing: 24,
             children: [
               Card(child: CoursePicture.whole(course)),
-              Text(
-                course.name,
-                style: Theme.of(context).textTheme.headlineMedium,
+              Heading(
+                child: Text(
+                  course.name,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
               ),
             ],
           ),

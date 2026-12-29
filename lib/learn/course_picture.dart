@@ -46,6 +46,7 @@ class CoursePicture extends StatelessWidget {
         key: ObjectKey(course),
         image: ServerPicture(address, context.read<PictureStore>()),
         width: double.infinity,
+        height: _whole ? null : double.infinity,
         fit: _whole ? BoxFit.contain : BoxFit.cover,
         excludeFromSemantics: true,
         frameBuilder: (context, picture, frame, atOnce) => atOnce

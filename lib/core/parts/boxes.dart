@@ -267,7 +267,10 @@ class Agreement extends StatelessWidget {
       controlAffinity: ListTileControlAffinity.leading,
       title: Text(label),
       subtitle: switch (mistake) {
-        final mistake? => Text(mistake, style: TextStyle(color: colors.error)),
+        final mistake? => Semantics(
+          liveRegion: true,
+          child: Text(mistake, style: TextStyle(color: colors.error)),
+        ),
         null => null,
       },
       onChanged: (agreed) => onChanged(agreed ?? false),

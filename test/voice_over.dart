@@ -1,11 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 
 /// Makes the phone one whose screen reader is told what to say, as on an
-/// iPhone. Android's finds out by itself.
-void useVoiceOver(WidgetTester tester) {
+/// iPhone.
+void useVoiceOver(WidgetTester tester) => _use(tester, isTold: true);
+
+/// Makes the phone one whose screen reader finds out by itself what is new, as on
+/// Android.
+void useTalkBack(WidgetTester tester) => _use(tester, isTold: false);
+
+void _use(WidgetTester tester, {required bool isTold}) {
   final phone = tester.platformDispatcher;
-  phone.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
-    supportsAnnounce: true,
+  phone.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+    supportsAnnounce: isTold,
   );
   addTearDown(phone.clearAccessibilityFeaturesTestValue);
 }

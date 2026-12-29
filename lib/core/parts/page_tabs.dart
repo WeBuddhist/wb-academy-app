@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../motion.dart';
 import 'app_icon.dart';
+import 'keyboard_press.dart';
 import 'look.dart';
 
 /// The bar with the tabs. [open] is the one open now. It floats above the page,
@@ -270,10 +271,14 @@ class _Tab extends StatelessWidget {
         child: Stack(
           children: [
             cupertino
-                ? GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onTap,
-                    child: face,
+                ? KeyboardPress(
+                    onPress: onTap,
+                    shape: const StadiumBorder(),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onTap,
+                      child: face,
+                    ),
                   )
                 : InkWell(
                     customBorder: const StadiumBorder(),

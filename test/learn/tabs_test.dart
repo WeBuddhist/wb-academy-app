@@ -51,13 +51,38 @@ void main() {
     await tester.pumpAndSettle();
     final course = find.text(currentCourse);
     final place = tester.getTopLeft(course);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.drag(
+      find.bySubtype<CustomScrollView>(),
+      const Offset(0, -200),
+    );
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(course).dy, lessThan(place.dy));
 
     await tester.tap(tabs.first);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(course), place);
+  }, variant: bothPhones);
+
+  testWidgets('and leaves the other pages where they were', (tester) async {
+    tester.view.physicalSize = const Size(390, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openSignInScreen(tester);
+    await signIn(tester);
+    await waitForHome(tester);
+    await tester.tap(tabs.first);
+    await tester.pumpAndSettle();
+    await tester.drag(find.bySubtype<CustomScrollView>(), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    final place = tester.getTopLeft(find.text(currentCourse));
+
+    await tester.tap(tabs.last);
+    await tester.pumpAndSettle();
+    await tester.tap(tabs.last);
+    await tester.pumpAndSettle();
+    await tester.tap(tabs.first);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text(currentCourse)), place);
   }, variant: bothPhones);
 
   /// Signs in on a phone that is low enough for its pages to scroll.
@@ -92,7 +117,7 @@ void main() {
     await tester.tap(tabs.last);
     await tester.pumpAndSettle();
     await tester.fling(
-      find.byType(CustomScrollView),
+      find.bySubtype<CustomScrollView>(),
       const Offset(0, -600),
       3000,
     );

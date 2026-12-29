@@ -68,10 +68,11 @@ class ServerClient {
     String path = _tokensPath,
   }) async {
     final attempt = _attempt = Object();
+    bool isTooLate() => !identical(attempt, _attempt);
     final tokens = await _requestTokens(proof, path: path);
     // Whoever was here before may not have logged out.
-    await _forgetCourses();
-    if (!identical(attempt, _attempt)) {
+    if (!isTooLate()) await _forgetCourses();
+    if (isTooLate()) {
       unawaited(_revoke(tokens));
       throw ServerFailure.signedOut;
     }
@@ -110,14 +111,22 @@ class ServerClient {
     };
   }
 
-  /// Like [get], and keeps the answer on the phone until the learner logs out.
-  Future<Object?> getAndKeep(String path) async {
+  /// Like [get], but returns what [read] makes of the answer, and keeps the
+  /// answer on the phone until the learner logs out.
+  ///
+  /// If [read] returns null, this isn't the answer the app asked for. The last
+  /// good one then stays on the phone.
+  Future<T> getAndKeep<T extends Object>(
+    String path, {
+    required T? Function(Object? json) read,
+  }) async {
     final stay = _stay;
     final answer = await get(path);
     // The learner logged out meanwhile, and nothing of theirs may stay.
     if (!identical(stay, _stay)) throw ServerFailure.signedOut;
+    final result = read(answer) ?? (throw ServerFailure.other);
     await _answers.write(path, answer);
-    return answer;
+    return result;
   }
 
   /// What [getAndKeep] kept for [path], or null if there is nothing.

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wb_academy/core/parts/boxes.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
+import 'package:wb_academy/core/parts/wait.dart';
 
 import '../both_phones.dart';
 import '../fake_accounts.dart';
@@ -94,6 +95,23 @@ void main() {
     });
   });
 
+  testWidgets('an outline shows until the questions are there', (tester) async {
+    final form = Completer<void>();
+    lms.answer = (request) async {
+      if (request.uri.path == '/user_api/v1/account/registration/') {
+        await form.future;
+      }
+      accounts.answer(request);
+    };
+    await openSignUpScreen(tester);
+    expect(find.bySemanticsLabel('Please wait'), findsOneWidget);
+    expect(find.byType(Wait), findsNothing);
+
+    form.complete();
+    await waitFor(tester, 'Full Name');
+    expect(find.bySemanticsLabel('Please wait'), findsNothing);
+  });
+
   testWidgets('mistakes are explained next to the field, without asking', (
     tester,
   ) async {
@@ -166,6 +184,41 @@ void main() {
 
     expect(field('Full Name').hitTestable(), findsOneWidget);
   });
+
+  testWidgets('and at once for someone who asked for less movement', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await openSignUpScreen(tester);
+    await waitFor(tester, 'Full Name');
+    await send(tester);
+    await tester.pump();
+    final name = find.text('Full Name', skipOffstage: false);
+    final place = tester.getTopLeft(name);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(name), place);
+    expect(place.dy, greaterThan(0));
+  });
+
+  testWidgets('choosing from a list does not bring the keyboard back', (
+    tester,
+  ) async {
+    await openSignUpScreen(tester);
+    await waitFor(tester, 'Full Name');
+    await tap(tester, 'Show optional fields');
+    await tester.ensureVisible(field('Full Name'));
+    await tester.pumpAndSettle();
+    await tester.tap(field('Full Name'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tap(tester, 'Gender');
+    await tap(tester, 'Female');
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+  }, variant: bothPhones);
 
   testWidgets('optional questions show when asked for, and are sent', (
     tester,
@@ -276,6 +329,13 @@ void main() {
     await waitFor(tester, 'Country');
     await send(tester);
     expect(find.text('Please fill this in'), findsNWidgets(5));
+    // An iPhone's screen reader is told, see below.
+    expect(
+      tester.getSemantics(find.text('I agree')),
+      isSemantics(
+        isLiveRegion: defaultTargetPlatform == TargetPlatform.android,
+      ),
+    );
 
     await tester.enterText(field('Email'), 'pema@example.org');
     await tester.enterText(field('Name'), 'Pema Lhamo');

@@ -28,6 +28,10 @@ void main() {
 
   const ended = 'Your sign-in has ended. Please sign in again.';
 
+  /// How often the app may ask for tokens when it is opened with an expired one:
+  /// for the sign-in before, and at most once for each of its two requests.
+  final oneRenewalPerRequest = inInclusiveRange(2, 3);
+
   Future<void> openSignedIn(WidgetTester tester) async {
     await openSignInScreen(tester);
     await signIn(tester);
@@ -119,7 +123,7 @@ void main() {
         ..tokenAnswer = (status: status, body: body);
       await reopen(tester);
       await waitForHome(tester);
-      expect(accounts.tokenRequests.length, greaterThan(1));
+      expect(accounts.tokenRequests.length, oneRenewalPerRequest);
       expect(find.text(tashi), findsOneWidget);
 
       accounts.tokenAnswer = null;
@@ -136,7 +140,7 @@ void main() {
     accounts.allowsLearner = false;
     await reopen(tester);
     await waitForHome(tester);
-    expect(accounts.tokenRequests.length, greaterThan(1));
+    expect(accounts.tokenRequests.length, oneRenewalPerRequest);
   });
 
   testWidgets('installing the app again starts signed out', (tester) async {

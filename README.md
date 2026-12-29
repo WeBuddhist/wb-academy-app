@@ -16,7 +16,7 @@
 </div>
 
 > [!NOTE]
-> This app is still being built and isn't in the stores yet. It can sign you in today. Courses and lessons come next.
+> This app is still being built and isn't in the stores yet. Today you can sign in and see your courses. Opening them comes next.
 
 ## Demo
 
@@ -87,10 +87,11 @@ This works today:
 - **Continue with Google:** sign in or create an account without a new password. So far, only in the staging version.
 - **Create an account:** the app asks for what our site needs, and signs you in.
 - **Reset your password:** get an email with a link to choose a new one.
+- **See your courses:** the one you were in last comes first, with what is due next. They also show without internet.
 - **Choose a language:** English, Tibetan, Traditional Chinese or Vietnamese. Text that nobody has translated yet shows in English.
 - **Choose a theme:** light, dark, or the same as your phone.
 
-Signing in with Apple on an iPhone is built and being set up. Next come courses, lessons, video downloads, discussions and certificates. The [plan](docs/PROJECT_PLAN.md#build-steps) has the order.
+Signing in with Apple on an iPhone is built and being set up. Next come opening a course, its lessons, video downloads, discussions and certificates. The [plan](docs/PROJECT_PLAN.md#build-steps) has the order.
 
 ## Requirements
 

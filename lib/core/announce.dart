@@ -17,7 +17,8 @@ void announce(BuildContext context, String message) {
   );
 }
 
-/// Text that a screen reader says as soon as it shows.
+/// Text that a screen reader says as soon as it shows. It says nothing if the
+/// learner is on another page by then.
 class AnnouncedText extends StatefulWidget {
   const AnnouncedText(this.text, {this.style, super.key});
 
@@ -33,13 +34,17 @@ class _AnnouncedTextState extends State<AnnouncedText> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) announce(context, widget.text);
+      if (!mounted || !Visibility.of(context)) return;
+      if (ModalRoute.isCurrentOf(context) ?? true) {
+        announce(context, widget.text);
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
+    // Or an iPhone's says it twice.
+    liveRegion: !MediaQuery.supportsAnnounceOf(context),
     child: Text(widget.text, style: widget.style),
   );
 }
