@@ -5,14 +5,14 @@ The app shows "Continue with Google" and "Continue with Apple" only in versions 
 | Version | Google on Android | Google on iPhone | Apple on iPhone |
 |---|---|---|---|
 | **local** | No | No | No |
-| **staging** | Shown. Each signing key must be registered, see below | Waits for its ID | Shown. The server must accept the app, see below |
+| **staging** | Shown. Waits for a website client in the same project, see below | Yes | Shown. The server must accept the app, see below |
 | **production** | Before the beta | Before the beta | Before the beta |
 
 Nothing here is a secret: the IDs ship inside the app. Never add a client secret or a `.p8` key to this repository.
 
 ## Google on Android
 
-Google recognises an Android app by its ID and the key it was signed with. In [Google Cloud](https://console.cloud.google.com/auth/clients), in the project that has the website's client:
+Google recognises an Android app by its ID and the key it was signed with. In [Google Cloud](https://console.cloud.google.com/auth/clients), in the project for this version of the app:
 
 1. Create a client of the type **Android**.
 2. Enter the app ID, such as `org.webuddhist.academy.staging`.
@@ -24,15 +24,15 @@ Google recognises an Android app by its ID and the key it was signed with. In [G
 
 Every signing key needs its own client: one for each developer's computer, and one for the key Google Play signs with, which is in Play Console under **App integrity**.
 
-Its ID isn't used anywhere. The app gives Google the ID of the **website's** client, `googleServerId`, which must be in the same project and is the client ID in the LMS admin under **Provider Configuration (OAuth)**.
+Its ID isn't used anywhere. The app gives Google the ID of a client of the type **Web application**, `googleServerId`, which must be in the **same project**. The first number of an ID is its project. It can be the website's own client, or one made for this, without any addresses: our server accepts an account from Google whichever project asked for it.
 
-If a key isn't registered, Google's window closes again after someone picks an account, and the app can't tell that from someone closing it.
+If a key isn't registered, or the two clients are in different projects, Google's window closes again after someone picks an account, and the app can't tell that from someone closing it.
 
 ## Google on iPhone
 
-1. In the same project, create a client of the type **iOS**, with the bundle ID of the app.
+1. Create a client of the type **iOS**, with the bundle ID of the app.
 2. Put its ID in `googleIPhoneId`.
-3. In `ios/Runner/Info.plist`, add the same ID backwards as a URL scheme, `com.googleusercontent.apps.…`. Without it, the app crashes when someone taps the button.
+3. In `ios/Runner/Info.plist`, add the same ID backwards as a URL scheme, `com.googleusercontent.apps.…`. Without it, the app crashes when someone taps the button. A test checks that they match.
 
 An app that offers Google must offer Apple too, or Apple rejects it.
 

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wb_academy/core/settings/app_settings.dart';
 
@@ -29,6 +31,23 @@ void main() {
     );
     // Not created yet. It is needed before the beta.
     expect(AppSettings.forVersion('production').clientId, isNull);
+  });
+
+  test('an iPhone finds its way back from Google, and offers Apple too', () {
+    final phone = File('ios/Runner/Info.plist').readAsStringSync();
+    final ready = [
+      for (final version in ['local', 'staging', 'production'])
+        AppSettings.forVersion(version),
+    ].where((settings) => settings.googleIPhoneId != null);
+
+    expect(ready, isNotEmpty);
+    for (final settings in ready) {
+      final backwards = settings.googleIPhoneId!.split('.').reversed.join('.');
+      // Without it, the app crashes when someone taps the button.
+      expect(phone, contains('<string>$backwards</string>'));
+      // Otherwise Apple rejects the app.
+      expect(settings.offersApple, isTrue);
+    }
   });
 
   test('an unnamed version is refused instead of guessing a server', () {

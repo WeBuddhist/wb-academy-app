@@ -39,7 +39,9 @@ class AppSettings {
         googleServerId:
             '876675082745-unuv1l1cl2onqe46jme6gopp07ieps4i'
             '.apps.googleusercontent.com',
-        googleIPhoneId: null,
+        googleIPhoneId:
+            '716647963818-sai0h8pp0arkflv9jjstp7c7fs6p2qi5'
+            '.apps.googleusercontent.com',
         offersApple: true,
         allowsHttp: false,
         showsServer: true,
@@ -76,8 +78,9 @@ class AppSettings {
   /// happen before the beta.
   final String? clientId;
 
-  /// Names the server's website to Google, which an Android phone needs to ask
-  /// for a Google account. Without it, the app doesn't offer Google there.
+  /// Names a website to Google, which an Android phone needs to ask for a Google
+  /// account. It must be in the same Google project as the Android app. Without
+  /// it, the app doesn't offer Google there.
   final String? googleServerId;
 
   /// Names the iPhone app to Google. Without it, the app doesn't offer Google

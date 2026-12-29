@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/settings/app_settings.dart';
 
 import '../fake_accounts.dart';
 import '../fake_google.dart';
@@ -14,6 +15,7 @@ import 'field.dart';
 import 'sign_in_steps.dart';
 
 void main() {
+  final staging = AppSettings.forVersion('staging');
   late FakeLms lms;
   late FakeAccounts accounts;
   late FakeGoogle google;
@@ -53,6 +55,22 @@ void main() {
 
     await waitForHome(tester);
   });
+
+  testWidgets('and on an iPhone, where Google knows the app by its own ID', (
+    tester,
+  ) async {
+    google.picks = (email: 'tashi@example.org', name: 'Tashi');
+    accounts.providerTokens[('google-oauth2', 'google-token')] =
+        'tashi@example.org';
+
+    await openSignInScreen(tester);
+    await continueWithGoogle(tester);
+
+    await waitForHome(tester);
+    expect(google.app?.clientId, staging.googleIPhoneId);
+    // Google refuses the website's ID here if it is from another project.
+    expect(google.app?.serverClientId, isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('someone new to the server only fills in what Google left out', (
     tester,
