@@ -5,7 +5,7 @@ The app shows "Continue with Google" and "Continue with Apple" only in versions 
 | Version | Google on Android | Google on iPhone | Apple on iPhone |
 |---|---|---|---|
 | **local** | No | No | No |
-| **staging** | Shown. Waits for a website client in the same project, see below | Yes | Shown. The server must accept the app, see below |
+| **staging** | Yes, for each signing key that is registered, see below | Yes | Shown. The server must accept the app, see below |
 | **production** | Before the beta | Before the beta | Before the beta |
 
 Nothing here is a secret: the IDs ship inside the app. Never add a client secret or a `.p8` key to this repository.
