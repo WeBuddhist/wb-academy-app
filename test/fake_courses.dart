@@ -31,8 +31,8 @@ class FakeCourses {
   }
 
   /// What the server says of a course that a learner joined. The dates are as in
-  /// `2027-03-05T12:00:00Z`, and [since] is when the learner joined. Without a start,
-  /// staff gave it none. [refused] is the
+  /// `2027-03-05T12:00:00Z`, and [since] is when the learner joined, which the
+  /// server always says. Without a start, staff gave it none. [refused] is the
   /// server's code for why it can't be opened, such as `course_not_started`.
   static Map<String, Object?> joined(
     String name, {
@@ -41,7 +41,7 @@ class FakeCourses {
     bool hasCertificate = false,
     String? refused,
     (int done, int total)? progress,
-    String? since,
+    String since = '2026-12-01T00:00:00Z',
   }) => {
     'created': since,
     'course': {
