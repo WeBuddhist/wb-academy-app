@@ -1,51 +1,8 @@
 # Trial A: lessons in a web view
 
-A throwaway app that opens real lessons and shows what we learn about each one. Only the answers on this page are kept.
+A throwaway app opened real lessons and showed what we learned about each one. The app is gone, and this page keeps the answers.
 
-## Try it
-
-You need:
-
-- A staging course marked as available on mobile, with the kinds of lesson in the last table on this page. The written assignment must be worth points, and graded by the learner or by staff you can ask.
-- **A new learner account for each phone**, joined to that course. A finished text lesson doesn't report itself again, so an account that has done the lessons can't test them.
-
-Run:
-
-```bash
-flutter run --flavor staging -t lib/trial/main_lessons.dart
-```
-
-It takes the place of the staging app on that phone. Run staging again to get it back.
-
-1. Sign in, and open the course. Its lessons are listed by kind, and say when they come from a library.
-2. Open one lesson of each kind and finish it. The bar at the bottom says when the app noticed, and whether the server agrees. Tap the bar to see what the page did.
-   - Text counts once its top and its bottom have both been on the screen, and five seconds have passed. Scroll to the end.
-   - A written assignment counts when it has its final grade. If someone else grades it, open it again afterwards.
-3. Test a lost sign-in. Open a problem and type an answer. From the menu at the top right, choose one of the three ways to lose the sign-in, then submit. The answer should go through as if nothing happened. Do this with each way, then try "End the sign-in on the server" on the other kinds that take an answer.
-4. Turn on the phone's dark mode, and open a lesson with Tibetan text and one with pictures.
-5. Go back to the list, tap **Copy the results**, and send them to the team. They hold lesson titles, but no names or passwords.
-
-To see what happens when our script is added late, the only way Flutter's own web view offers, turn off **Add our script early**. Then do step 2 with another new account. The sign-in still goes through our own native code, because on Android Flutter's own way breaks it.
-
-## Without a server
-
-This runs a small pretend Open edX on your computer, for the local version. It accepts any email with the password `correct horse`.
-
-```bash
-dart run test/trial/fake_open_edx.dart
-```
-
-```bash
-flutter run --flavor local -t lib/trial/main_lessons.dart
-```
-
-On Android, run `adb reverse tcp:8000 tcp:8000` first.
-
-The same pretend server tests the trial by itself in a phone's real web view:
-
-```bash
-flutter test integration_test/lesson_trial_test.dart --flavor local
-```
+[The tag `trials`](https://github.com/WeBuddhist/wb-academy-app/tree/trials) is the last version that has it, with [how to run it](https://github.com/WeBuddhist/wb-academy-app/blob/trials/docs/trials/lessons.md#try-it).
 
 ## Answers
 
@@ -90,7 +47,7 @@ iPhone 17 simulator (iOS 27.3) and Android 17 emulator, with a learner account m
 
 ### Against staging, on real phones
 
-To fill in. Simulators can't answer for real phones, and the test account has no course with the other kinds of lesson.
+Not done. Step 3 has to answer these, with the real lesson page. Simulators can't answer for real phones, and the test account had no course with the other kinds of lesson. Use a new learner account for each phone: a finished text lesson doesn't report itself again, so an account that has done the lessons can't test them.
 
 | Lesson | Works | Completes once, and the server agrees | Sign-in lost while it is open |
 |---|---|---|---|
@@ -104,15 +61,19 @@ To fill in. Simulators can't answer for real phones, and the test account has no
 
 Also note how Tibetan and dark mode look on real lessons, and the oldest Android phone tried.
 
-## When the answers are in
+## What step 3 can bring back
 
-Delete the trial, or move what step 3 will reuse. [The video trial](video.md#when-the-answers-are-in) shares most of these files, so delete both together. All of this one is here:
+To copy a file or a folder from the tag, for example:
 
-- `lib/trial`, `test/trial`, `integration_test/lesson_trial_test.dart` and `assets/trial`, with its entry in `pubspec.yaml`
-- The `node` line in the `Makefile`, and Node in `docs/LOCAL_SETUP.md`
-- `LessonPagePlugin.kt`, its line in `AppActivity.kt`, and `androidx.webkit` in `android/app/build.gradle.kts`
-- `LessonPagePlugin` in `ios/Runner/AppDelegate.swift`
-- The camera and microphone texts in `ios/Runner/Info.plist`
+```bash
+git checkout trials -- assets/trial/lesson_page.js
+```
+
+- `assets/trial/lesson_page.js`, the script inside a lesson page that notices when it is complete. It needs an entry in `pubspec.yaml`. The trial's entry leaves production out, so don't copy it as it is
+- `test/trial/lesson_page_test.mjs`, the script's test. It needs Node and a line in the `Makefile`
+- `lib/trial/web_session.dart` and `lesson_screen.dart`, which sign the page in, again if needed. They use `trial.dart`, and `newWebSession()` in `trial_server.dart`, which asks the server for the web session. The app itself has nothing for that yet
+- Their native parts: `LessonPagePlugin.kt`, its line in `AppActivity.kt` and `androidx.webkit` in `android/app/build.gradle.kts`, and `LessonPagePlugin` in `ios/Runner/AppDelegate.swift`
+- For files in written assignments, `lib/trial/choose_files.dart`, and the camera and microphone texts in `ios/Runner/Info.plist`
 - The web view and file packages in `pubspec.yaml`
 
-The pretend server's answers are written by hand, and that hid a sign-in bug. Step 1 has its own pretend server for signing in, compared with staging. If step 3 reuses this one, replace its answers with cleaned-up answers recorded from staging, as the spec asks.
+The trial's pretend server had answers written by hand, and that hid a sign-in bug. Use answers recorded from staging and cleaned up, as the spec asks.

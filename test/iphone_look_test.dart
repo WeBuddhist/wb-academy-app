@@ -251,7 +251,6 @@ void main() {
         if (file is File &&
             file.path.endsWith('.dart') &&
             !file.path.startsWith('lib/core/parts/') &&
-            !file.path.startsWith('lib/trial/') &&
             // Sets the look of Material's parts.
             file.path != 'lib/core/theme.dart' &&
             ofOnePhone.hasMatch(file.readAsStringSync()))

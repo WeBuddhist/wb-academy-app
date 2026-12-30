@@ -6,11 +6,6 @@ name: Test build
 on:
   workflow_dispatch:
     inputs:
-      what:
-        description: What testers get
-        type: choice
-        options: [app, video-trial, lesson-trial]
-        default: app
       send:
         description: Send it to testers. Without this, it is only built
         type: boolean
@@ -21,12 +16,6 @@ permissions:
 
 concurrency:
   group: test-build
-
-env:
-  START: >-
-    ${{ inputs.what == 'video-trial' && 'lib/trial/main_video.dart'
-    || inputs.what == 'lesson-trial' && 'lib/trial/main_lessons.dart'
-    || 'lib/main.dart' }}
 
 jobs:
   translations:
@@ -83,7 +72,7 @@ jobs:
           BUILD: ${{ github.run_number }}
         run: >-
           flutter build appbundle --release --flavor staging
-          -t "$START" --build-number "$((100 + BUILD))"
+          --build-number "$((100 + BUILD))"
       - name: Send to Google Play
         if: inputs.send
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
@@ -113,7 +102,7 @@ jobs:
           BUILD: ${{ github.run_number }}
         run: >-
           flutter build ipa --release --flavor staging --no-codesign
-          -t "$START" --build-number "$((100 + BUILD))"
+          --build-number "$((100 + BUILD))"
       # Apple signs it with the team key, so no certificate is stored here.
       - name: Sign and send to TestFlight
         if: inputs.send

@@ -1,52 +1,12 @@
 # Trial B: video
 
-A throwaway app that plays real course videos and shows what we learn about each one. Only the answers on this page are kept.
+A throwaway app played real course videos and showed what we learned about each one. The app is gone, and this page keeps the answers.
 
-## Try it
-
-You need a staging course marked as available on mobile, with at least one uploaded video and one YouTube video, and a learner account that has joined it.
-
-Run:
-
-```bash
-flutter run --flavor staging -t lib/trial/main_video.dart
-```
-
-It takes the place of the staging app on that phone. Run staging again to get it back.
-
-1. Sign in, and open the course. Each video says how it can be played: HLS, MP4 or YouTube.
-2. Open a video. Try pause, the slider, the speed, the quality (HLS only), full screen and the transcript. The menu with the film icon plays the same video another way.
-3. **Small window:** while a course video plays, go to the phone's home screen. The video should go on in a small window. Try its own play and pause buttons, then go back to the app. Try the small window button under the video too. YouTube videos never do this, because YouTube forbids it.
-4. **Watched:** let a video pass 80%. The line under it should say "Watched. The server agrees." Tap that line to see what happened, and when.
-5. **Position:** leave a video halfway and open it again. It should go on from there, also after closing the app.
-6. **Flight mode:** download a video from the list, turn on flight mode, and open it. It should say "On this phone" under the film icon.
-7. Go back to the list, tap **Copy the results**, and send them to the team. They hold lesson titles, but no names or passwords.
-
-A video that passes 80% without internet isn't sent to the server afterwards. The real app will do that, the trial doesn't.
-
-## Without a server
-
-The pretend Open edX of [the lesson trial](lessons.md#without-a-server) has videos too. It accepts any email with the password `correct horse`.
-
-```bash
-dart run test/trial/fake_open_edx.dart
-```
-
-```bash
-flutter run --flavor local -t lib/trial/main_video.dart
-```
-
-On Android, run `adb reverse tcp:8000 tcp:8000` first.
-
-The same pretend server tests the trial by itself with a phone's real player:
-
-```bash
-flutter test integration_test/video_trial_test.dart --flavor local
-```
+[The tag `trials`](https://github.com/WeBuddhist/wb-academy-app/tree/trials) is the last version that has it, with [how to run it](https://github.com/WeBuddhist/wb-academy-app/blob/trials/docs/trials/video.md#try-it).
 
 An iPhone simulator has no small window, but an iPad simulator does. YouTube never starts in either, not even in Safari, so only a real iPhone can answer for YouTube.
 
-The device test doesn't pass on a real iPhone yet: the app can't sign in to the pretend server on the phone, and we don't know why. Try staging there instead.
+The trial's device test didn't pass on a real iPhone: the app couldn't sign in to the pretend server on the phone, and we don't know why.
 
 ## Answers
 
@@ -81,7 +41,7 @@ Android 17 emulator, iPhone 17 simulator and iPad Air simulator (iOS 27.3), with
 | Is the position remembered? | Yes, on both, also when the phone stops the app |
 | Is 80% noticed once? | Yes, on both, also when the video is opened again, and the server agrees |
 
-**Before the first version in the stores:** the settings for the small window are in every version of the app, not only in this trial. Apple may ask why an app without videos wants to play sound in the background (`UIBackgroundModes`). Either videos are in by then, or that setting goes.
+**Only together with videos:** the small window needs a setting that lets the app play sound in the background (`UIBackgroundModes`). Apple may ask why an app without videos has it, so it went with the trial.
 
 Known limits, for step 3 of the plan:
 
@@ -92,7 +52,7 @@ Known limits, for step 3 of the plan:
 - The trial forgets the sign-in and the list of videos when it closes, so a downloaded video only plays without internet while the trial stays open. Transcripts aren't kept on the phone, though both native apps keep the ones a learner opened.
 - On Android the first seconds arrive in the quality Android chooses, also after the learner chose 360p.
 - The transcript goes back to the phone's language after full screen.
-- The pretend server's answers are written by hand. Replace them with cleaned-up answers recorded from staging, as the spec asks.
+- The trial's pretend server had answers written by hand. Use answers recorded from staging and cleaned up, as the spec asks.
 - Links in YouTube's player, such as "Watch on YouTube", don't open yet. They must open in the browser.
 - Full screen always turns the phone sideways, also for a video filmed upright.
 
@@ -138,13 +98,12 @@ Found on the way, for step 3 of the plan:
 - **Loading needs a sign.** While a video loads, the screen is black and the length says 0:00. On the iPhone this took several seconds.
 - **Downloads are large.** A video of 3 minutes and 15 seconds was 159 MB. Show the size before the download starts. For videos whose address was typed in Studio the server gives one file, no other qualities, and 0 as its size, so the app has to ask the file's own server.
 
-## When the answers are in
+## What step 3 can bring back
 
-Both trials share most files, so delete them together, or move what step 3 will reuse. This list adds to the one for [the lesson trial](lessons.md#when-the-answers-are-in):
+From the tag `trials`, in the same way as [the lesson trial's parts](lessons.md#what-step-3-can-bring-back):
 
+- `course_player.dart`, `course_video_player.dart`, `small_window.dart` and `youtube_player.dart` in `lib/trial`
 - `SmallWindowPlugin.kt`, its lines in `AppActivity.kt`, and `supportsPictureInPicture` in `AndroidManifest.xml`
-- `SmallWindowPlugin` in `ios/Runner/AppDelegate.swift`
-- `UIBackgroundModes` in `ios/Runner/Info.plist`
-- The video packages and the `test/trial/media/` entry in `pubspec.yaml`
-
-Step 3 will probably keep `course_player.dart`, `course_video_player.dart`, `small_window.dart`, `youtube_player.dart` and both native parts.
+- `SmallWindowPlugin` in `ios/Runner/AppDelegate.swift`, and `UIBackgroundModes` in `ios/Runner/Info.plist`
+- `video_player` in `pubspec.yaml`
+- `integration_test/video_trial_test.dart`, which plays the videos in `test/trial/media` with the phone's real player. They need an entry in `pubspec.yaml`, only for the local version. The test uses `lib/trial/trial_app.dart` and `test/trial/fake_open_edx.dart`

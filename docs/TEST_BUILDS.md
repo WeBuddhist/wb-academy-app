@@ -6,8 +6,7 @@ GitHub builds the staging app and sends it to testers: through TestFlight on iPh
 
 1. Do the runs against staging that [the plan](PROJECT_PLAN.md#quality) asks for: sign in, complete a lesson, and play a downloaded video offline.
 2. On GitHub, open **Actions**, then **Test build**, then **Run workflow**.
-3. Choose what testers get: the app, or one of the trials.
-4. Press **Run workflow**. Apple needs some more time after the upload before testers see it.
+3. Press **Run workflow**. Apple needs some more time after the upload before testers see it.
 
 Each build gets the newest translations. The run's summary says which version, and so does the app, under Licenses, Open edX translations.
 

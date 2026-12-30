@@ -205,7 +205,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - A Multilingual Text lesson is one lesson. Its translations, which the server lists as children, are not shown as separate lessons.
 - A unit that holds only a library is shown as the lessons inside that library.
 - Links that leave the site open in the browser.
-- The official Flutter web view is tried first. Trial A decides whether it stays.
+- Lessons use the official Flutter web view with a small native part of ours, as decided after [Trial A](trials/lessons.md).
 
 | Lesson | The server counts it as complete when |
 |---|---|
@@ -342,7 +342,7 @@ The Flutter repository has no tests yet. The native apps' tests for enrolment me
 
 **Licence.** The repository is public, under Apache 2.0, like the native apps. Icons and scripts we reuse from them are under the same licence. Translations that come from Open edX are under CC BY-SA 4.0, which asks us to credit them, which the app does on its licences page, and share our changes to them under the same terms.
 
-**Depends on trials.** The web view and video packages are chosen by trials A and B. If either fails, the matching decisions here change before stage 1.
+**Depended on trials.** Trials [A](trials/lessons.md) and [B](trials/video.md) chose the web view and the video player. What they couldn't answer, such as lessons on real phones, step 3 has to.
 
 **Accepted risk.** Nobody reviews the Tibetan text for now.
 

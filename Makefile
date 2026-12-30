@@ -11,7 +11,6 @@ check:
 		|| { echo 'Correct the format with: dart format lib test integration_test tool' >&2; exit 1; }
 	@$(FLUTTER) analyze
 	@$(FLUTTER) test
-	@node --test test/trial/lesson_page_test.mjs
 
 # Makes Git run `make check` before each push from this copy.
 check_before_push:

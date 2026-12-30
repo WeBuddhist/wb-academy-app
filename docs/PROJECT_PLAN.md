@@ -52,7 +52,7 @@ It all exists today. These are the parts that are easy to get wrong:
 
 ## Trials first
 
-Two throwaway apps answer the riskiest questions before we build screens. The code is deleted and only the answers are kept.
+Two throwaway apps answer the riskiest questions before we build screens. The code is deleted and only the answers are kept. [The tag `trials`](https://github.com/WeBuddhist/wb-academy-app/tree/trials) is the last version that has it.
 
 **Trial A: lessons in a web view.** On a real Android phone and a real iPhone, against staging:
 - The learner's app sign-in carries into the lesson page, and an expired session renews without them noticing.
@@ -64,7 +64,7 @@ We try the official Flutter web view first. It has no built-in way to add our co
 
 Without the script in time, some completions were missed, so we chose our own addition. The community package was compared on paper only, because its stable version doesn't seem to build with our Android tools.
 
-How to run it, and the answers so far: [Trial A](trials/lessons.md).
+The answers, and the parts that step 3 can bring back: [Trial A](trials/lessons.md).
 
 **Trial B: video.** On the same phones:
 - MP4, HLS and YouTube play, with transcripts, speed, quality and full screen.
@@ -74,7 +74,7 @@ How to run it, and the answers so far: [Trial A](trials/lessons.md).
 
 We planned to try a community player first, because the official one has no picture-in-picture. We compared three of them by reading their code and building them into our app. Then we tried the official player with a small native part of our own instead, which adds picture-in-picture. It works on a real phone with Android 10 and on a real iPhone. We decided on 25 December 2026 to keep it.
 
-How to run it, and the answers so far: [Trial B](trials/video.md).
+The answers, and the parts that step 3 can bring back: [Trial B](trials/video.md).
 
 ## Build steps
 

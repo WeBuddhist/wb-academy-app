@@ -44,11 +44,6 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
-	<!-- For files in written assignments. Added for the lesson trial, see docs/trials/lessons.md. -->
-	<key>NSCameraUsageDescription</key>
-	<string>To take a photo or video for a written assignment.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>To record sound with a video for a written assignment.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
@@ -72,14 +67,9 @@
 			</array>
 		</dict>
 	</dict>
-	<!-- For a video's small window. Added for the video trial, see docs/trials/video.md. -->
 	<!-- The app only uses https, so Apple needs no export papers. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>audio</string>
-	</array>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

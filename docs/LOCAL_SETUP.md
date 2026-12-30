@@ -138,7 +138,7 @@ Everyone uses the same client ID locally, so nobody has to change a setting.
 
 ## Before you push
 
-One command runs the same checks as GitHub: formatting, analysis and all tests. It takes a minute or two, and needs [Node](https://nodejs.org) and the translations.
+One command runs the same checks as GitHub: formatting, analysis and all tests. It takes a few minutes, and needs the translations.
 
 ```bash
 make check
