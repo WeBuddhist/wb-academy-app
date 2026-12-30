@@ -44,9 +44,12 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
     final texts = Texts.of(context);
     final now = DateTime.now();
     final shown = [
-      for (final joined in courses ?? const <JoinedCourse>[])
+      for (final joined in courses?.known ?? const <JoinedCourse>[])
         if (_filter.includes(joined, now)) joined,
     ];
+    final missing = courses?.missing ?? 0;
+    // A course that the app doesn't know yet could be one to show.
+    final isUnsure = courses == null || shown.isEmpty && missing > 0;
     return NextPage(
       from: texts.dashboardLearnTitle,
       title: texts.dashboardLearnAllCourses,
@@ -71,14 +74,20 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
             top: 12,
             child: ProblemCard(problem, busy: busy, onTryAgain: refresh),
           ),
-        if (courses == null && problem == null)
+        if (problem != null && missing > 0)
+          PagePart(
+            sides: sides,
+            top: 12,
+            child: Text(texts.dashboardLearnMissingCourses(missing)),
+          ),
+        if (isUnsure && problem == null)
           PagePart(sides: sides, top: 12, child: const _CardsOutline()),
         if (shown.isNotEmpty)
           SliverPadding(
             padding: sides.copyWith(top: 12),
             sliver: _Cards(shown),
           ),
-        if (courses != null && shown.isEmpty)
+        if (!isUnsure && shown.isEmpty)
           NoCourses(
             sides: sides,
             message: switch (_filter) {

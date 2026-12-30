@@ -9,6 +9,7 @@ class JoinedCourse {
     this.course, {
     required this.hasCertificate,
     required this.progress,
+    required this.since,
   });
 
   /// Returns null if [json] isn't a course that the app can show. [server] is
@@ -23,6 +24,7 @@ class JoinedCourse {
       hasCertificate:
           certificate is Map && textFrom(certificate['url']) != null,
       progress: Progress.fromJson(json['course_progress']),
+      since: dateFrom(json['created']),
     );
   }
 
@@ -32,8 +34,26 @@ class JoinedCourse {
   /// Null if the course has no assignments, or while the app doesn't know.
   final Progress? progress;
 
-  JoinedCourse withProgress(Progress? progress) =>
-      JoinedCourse(course, hasCertificate: hasCertificate, progress: progress);
+  /// When the learner joined it.
+  final DateTime? since;
+
+  JoinedCourse withProgress(Progress? progress) => JoinedCourse(
+    course,
+    hasCertificate: hasCertificate,
+    progress: progress,
+    since: since,
+  );
+}
+
+/// All the courses that the learner joined, as far as the app knows them. Those
+/// joined last are first.
+class AllCourses {
+  const AllCourses(this.known, {required this.missing});
+
+  final List<JoinedCourse> known;
+
+  /// How many more there are.
+  final int missing;
 }
 
 /// Which of the courses to show. One that is still to begin is only among [all],

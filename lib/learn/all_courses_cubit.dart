@@ -3,14 +3,14 @@ import 'joined_course.dart';
 import 'learn_repository.dart';
 
 /// The courses on the All Courses page.
-class AllCoursesCubit extends ServerCubit<List<JoinedCourse>> {
+class AllCoursesCubit extends ServerCubit<AllCourses> {
   AllCoursesCubit(this._repository);
 
   final LearnRepository _repository;
 
   @override
-  Future<List<JoinedCourse>?> kept() => _repository.keptAll();
+  Future<AllCourses?> kept() => _repository.keptAll();
 
   @override
-  Stream<List<JoinedCourse>> newest() => _repository.newestAll();
+  Stream<AllCourses> newest() => _repository.newestAll();
 }

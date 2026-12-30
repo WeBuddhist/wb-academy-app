@@ -45,6 +45,15 @@ class _LearnScreenState extends State<LearnScreen> {
     super.dispose();
   }
 
+  /// Opens the page with all courses. It can find one that isn't here yet, so this
+  /// page asks again afterwards.
+  Future<void> _openAllCourses() async {
+    final learn = context.read<LearnCubit>();
+    await Navigator.of(context)
+        .push(AllCoursesScreen.route(context.read<LearnRepository>()));
+    await learn.comeBack();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ServerState(answer: courses, :busy, :problem) = context
@@ -92,9 +101,7 @@ class _LearnScreenState extends State<LearnScreen> {
                   ),
                 ),
                 LinkButton(
-                  onPressed: () => Navigator.of(context).push(
-                    AllCoursesScreen.route(context.read<LearnRepository>()),
-                  ),
+                  onPressed: _openAllCourses,
                   child: Text(
                     texts.dashboardLearnViewAllCourses(courses.count),
                   ),

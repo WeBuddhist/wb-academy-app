@@ -31,7 +31,8 @@ class FakeCourses {
   }
 
   /// What the server says of a course that a learner joined. The dates are as in
-  /// `2027-03-05T12:00:00Z`. Without a start, staff gave it none. [refused] is the
+  /// `2027-03-05T12:00:00Z`, and [since] is when the learner joined. Without a start,
+  /// staff gave it none. [refused] is the
   /// server's code for why it can't be opened, such as `course_not_started`.
   static Map<String, Object?> joined(
     String name, {
@@ -40,7 +41,9 @@ class FakeCourses {
     bool hasCertificate = false,
     String? refused,
     (int done, int total)? progress,
+    String? since,
   }) => {
+    'created': since,
     'course': {
       'id': 'course-v1:Demo+${Uri.encodeComponent(name)}+2026',
       'name': name,
@@ -95,6 +98,10 @@ class FakeCourses {
   /// What the server answers instead, if it has trouble.
   int? trouble;
 
+  /// Which requests the server has trouble with, if not all of them. It gets what
+  /// the app asks for, such as the `page`.
+  bool Function(Map<String, String> asks)? troubleWith;
+
   /// Holds back the answer until it completes.
   Completer<void>? holds;
 
@@ -128,12 +135,13 @@ class FakeCourses {
       request.response.statusCode = status;
       return;
     }
+    if (troubleWith?.call(asks) ?? false) {
+      request.response.statusCode = HttpStatus.internalServerError;
+      return;
+    }
     final joined = [
-      if (wantsAll)
-        for (final one in [...others, ?current])
-          _amongAll(one, withProgress: wantsProgress)
-      else
-        ...others,
+      for (final one in [...others, if (wantsAll) ?current])
+        _inList(one, withProgress: wantsProgress),
     ];
     // The real server gives five unless the app says how many it wants, and
     // never more than fifty.
@@ -165,10 +173,9 @@ class FakeCourses {
     );
   }
 
-  /// What the server says of [joined] in the list of all courses. It leaves out
-  /// what only the current one has, and how far the learner is unless the app asks
-  /// for it.
-  static Map<String, Object?> _amongAll(
+  /// What the server says of [joined] in a list. It leaves out what only the
+  /// current one has, and how far the learner is unless the app asks for it.
+  static Map<String, Object?> _inList(
     Map<String, Object?> joined, {
     required bool withProgress,
   }) => {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/core/parts/app_icon.dart';
@@ -60,10 +61,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// The names of the courses on the page, in order.
+  /// The names of the courses on the page, in order. A name is the first text on
+  /// its card.
   List<String> shown(WidgetTester tester) => [
-    for (final card in tester.widgetList<CourseCard>(find.byType(CourseCard)))
-      card.course.name,
+    for (final card in find.byType(CourseCard).evaluate())
+      tester
+          .widget<Text>(
+            find
+                .descendant(
+                  of: find.byElementPredicate((it) => it == card),
+                  matching: find.byType(Text),
+                )
+                .first,
+          )
+          .data!,
   ];
 
   /// What is on the card of [course] besides its name.
@@ -86,6 +97,15 @@ void main() {
       ),
     ];
 
+  /// More courses than the server gives at once.
+  void joinSixtyOne() => courses.others = [
+    for (var i = 1; i <= 60; i++) FakeCourses.joined('Course $i'),
+  ];
+
+  /// The server's second page of courses, without how far the learner is.
+  bool isSecondPage(Map<String, String> asks) =>
+      asks['page'] == '2' && !asks.containsKey('requested_fields');
+
   group('the link on the Learn tab', () {
     testWidgets('counts all the courses, and leads to them', (tester) async {
       courses.others = [
@@ -103,9 +123,23 @@ void main() {
       ]);
 
       await tester.tap(find.byType(GoBack));
-      await tester.pumpAndSettle();
+      await finish(tester);
       expect(home.hitTestable(), findsOneWidget);
     }, variant: bothPhones);
+
+    testWidgets('counts a course that the page was the first to find', (
+      tester,
+    ) async {
+      await openLearn(tester);
+      courses.others.insert(0, FakeCourses.joined('Just joined'));
+      await goToAllCourses(tester);
+      expect(shown(tester), hasLength(5));
+
+      await tester.tap(find.byType(GoBack));
+      await finish(tester);
+      expect(find.text('View All Courses (5)'), findsOneWidget);
+      expect(find.text('Just joined'), findsOneWidget);
+    });
 
     testWidgets('is not there if the learner has only one course', (
       tester,
@@ -137,6 +171,20 @@ void main() {
       // The phone knows them all, so it doesn't ask again.
       expect(courses.askedAll, hasLength(2));
     }, variant: bothPhones);
+
+    testWidgets('a certificate counts even if the course goes on', (
+      tester,
+    ) async {
+      courses
+        ..current = FakeCourses.joined('Going on')
+        ..others = [FakeCourses.joined('Certified', hasCertificate: true)];
+      await openAllCourses(tester);
+
+      await choose(tester, 'Completed');
+      expect(shown(tester), ['Certified']);
+      await choose(tester, 'In Progress');
+      expect(shown(tester), ['Going on']);
+    });
 
     testWidgets('a course goes on if staff gave it no end', (tester) async {
       courses.others = [
@@ -187,22 +235,27 @@ void main() {
     tester,
   ) async {
     joinOneOfEach();
-    courses.holdsProgress = Completer();
+    courses
+      ..others.add(FakeCourses.joined('Begun', progress: (1, 8)))
+      ..holdsProgress = Completer();
     await openLearn(tester);
     await pressLink(tester);
     await waitFor(tester, 'Over');
-    final bar = onCard('Going on', find.byType(LinearProgressIndicator));
+    final bar = onCard('Begun', find.byType(LinearProgressIndicator));
     expect(bar, findsNothing);
-    final place = tester.getRect(find.text('Going on'));
+    final place = tester.getRect(find.text('Begun'));
+    // The Learn tab knows it of the current course.
+    final current = onCard('Going on', find.byType(LinearProgressIndicator));
+    expect(tester.widget<LinearProgressIndicator>(current).value, 3 / 8);
 
     courses.holdsProgress!.complete();
     await waitUntil(tester, () => bar.evaluate().isNotEmpty);
     await tester.pumpAndSettle();
-    expect(tester.widget<LinearProgressIndicator>(bar).value, 3 / 8);
+    expect(tester.widget<LinearProgressIndicator>(bar).value, 1 / 8);
     // Nothing jumps away under a finger.
-    expect(tester.getRect(find.text('Going on')), place);
+    expect(tester.getRect(find.text('Begun')), place);
     // The others have no assignments.
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
   });
 
   testWidgets('what the app knew before stays until it knows better', (
@@ -266,9 +319,7 @@ void main() {
   testWidgets('leaving the page stops the app from asking for more', (
     tester,
   ) async {
-    courses.others = [
-      for (var i = 1; i <= 60; i++) FakeCourses.joined('Course $i'),
-    ];
+    joinSixtyOne();
     courses.holdsProgress = Completer();
     await openLearn(tester);
     await pressLink(tester);
@@ -306,36 +357,164 @@ void main() {
     });
 
     testWidgets(
-      'a learner who sees the page for the first time can try again',
+      'a learner who sees the page for the first time gets the courses '
+      'that the Learn tab knows',
       (tester) async {
+        courses
+          ..current = FakeCourses.joined(
+            'Going on',
+            progress: (3, 8),
+            since: '2026-11-01T00:00:00Z',
+          )
+          ..others = [
+            FakeCourses.joined('Newest', since: '2026-12-01T00:00:00Z'),
+            FakeCourses.joined(
+              'Oldest',
+              hasCertificate: true,
+              since: '2026-10-01T00:00:00Z',
+            ),
+          ];
         await openLearn(tester);
         lms.online = false;
         await pressLink(tester);
         await waitFor(tester, offline);
         await tester.pumpAndSettle();
-        expect(shown(tester), isEmpty);
-        expect(find.text('No Courses'), findsNothing);
 
-        lms.online = true;
-        await tester.tap(find.text('Try Again'));
-        await finish(tester);
-        expect(shown(tester), hasLength(4));
-        expect(find.text(offline), findsNothing);
+        // In the order of the server.
+        expect(shown(tester), ['Newest', 'Going on', 'Oldest']);
+        expect(
+          onCard('Going on', find.byType(LinearProgressIndicator)),
+          findsOneWidget,
+        );
+        expect(find.textContaining("couldn't be loaded"), findsNothing);
+        await choose(tester, 'Completed');
+        expect(shown(tester), ['Oldest']);
       },
     );
+
+    testWidgets('the page says how many courses it does not know', (
+      tester,
+    ) async {
+      courses.others = [
+        for (var i = 1; i <= 9; i++) FakeCourses.joined('Course $i'),
+      ];
+      await openLearn(tester);
+      lms.online = false;
+      await pressLink(tester);
+      await waitFor(tester, offline);
+      await tester.pumpAndSettle();
+      expect(shown(tester), hasLength(7));
+      const missing = "3 of your courses couldn't be loaded.";
+      expect(find.text(missing), findsOneWidget);
+      // One of those can be completed.
+      await choose(tester, 'Completed');
+      expect(find.text('No Completed Courses'), findsNothing);
+      expect(find.text(missing), findsOneWidget);
+
+      lms.online = true;
+      await tester.tap(find.text('Try Again'));
+      await finish(tester);
+      expect(find.text('No Completed Courses'), findsOneWidget);
+      expect(find.text(missing), findsNothing);
+      await choose(tester, 'All');
+      expect(shown(tester), hasLength(10));
+      expect(find.text(offline), findsNothing);
+    });
+  });
+
+  group('if the server gives only a part', () {
+    const problem = 'Something went wrong';
+    const missing = "11 of your courses couldn't be loaded.";
+
+    testWidgets('the page shows it, and says how many are missing', (
+      tester,
+    ) async {
+      joinSixtyOne();
+      courses.troubleWith = isSecondPage;
+      await openLearn(tester);
+      await pressLink(tester);
+      await waitFor(tester, problem);
+      await tester.pumpAndSettle();
+      expect(shown(tester).first, 'Course 1');
+      expect(find.text(missing), findsOneWidget);
+
+      // The app remembers that it isn't all.
+      lms.online = false;
+      await openApp(tester, 'staging');
+      await waitForLearn(tester);
+      await pressLink(tester);
+      await waitFor(tester, 'Slow or no internet connection');
+      await tester.pumpAndSettle();
+      expect(shown(tester).first, 'Course 1');
+      expect(find.text(missing), findsOneWidget);
+    });
+
+    testWidgets('all the courses from before stay', (tester) async {
+      joinSixtyOne();
+      await openAllCourses(tester);
+      await tester.tap(find.byType(GoBack));
+      await finish(tester);
+      courses
+        ..others.insert(0, FakeCourses.joined('Just joined'))
+        ..troubleWith = isSecondPage;
+
+      await pressLink(tester);
+      await waitFor(tester, problem);
+      await tester.pumpAndSettle();
+      expect(shown(tester).first, 'Course 1');
+      expect(find.textContaining("couldn't be loaded"), findsNothing);
+
+      // The phone now has the new first part and the old second one. The course
+      // that moved from one to the other is in neither.
+      lms.online = false;
+      await openApp(tester, 'staging');
+      await waitForLearn(tester);
+      await pressLink(tester);
+      await waitFor(tester, 'Slow or no internet connection');
+      await tester.pumpAndSettle();
+      expect(shown(tester).first, 'Just joined');
+      expect(
+        find.text("1 of your courses couldn't be loaded."),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the courses stay without how far the learner is', (
+      tester,
+    ) async {
+      joinOneOfEach();
+      courses.troubleWith = (asks) => asks.containsKey('requested_fields');
+      await openLearn(tester);
+      await pressLink(tester);
+      await waitFor(tester, problem);
+      await tester.pumpAndSettle();
+      expect(shown(tester), hasLength(4));
+      expect(find.textContaining("couldn't be loaded"), findsNothing);
+    });
   });
 
   testWidgets('the app says that it is still looking', (tester) async {
+    courses.others = [
+      for (var i = 1; i <= 9; i++) FakeCourses.joined('Course $i'),
+    ];
     await openLearn(tester);
     courses.holds = Completer();
     await pressLink(tester);
+    await waitFor(tester, 'Course 1');
+    expect(find.bySemanticsLabel('Please wait'), findsNothing);
+    // The filters move sideways, and an outline never settles.
+    await tester.ensureVisible(find.text('Completed'));
+    await tester.pump();
+    await tester.tap(find.text('Completed'));
+    await tester.pump();
+    // One that the Learn tab doesn't know could be completed.
     expect(find.bySemanticsLabel('Please wait'), findsOneWidget);
-    expect(find.text('No Courses'), findsNothing);
+    expect(find.text('No Completed Courses'), findsNothing);
 
     courses.holds!.complete();
-    await waitFor(tester, 'testing audio');
-    await letRequestsFinish(tester);
+    await finish(tester);
     expect(find.bySemanticsLabel('Please wait'), findsNothing);
+    expect(find.text('No Completed Courses'), findsOneWidget);
   });
 
   testWidgets('pulling down asks for the newest courses', (tester) async {
@@ -349,6 +528,37 @@ void main() {
     await finish(tester);
     expect(shown(tester).first, 'Just joined');
   }, variant: bothPhones);
+
+  testWidgets(
+    'pulling down works while the app finds out how far the learner is',
+    (tester) async {
+      joinOneOfEach();
+      final progress = courses.holdsProgress = Completer();
+      await openLearn(tester);
+      await pressLink(tester);
+      await waitUntil(tester, () => courses.askedAll.length == 2);
+      courses.others.insert(0, FakeCourses.joined('Just joined'));
+
+      await tester.fling(find.text('Over'), const Offset(0, 400), 1000);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await waitFor(tester, 'Just joined');
+      // The newest courses are here, so the page is no longer pulled down.
+      await tester.pumpAndSettle();
+      expect(find.byType(RefreshProgressIndicator), findsNothing);
+      expect(find.byType(CupertinoActivityIndicator), findsNothing);
+
+      // What comes of the first time doesn't take the place of the second.
+      progress.complete();
+      await finish(tester);
+      expect(shown(tester).first, 'Just joined');
+      expect(
+        onCard('Going on', find.byType(LinearProgressIndicator)),
+        findsOneWidget,
+      );
+    },
+    variant: bothPhones,
+  );
 
   group('a course that cannot be opened', () {
     const notStarted = "This course hasn't started yet.";

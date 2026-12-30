@@ -76,6 +76,8 @@ void main() {
       await goToAllCourses(tester);
       expectHeading(tester, find.text('All Courses'));
       await tap(tester, find.byType(GoBack));
+      // The Learn tab asks again.
+      await letRequestsFinish(tester);
 
       await tap(tester, tabs.last);
       expectHeading(tester, find.text('Profile').first);

@@ -192,6 +192,15 @@
   "@dashboardLearnCategoryInProgress": {
     "description": "Shows only the courses that are going on now."
   },
+  "dashboardLearnMissingCourses": "{count, plural, one{{count} of your courses couldn't be loaded.} other{{count} of your courses couldn't be loaded.}}",
+  "@dashboardLearnMissingCourses": {
+    "description": "On the page with all courses, below the reason, such as no internet. The page shows the courses that the app does know.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardLearnNoCoursesViewNoCompletedCourses": "No Completed Courses",
   "dashboardLearnNoCoursesViewNoCourses": "No Courses",
   "dashboardLearnNoCoursesViewNoCoursesInProgress": "No Courses in Progress",

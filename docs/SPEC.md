@@ -225,8 +225,9 @@ Learners sign in once after updating, download their videos again, and carry on.
 ### Data on the device
 
 - One SQLite database, through Drift, holds courses, course structure, dates, progress, downloads, video positions and unsent work.
-- The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows. An answer the app can't read doesn't replace the one it has. The Learn tab also asks again each time the learner comes back to the app.
-- The page with all courses gets every course and filters them on the phone, so a filter works at once and without internet. It asks for them without progress first, because working that out takes the server longer. Then it asks for the progress, ten courses at a time, and each card shows its own as it comes.
+- The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows. An answer the app can't read doesn't replace the one it has. The Learn tab also asks again each time the learner comes back to the app, or from the page with all courses.
+- The page with all courses gets every course and filters them on the phone, so a filter works at once and without internet. It asks for them without progress first, because working that out takes the server longer. Then it asks for the progress, ten courses at a time, and each card shows its own as it comes. Pulling down doesn't wait for that, but begins again.
+- If that page has nothing of its own yet, it shows the courses that the Learn tab knows. If some courses are missing, because the server gave only a part or there is no internet, it says how many.
 - Pictures of courses are in the phone's cache folder. A picture older than a week still shows at once, while the app asks for it again.
 - Logging out deletes the answers and the pictures, and so does the next sign-in. An answer or picture that arrives after logging out is thrown away. If the database is damaged, the app does without it until the learner logs out or signs in, which begins a new one.
 - The design leaves room for offline text and problem lessons, so adding them needs no restructuring.

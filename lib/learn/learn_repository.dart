@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../core/server/server_client.dart';
 import 'joined_course.dart';
 import 'my_courses.dart';
@@ -39,26 +41,40 @@ class LearnRepository {
   MyCourses? _readForLearn(Object? json) =>
       MyCourses.fromJson(json, server: _server.address);
 
-  /// Every course from the last time the server was asked, those joined last
-  /// first. Null if there are none on the phone.
-  Future<List<JoinedCourse>?> keptAll() async {
+  /// Every course from the last time the server was asked. If it was never asked,
+  /// the ones for the Learn tab. Null if there are none on the phone.
+  Future<AllCourses?> keptAll() async {
     final pages = await _pages(_all, _keptPage).toList();
-    if (pages.isEmpty) return null;
-    return _together(pages, await _keptProgress());
+    if (pages.isEmpty) return _readAllOfMine(await _server.kept(_forLearn));
+    final progress = {
+      await for (final page in _pages(_allWithProgress, _keptPage))
+        ..._progressOf(page.courses),
+    };
+    return AllCourses(_together(pages, progress), missing: _missingFrom(pages));
   }
 
   /// Asks the server for every course. Then asks how far the learner is, and gives
   /// all the courses again each time it knows more. Until then, they have what
   /// was true last time.
   ///
-  /// Throws a `Problem` if it doesn't work.
-  Stream<List<JoinedCourse>> newestAll() async* {
-    final progress = await _keptProgress();
-    final pages = await _pages(_all, _newestPage).toList();
-    yield _together(pages, progress);
+  /// Throws a `Problem` if it doesn't work. It may have given some of the courses
+  /// before that, if they are at least as many as the phone had.
+  Stream<AllCourses> newestAll() async* {
+    final before = (await keptAll())?.known ?? const [];
+    final progress = _progressOf(before);
+    final pages = <_Page>[];
+    await for (final page in _pages(_all, _newestPage)) {
+      pages.add(page);
+      final known = _together(pages, progress);
+      if (page.isLast) {
+        yield AllCourses(known, missing: 0);
+      } else if (known.length >= before.length) {
+        yield AllCourses(known, missing: _missingFrom(pages));
+      }
+    }
     await for (final page in _pages(_allWithProgress, _newestPage)) {
-      progress.addAll(_progressOn(page));
-      yield _together(pages, progress);
+      progress.addAll(_progressOf(page.courses));
+      yield AllCourses(_together(pages, progress), missing: 0);
     }
   }
 
@@ -93,6 +109,7 @@ class LearnRepository {
       'enrollments': {
         'results': final List<Object?> joined,
         'next': final Object? next,
+        'count': final int inAll,
       },
     }) {
       return (
@@ -100,19 +117,40 @@ class LearnRepository {
           for (final one in joined)
             ?JoinedCourse.fromJson(one, server: _server.address),
         ],
+        length: joined.length,
+        inAll: inAll,
         isLast: next == null || joined.isEmpty,
       );
     }
     return null;
   }
 
-  Future<Map<String, Progress?>> _keptProgress() async => {
-    await for (final page in _pages(_allWithProgress, _keptPage))
-      ..._progressOn(page),
-  };
+  /// The courses in the answer for the Learn tab, which has the current one apart
+  /// from the others and doesn't count it.
+  AllCourses? _readAllOfMine(Object? json) {
+    final others = _readPage(json);
+    if (others == null) return null;
+    final current = JoinedCourse.fromJson(
+      (json! as Map)['primary'],
+      server: _server.address,
+    );
+    final longAgo = DateTime(0);
+    return AllCourses(
+      [...others.courses, ?current]
+        ..sort((a, b) => (b.since ?? longAgo).compareTo(a.since ?? longAgo)),
+      missing: _missingFrom([others]),
+    );
+  }
 
-  static Map<String, Progress?> _progressOn(_Page page) => {
-    for (final joined in page.courses) joined.course.id: joined.progress,
+  /// How many courses are on none of [pages]. The first says how many there are,
+  /// because it is the newest.
+  static int _missingFrom(List<_Page> pages) => pages.fold(
+    pages.first.inAll,
+    (missing, page) => max(0, missing - page.length),
+  );
+
+  static Map<String, Progress?> _progressOf(List<JoinedCourse> courses) => {
+    for (final joined in courses) joined.course.id: joined.progress,
   };
 
   /// The courses on [pages], each with its [progress]. A course is on two of them
@@ -127,5 +165,11 @@ class LearnRepository {
   }.values.toList();
 }
 
-/// Some of the courses, because the server doesn't give very many at once.
-typedef _Page = ({List<JoinedCourse> courses, bool isLast});
+/// Some of the courses, because the server doesn't give very many at once. The
+/// app may not be able to read all of the [length] that are on it.
+typedef _Page = ({
+  List<JoinedCourse> courses,
+  int length,
+  int inAll,
+  bool isLast,
+});

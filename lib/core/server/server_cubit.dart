@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../problem.dart';
@@ -20,7 +22,8 @@ class ServerState<T extends Object> {
 abstract class ServerCubit<T extends Object> extends Cubit<ServerState<T>> {
   ServerCubit() : super(const ServerState());
 
-  Future<void>? _refreshing;
+  /// Completes when the first answer to the latest [refresh] is here.
+  Completer<void>? _first;
 
   /// The answer from last time, or null if there is none on the phone.
   Future<T?> kept();
@@ -37,30 +40,40 @@ abstract class ServerCubit<T extends Object> extends Cubit<ServerState<T>> {
     await refresh();
   }
 
-  /// Asks for the newest. Whoever asks meanwhile waits for the same answer.
-  Future<void> refresh() =>
-      _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
+  /// Asks for the newest, and is done when the first answer is here. Whoever asks
+  /// before that waits for the same answer. After that, the app begins again
+  /// instead of waiting for what takes longer.
+  Future<void> refresh() {
+    if (_first case final first? when !first.isCompleted) return first.future;
+    final first = _first = Completer<void>();
+    unawaited(_ask(first));
+    return first.future;
+  }
 
-  /// Asks for the newest when the learner comes back to the app. If the app is
-  /// asking already, it asks once more: that answer may be from before.
+  /// Asks for the newest when the learner comes back. If the app is asking already,
+  /// it asks once more: that answer may be from before.
   Future<void> comeBack() async {
-    await _refreshing;
+    await _first?.future;
     if (!isClosed) await refresh();
   }
 
-  Future<void> _refresh() async {
+  Future<void> _ask(Completer<void> first) async {
+    // Nobody is waiting for the rest.
+    bool isTooLate() => isClosed || !identical(first, _first);
     emit(ServerState(answer: state.answer, busy: true, problem: state.problem));
     try {
       await for (final answer in newest()) {
-        // Nobody is waiting for the rest.
-        if (isClosed) return;
+        if (isTooLate()) return;
         emit(ServerState(answer: answer, busy: true));
+        if (!first.isCompleted) first.complete();
       }
-      if (!isClosed) emit(ServerState(answer: state.answer));
+      if (!isTooLate()) emit(ServerState(answer: state.answer));
     } on Problem catch (problem) {
-      if (!isClosed) {
+      if (!isTooLate()) {
         emit(ServerState(answer: state.answer, problem: problem));
       }
+    } finally {
+      if (!first.isCompleted) first.complete();
     }
   }
 }
