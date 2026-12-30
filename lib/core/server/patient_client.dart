@@ -3,7 +3,8 @@ import 'dart:io';
 
 /// Sends requests, and gives up on one that takes too long.
 class PatientClient {
-  static const _patience = Duration(seconds: 30);
+  /// On staging, the server takes 45 seconds to say what is in the largest course.
+  static const _patience = Duration(minutes: 1);
 
   final _client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
 

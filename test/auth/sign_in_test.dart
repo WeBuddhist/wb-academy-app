@@ -115,7 +115,7 @@ void main() {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
     );
-    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(minutes: 1));
 
     await waitFor(tester, 'Slow or no internet connection');
   });

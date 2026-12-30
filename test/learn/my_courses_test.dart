@@ -470,8 +470,12 @@ void main() {
     courses.holds = Completer();
     await arrive(tester);
     await waitUntil(tester, () => courses.asked == 1);
+    // The server can need this long for a very large course.
+    await tester.pump(const Duration(seconds: 50));
+    await tester.pump();
+    expect(find.text(offline), findsNothing);
     // The app's own time limit.
-    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(seconds: 10));
     await waitFor(tester, offline);
     await tester.pumpAndSettle();
     expect(find.text('No Courses'), findsNothing);
