@@ -12,7 +12,11 @@ class FakeLms extends HttpOverrides {
       // An idle connection would outlive the test that made it.
       request.response.persistentConnection = false;
       activity++;
-      request.response.done.whenComplete(() => activity++).ignore();
+      unanswered++;
+      request.response.done.whenComplete(() {
+        activity++;
+        unanswered--;
+      }).ignore();
       answer(request);
     });
   }
@@ -22,6 +26,7 @@ class FakeLms extends HttpOverrides {
     final lms = FakeLms._(
       await HttpServer.bind(InternetAddress.loopbackIPv4, 0),
     );
+    unanswered = 0;
     final before = HttpOverrides.current;
     HttpOverrides.global = lms;
     addTearDown(() {
@@ -34,6 +39,9 @@ class FakeLms extends HttpOverrides {
   /// Goes up whenever the app connects, asks or gets its answer, so that a test
   /// can tell when it is quiet.
   static int activity = 0;
+
+  /// How many requests still wait for their answer.
+  static int unanswered = 0;
 
   final HttpServer _server;
 

@@ -12,6 +12,8 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:wb_academy/app.dart';
 import 'package:wb_academy/core/settings/app_settings.dart';
 
+import 'pages_asking.dart';
+
 /// Gives the test an empty phone of its own. Call from `setUp`.
 ///
 /// Returns the folder that holds the app's files. The phone's secure storage
@@ -19,6 +21,7 @@ import 'package:wb_academy/core/settings/app_settings.dart';
 Directory useNewPhone() {
   final files = Directory.systemTemp.createTempSync('wb_academy');
   addTearDown(() => files.deleteSync(recursive: true));
+  PagesAsking.startOver();
   FlutterSecureStorage.setMockInitialValues({});
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();

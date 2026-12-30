@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wb_academy/core/motion.dart';
 
 import 'fake_lms.dart';
+import 'pages_asking.dart';
 
 /// Gives the app and the fake server real time to talk until [text] shows.
 Future<void> waitFor(WidgetTester tester, String text) async {
@@ -26,19 +26,19 @@ Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
 /// expect nothing to change. One answer can lead to the next request, such as for
 /// a picture, so this ends only when it has been quiet for a while.
 ///
-/// It also waits while the app shows the outline of a page. The app can be opening
-/// its storage then, which the server doesn't notice. A test that holds back the
-/// courses uses [waitUntil] instead.
+/// It also waits while a page of the app is still asking. The app can be reading
+/// or keeping an answer then, which the server doesn't notice. A test that holds
+/// back an answer uses [waitUntil] instead.
 Future<void> letRequestsFinish(WidgetTester tester) async {
   final waiting = Stopwatch()..start();
-  final outline = find.byType(Breathing);
   var before = FakeLms.activity;
   for (var quiet = 0; quiet < 20; quiet++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 10)),
     );
     await tester.pump();
-    if (FakeLms.activity == before && outline.evaluate().isEmpty) continue;
+    final isWaiting = FakeLms.unanswered > 0 || PagesAsking.any;
+    if (FakeLms.activity == before && !isWaiting) continue;
     before = FakeLms.activity;
     if (waiting.elapsed < const Duration(seconds: 15)) quiet = 0;
   }
