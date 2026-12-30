@@ -6,7 +6,7 @@ import '../core/parts/heading.dart';
 import '../core/parts/next_page.dart';
 import '../core/parts/page_body.dart';
 import '../core/pictures/course_picture.dart';
-import 'why_locked.dart';
+import '../core/why_locked.dart';
 
 /// Placeholder until course home is built in part 3 of step 2 of the plan. It
 /// already says why a course can't be opened.

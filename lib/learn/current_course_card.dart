@@ -11,8 +11,8 @@ import '../core/parts/notice_row.dart';
 import '../core/parts/wait.dart';
 import '../core/pictures/course_picture.dart';
 import '../core/theme.dart';
+import '../core/why_locked.dart';
 import '../course/course_screen.dart';
-import '../course/why_locked.dart';
 import '../l10n/texts.dart';
 import 'my_courses.dart';
 import 'progress.dart';
@@ -80,8 +80,6 @@ class CurrentCourseOutline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.surfaceDim;
-    Widget line(double width, double height) =>
-        OutlineBlock(width: width, height: height);
     return Outline(
       child: _Layout(
         picture: AspectRatio(
@@ -93,7 +91,10 @@ class CurrentCourseOutline extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
-            children: [line(0.8, 26), line(0.45, 14)],
+            children: const [
+              OutlineBlock(width: 0.8, height: 26),
+              OutlineBlock(width: 0.45, height: 14),
+            ],
           ),
         ),
         progress: Padding(
@@ -101,11 +102,14 @@ class CurrentCourseOutline extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 10,
-            children: [line(1, 6), line(0.6, 14)],
+            children: const [
+              OutlineBlock(width: 1, height: 6),
+              OutlineBlock(width: 0.6, height: 14),
+            ],
           ),
         ),
-        whatToDo: [line(1, 56)],
-        goOn: line(1, 64),
+        whatToDo: const [OutlineBlock(width: 1, height: 56)],
+        goOn: const OutlineBlock(width: 1, height: 64),
       ),
     );
   }

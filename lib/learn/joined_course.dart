@@ -62,7 +62,7 @@ enum CourseFilter {
   all,
   inProgress,
 
-  /// With a certificate, whether or not the course has ended.
+  /// With a certificate, whether or not the course has begun or ended.
   completed,
 
   /// Without one.

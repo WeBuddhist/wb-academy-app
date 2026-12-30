@@ -26,17 +26,17 @@ class LearnRepository {
   final ServerClient _server;
   final String _path;
 
-  late final String _forLearn = '$_path?page_size=$_others';
+  late final String _pathForLearn = '$_path?page_size=$_others';
 
   /// The courses for the Learn tab from the last time the server was asked, or
   /// null if there are none on the phone.
   Future<MyCourses?> kept() async =>
-      _readForLearn(await _server.kept(_forLearn));
+      _readForLearn(await _server.kept(_pathForLearn));
 
   /// Asks the server for the courses for the Learn tab. Throws a `Problem` if it
   /// doesn't work.
   Future<MyCourses> newest() =>
-      _server.getAndKeep(_forLearn, read: _readForLearn);
+      _server.getAndKeep(_pathForLearn, read: _readForLearn);
 
   MyCourses? _readForLearn(Object? json) =>
       MyCourses.fromJson(json, server: _server.address);
@@ -44,10 +44,10 @@ class LearnRepository {
   /// Every course from the last time the server was asked. If it was never asked,
   /// the ones for the Learn tab. Null if there are none on the phone.
   Future<AllCourses?> keptAll() async {
-    final pages = await _pages(_all, _keptPage).toList();
-    if (pages.isEmpty) return _readAllOfMine(await _server.kept(_forLearn));
+    final pages = await _pages(_pathOfAll, _keptPage).toList();
+    if (pages.isEmpty) return _readAllOfMine(await _server.kept(_pathForLearn));
     final progress = {
-      await for (final page in _pages(_allWithProgress, _keptPage))
+      await for (final page in _pages(_pathOfAllWithProgress, _keptPage))
         ..._progressOf(page.courses),
     };
     return AllCourses(_together(pages, progress), missing: _missingFrom(pages));
@@ -63,7 +63,7 @@ class LearnRepository {
     final before = (await keptAll())?.known ?? const [];
     final progress = _progressOf(before);
     final pages = <_Page>[];
-    await for (final page in _pages(_all, _newestPage)) {
+    await for (final page in _pages(_pathOfAll, _newestPage)) {
       pages.add(page);
       final known = _together(pages, progress);
       if (page.isLast) {
@@ -72,15 +72,16 @@ class LearnRepository {
         yield AllCourses(known, missing: _missingFrom(pages));
       }
     }
-    await for (final page in _pages(_allWithProgress, _newestPage)) {
+    await for (final page in _pages(_pathOfAllWithProgress, _newestPage)) {
       progress.addAll(_progressOf(page.courses));
       yield AllCourses(_together(pages, progress), missing: 0);
     }
   }
 
-  String _all(int page) => '$_path?status=all&page_size=$_most&page=$page';
+  String _pathOfAll(int page) =>
+      '$_path?status=all&page_size=$_most&page=$page';
 
-  String _allWithProgress(int page) =>
+  String _pathOfAllWithProgress(int page) =>
       '$_path?status=all&page_size=$_mostWithProgress&page=$page'
       '&requested_fields=course_progress';
 

@@ -1,9 +1,9 @@
-import '../core/server/server_cubit.dart';
+import '../core/server/answer_cubit.dart';
 import 'joined_course.dart';
 import 'learn_repository.dart';
 
 /// The courses on the All Courses page.
-class AllCoursesCubit extends ServerCubit<AllCourses> {
+class AllCoursesCubit extends AnswerCubit<AllCourses> {
   AllCoursesCubit(this._repository);
 
   final LearnRepository _repository;

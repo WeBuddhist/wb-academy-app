@@ -1,9 +1,9 @@
-import '../core/server/server_cubit.dart';
+import '../core/server/answer_cubit.dart';
 import 'learn_repository.dart';
 import 'my_courses.dart';
 
 /// The courses on the Learn tab.
-class LearnCubit extends ServerCubit<MyCourses> {
+class LearnCubit extends AnswerCubit<MyCourses> {
   LearnCubit(this._repository);
 
   final LearnRepository _repository;

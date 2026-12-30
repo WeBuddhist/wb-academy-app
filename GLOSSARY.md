@@ -27,7 +27,7 @@ The course has started and not ended, and the learner has no certificate for it.
 _Avoid_: Active, current
 
 **Completed**:
-The learner has a certificate for the course that they can open, whether or not the course has ended. Finishing every assignment is not enough.
+The learner has a certificate for the course that they can open, whether or not the course has begun or ended. Finishing every assignment is not enough.
 _Avoid_: Finished, passed
 
 **Ended**:

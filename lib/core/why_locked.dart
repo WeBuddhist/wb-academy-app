@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/brand.dart';
-import '../core/course.dart';
-import '../core/parts/app_icon.dart';
 import '../l10n/texts.dart';
+import 'brand.dart';
+import 'course.dart';
+import 'parts/app_icon.dart';
 
 /// Says why the learner can't open a course.
 class WhyLocked extends StatelessWidget {

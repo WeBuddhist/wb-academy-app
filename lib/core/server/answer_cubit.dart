@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../problem.dart';
 
-class ServerState<T extends Object> {
-  const ServerState({this.answer, this.busy = false, this.problem});
+class AnswerState<T extends Object> {
+  const AnswerState({this.answer, this.busy = false, this.problem});
 
   /// Null until the app knows it.
   final T? answer;
@@ -19,8 +19,8 @@ class ServerState<T extends Object> {
 }
 
 /// Shows what the server answered last time, and asks for the newest.
-abstract class ServerCubit<T extends Object> extends Cubit<ServerState<T>> {
-  ServerCubit() : super(const ServerState());
+abstract class AnswerCubit<T extends Object> extends Cubit<AnswerState<T>> {
+  AnswerCubit() : super(const AnswerState());
 
   /// Completes when the first answer to the latest [refresh] is here.
   Completer<void>? _first;
@@ -36,7 +36,7 @@ abstract class ServerCubit<T extends Object> extends Cubit<ServerState<T>> {
   Future<void> open() async {
     final kept = await this.kept();
     if (isClosed) return;
-    if (kept != null) emit(ServerState(answer: kept));
+    if (kept != null) emit(AnswerState(answer: kept));
     await refresh();
   }
 
@@ -60,17 +60,17 @@ abstract class ServerCubit<T extends Object> extends Cubit<ServerState<T>> {
   Future<void> _ask(Completer<void> first) async {
     // Nobody is waiting for the rest.
     bool isTooLate() => isClosed || !identical(first, _first);
-    emit(ServerState(answer: state.answer, busy: true, problem: state.problem));
+    emit(AnswerState(answer: state.answer, busy: true, problem: state.problem));
     try {
       await for (final answer in newest()) {
         if (isTooLate()) return;
-        emit(ServerState(answer: answer, busy: true));
+        emit(AnswerState(answer: answer, busy: true));
         if (!first.isCompleted) first.complete();
       }
-      if (!isTooLate()) emit(ServerState(answer: state.answer));
+      if (!isTooLate()) emit(AnswerState(answer: state.answer));
     } on Problem catch (problem) {
       if (!isTooLate()) {
-        emit(ServerState(answer: state.answer, problem: problem));
+        emit(AnswerState(answer: state.answer, problem: problem));
       }
     } finally {
       if (!first.isCompleted) first.complete();

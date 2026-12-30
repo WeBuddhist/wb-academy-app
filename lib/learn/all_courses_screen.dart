@@ -8,14 +8,13 @@ import '../core/parts/filters.dart';
 import '../core/parts/next_page.dart';
 import '../core/parts/page_body.dart';
 import '../core/parts/wait.dart';
-import '../core/server/server_cubit.dart';
 import '../l10n/texts.dart';
 import 'all_courses_cubit.dart';
 import 'course_card.dart';
 import 'joined_course.dart';
 import 'learn_repository.dart';
 import 'no_courses.dart';
-import 'problem_card.dart';
+import 'problem_or_outline.dart';
 
 /// Every course that the learner joined.
 class AllCoursesScreen extends StatefulWidget {
@@ -37,9 +36,8 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ServerState(answer: courses, :busy, :problem) = context
-        .watch<AllCoursesCubit>()
-        .state;
+    final state = context.watch<AllCoursesCubit>().state;
+    final courses = state.answer;
     final refresh = context.read<AllCoursesCubit>().refresh;
     final texts = Texts.of(context);
     final now = DateTime.now();
@@ -59,50 +57,59 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
           child: Filters(
             sides: sides,
             names: {
-              CourseFilter.all: texts.dashboardLearnCategoryAll,
-              CourseFilter.inProgress: texts.dashboardLearnCategoryInProgress,
-              CourseFilter.completed: texts.dashboardLearnCategoryCompleted,
-              CourseFilter.ended: texts.coreDateEnded,
+              for (final filter in CourseFilter.values)
+                filter: _inWords(filter, texts).name,
             },
             chosen: _filter,
             onChoose: (filter) => setState(() => _filter = filter),
           ),
         ),
-        if (problem != null)
-          PagePart(
-            sides: sides,
-            top: 12,
-            child: ProblemCard(problem, busy: busy, onTryAgain: refresh),
-          ),
-        if (problem != null && missing > 0)
+        ProblemOrOutline(
+          state,
+          isUnsure: isUnsure,
+          outline: const _CardsOutline(),
+          onTryAgain: refresh,
+          sides: sides,
+          top: 12,
+        ),
+        if (state.problem != null && missing > 0)
           PagePart(
             sides: sides,
             top: 12,
             child: Text(texts.dashboardLearnMissingCourses(missing)),
           ),
-        if (isUnsure && problem == null)
-          PagePart(sides: sides, top: 12, child: const _CardsOutline()),
         if (shown.isNotEmpty)
           SliverPadding(
             padding: sides.copyWith(top: 12),
             sliver: _Cards(shown),
           ),
         if (!isUnsure && shown.isEmpty)
-          NoCourses(
-            sides: sides,
-            message: switch (_filter) {
-              CourseFilter.inProgress =>
-                texts.dashboardLearnNoCoursesViewNoCoursesInProgress,
-              CourseFilter.completed =>
-                texts.dashboardLearnNoCoursesViewNoCompletedCourses,
-              CourseFilter.all ||
-              CourseFilter.ended => texts.dashboardLearnNoCoursesViewNoCourses,
-            },
-          ),
+          NoCourses(sides: sides, message: _inWords(_filter, texts).ifNone),
       ],
     );
   }
 }
+
+/// What [filter] is called, and what to say if no course is in it.
+({String name, String ifNone}) _inWords(CourseFilter filter, Texts texts) =>
+    switch (filter) {
+      CourseFilter.all => (
+        name: texts.dashboardLearnCategoryAll,
+        ifNone: texts.dashboardLearnNoCoursesViewNoCourses,
+      ),
+      CourseFilter.inProgress => (
+        name: texts.dashboardLearnCategoryInProgress,
+        ifNone: texts.dashboardLearnNoCoursesViewNoCoursesInProgress,
+      ),
+      CourseFilter.completed => (
+        name: texts.dashboardLearnCategoryCompleted,
+        ifNone: texts.dashboardLearnNoCoursesViewNoCompletedCourses,
+      ),
+      CourseFilter.ended => (
+        name: texts.coreDateEnded,
+        ifNone: texts.dashboardLearnNoCoursesViewNoCourses,
+      ),
+    };
 
 /// The space between cards.
 const _between = 12.0;

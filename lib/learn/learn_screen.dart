@@ -8,7 +8,6 @@ import '../core/parts/buttons.dart';
 import '../core/parts/heading.dart';
 import '../core/parts/page_body.dart';
 import '../core/parts/tab_page.dart';
-import '../core/server/server_cubit.dart';
 import '../l10n/texts.dart';
 import 'all_courses_screen.dart';
 import 'course_card.dart';
@@ -16,7 +15,7 @@ import 'current_course_card.dart';
 import 'learn_cubit.dart';
 import 'learn_repository.dart';
 import 'no_courses.dart';
-import 'problem_card.dart';
+import 'problem_or_outline.dart';
 
 /// The Learn tab: the learner's courses.
 class LearnScreen extends StatefulWidget {
@@ -56,23 +55,22 @@ class _LearnScreenState extends State<LearnScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ServerState(answer: courses, :busy, :problem) = context
-        .watch<LearnCubit>()
-        .state;
+    final state = context.watch<LearnCubit>().state;
+    final courses = state.answer;
     final refresh = context.read<LearnCubit>().refresh;
     final texts = Texts.of(context);
     return TabPage(
       title: texts.dashboardLearnTitle,
       onRefresh: refresh,
       slivers: (sides) => [
-        if (problem != null)
-          PagePart(
-            sides: sides,
-            top: 16,
-            child: ProblemCard(problem, busy: busy, onTryAgain: refresh),
-          ),
-        if (courses == null && problem == null)
-          PagePart(sides: sides, top: 16, child: const CurrentCourseOutline()),
+        ProblemOrOutline(
+          state,
+          isUnsure: courses == null,
+          outline: const CurrentCourseOutline(),
+          onTryAgain: refresh,
+          sides: sides,
+          top: 16,
+        ),
         if (courses != null && courses.isEmpty)
           NoCourses(
             sides: sides,
