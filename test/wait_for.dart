@@ -27,8 +27,8 @@ Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
 /// a picture, so this ends only when it has been quiet for a while.
 ///
 /// It also waits while a page of the app is still asking. The app can be reading
-/// or keeping an answer then, which the server doesn't notice. A test that holds
-/// back an answer uses [waitUntil] instead.
+/// or keeping an answer then, which the server doesn't notice. While a test holds
+/// back an answer, only the quiet counts.
 Future<void> letRequestsFinish(WidgetTester tester) async {
   final waiting = Stopwatch()..start();
   var before = FakeLms.activity;
@@ -37,7 +37,8 @@ Future<void> letRequestsFinish(WidgetTester tester) async {
       () => Future<void>.delayed(const Duration(milliseconds: 10)),
     );
     await tester.pump();
-    final isWaiting = FakeLms.unanswered > 0 || PagesAsking.any;
+    final isWaiting =
+        FakeLms.heldBack == 0 && (FakeLms.unanswered > 0 || PagesAsking.any);
     if (FakeLms.activity == before && !isWaiting) continue;
     before = FakeLms.activity;
     if (waiting.elapsed < const Duration(seconds: 15)) quiet = 0;

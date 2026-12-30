@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'fake_lms.dart';
+
 /// Something in a course: a section, a subsection, a unit, or what is in one.
 class FakeBlock {
   FakeBlock.section(this.name, this.parts)
@@ -228,7 +230,7 @@ class FakeContents {
 
   Future<void> answer(HttpRequest request) async {
     final path = request.uri.path;
-    if (path.startsWith(_progress)) await holdsProgress?.future;
+    if (path.startsWith(_progress)) await FakeLms.holdBack(holdsProgress);
     if (troubleWith case final part? when path.contains(part)) {
       request.response.statusCode = trouble;
       return;

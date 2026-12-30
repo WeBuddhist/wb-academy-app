@@ -47,7 +47,8 @@ class AssignmentsList extends StatelessWidget {
           done.total,
         ),
       ),
-      // The number also counts those that are hidden or open later.
+      // The number also counts those that are hidden or open later, and each step
+      // of a task that learners review for each other.
       nothingLeft: contents.assignmentsDone?.isAll ?? false
           ? texts.courseCourseCarouselAllAssignmentsCompleted
           : texts.courseCourseContentNoOpenAssignments,

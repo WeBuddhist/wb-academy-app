@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 
 import 'courses/my_courses.dart';
+import 'fake_lms.dart';
 
 /// The name of the course the learner is busy with.
 const currentCourse = 'བྱིས་སྒྲུང་ཚད་ལྡན་འབྲི་སྟངས།';
@@ -129,8 +130,8 @@ class FakeCourses {
     final wantsAll = asks['status'] == 'all';
     final wantsProgress = asks['requested_fields'] == 'course_progress';
     wantsAll ? askedAll.add(asks) : asked++;
-    await holds?.future;
-    if (wantsProgress) await holdsProgress?.future;
+    await FakeLms.holdBack(holds);
+    if (wantsProgress) await FakeLms.holdBack(holdsProgress);
     if (trouble case final status?) {
       request.response.statusCode = status;
       return;
@@ -194,7 +195,7 @@ class FakeCourses {
 
   Future<void> answerPicture(HttpRequest request) async {
     picturesAsked.add(request.uri.path);
-    await holdsPictures?.future;
+    await FakeLms.holdBack(holdsPictures);
     final logo = await rootBundle.load('assets/images/logo.png');
     request.response
       ..headers.contentType = ContentType('image', 'png')

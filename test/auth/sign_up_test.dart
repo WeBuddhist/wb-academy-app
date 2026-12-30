@@ -98,7 +98,7 @@ void main() {
     final form = Completer<void>();
     lms.answer = (request) async {
       if (request.uri.path == '/user_api/v1/account/registration/') {
-        await form.future;
+        await FakeLms.holdBack(form);
       }
       accounts.answer(request);
     };

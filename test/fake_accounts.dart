@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'fake_contents.dart';
 import 'fake_courses.dart';
+import 'fake_lms.dart';
 
 /// The part of Open edX that knows learners. It begins with one account: Tashi,
 /// whose password is `correct horse`.
@@ -105,7 +106,7 @@ class FakeAccounts {
       case '/oauth2/access_token':
         tokenRequests.add(form);
         final (:status, :body) = tokenAnswer ?? _newTokens(form);
-        await holdsTokens?.future;
+        await FakeLms.holdBack(holdsTokens);
         response
           ..statusCode = status
           ..write(body);
@@ -114,7 +115,7 @@ class FakeAccounts {
         tokenRequests.add(form);
         final (:status, :body) =
             tokenAnswer ?? _exchange(request.uri.pathSegments[2], form);
-        await holdsTokens?.future;
+        await FakeLms.holdBack(holdsTokens);
         response
           ..statusCode = status
           ..write(body);

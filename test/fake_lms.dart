@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +27,7 @@ class FakeLms extends HttpOverrides {
     final lms = FakeLms._(
       await HttpServer.bind(InternetAddress.loopbackIPv4, 0),
     );
-    unanswered = 0;
+    unanswered = heldBack = 0;
     final before = HttpOverrides.current;
     HttpOverrides.global = lms;
     addTearDown(() {
@@ -42,6 +43,17 @@ class FakeLms extends HttpOverrides {
 
   /// How many requests still wait for their answer.
   static int unanswered = 0;
+
+  /// How many of them a test holds back on purpose.
+  static int heldBack = 0;
+
+  /// Holds back an answer until [release] completes, if there is one.
+  static Future<void> holdBack(Completer<void>? release) async {
+    if (release == null || release.isCompleted) return;
+    heldBack++;
+    await release.future;
+    heldBack--;
+  }
 
   final HttpServer _server;
 
