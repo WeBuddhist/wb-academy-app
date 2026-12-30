@@ -63,6 +63,14 @@ class Results {
         grades: Grades(
           percent: _percent(grade),
           neededPercent: needed.isEmpty ? null : _percent(needed.reduce(min)),
+          weights: {
+            for (final policy in policies)
+              if (policy case {
+                'type': final String kind,
+                'weight': final num weight,
+              })
+                kind: _percent(weight),
+          },
           kinds: {
             for (final MapEntry(key: name, value: assignments) in kinds.entries)
               if (assignments.isNotEmpty) name: assignments,
@@ -86,6 +94,7 @@ class Grades {
   const Grades({
     required this.percent,
     required this.neededPercent,
+    required this.weights,
     required this.kinds,
   });
 
@@ -94,6 +103,9 @@ class Grades {
 
   /// The grade that is needed to pass. Null if staff haven't said.
   final int? neededPercent;
+
+  /// How much of the grade each kind of assignment is, in percent.
+  final Map<String, int> weights;
 
   /// The assignments that count for the grade, by what staff call them, such as
   /// "Homework". Empty if there are none.

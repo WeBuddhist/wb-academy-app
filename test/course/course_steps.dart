@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/app_icon.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
+import 'package:wb_academy/core/parts/cupertino_rows.dart';
 import 'package:wb_academy/core/parts/notice_row.dart';
 import 'package:wb_academy/lesson/lesson_screen.dart';
 
@@ -32,6 +35,43 @@ Future<void> openCourse(WidgetTester tester) async {
   await pressCard(tester);
   await letRequestsFinish(tester);
   await tester.pumpAndSettle();
+}
+
+/// Signs in, and opens the Content tab of the current course at [list], such as
+/// "Videos".
+Future<void> openContent(WidgetTester tester, [String? list]) async {
+  await openCourse(tester);
+  await tester.tap(find.text('Content'));
+  await tester.pumpAndSettle();
+  if (list != null) await choose(tester, list);
+}
+
+/// Presses [name], and waits until everything has moved.
+Future<void> choose(WidgetTester tester, String name) async {
+  await tester.tap(find.text(name).hitTestable());
+  await tester.pumpAndSettle();
+}
+
+/// The row in a list that has all of [words] on it.
+Finder listed(String words) => find
+    .ancestor(
+      of: find.textContaining(words, findRichText: true),
+      matching: find.byWidgetPredicate(
+        (it) => it is ListTile || it is CupertinoRow,
+      ),
+    )
+    .hitTestable();
+
+/// The mark that says that what the row with [name] leads to is completed.
+Finder doneMark(String name) =>
+    find.descendant(of: listed(name), matching: findAppIcon(AppIcon.done));
+
+/// Expects these [names] below each other, in this order.
+void expectInOrder(WidgetTester tester, List<String> names) {
+  final places = [
+    for (final name in names) tester.getTopLeft(find.text(name)).dy,
+  ];
+  expect(places, orderedEquals([...places]..sort()), reason: '$names');
 }
 
 /// Shows the next card, with the arrow below.

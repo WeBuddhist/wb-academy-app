@@ -64,8 +64,21 @@ const _longAgo = '2026-01-05T12:00:00Z';
 /// Gives the courses long names inside, a late assignment, and grades.
 void _fillCourse(FakeAccounts accounts) {
   final reading = FakeBlock.text(done: true);
+  final homework = FakeBlock.subsection(
+    'Writing about what the verses mean to you',
+    kind: 'Homework',
+    due: _longAgo,
+    [
+      FakeBlock.unit('Questions', [FakeBlock.problem()]),
+    ],
+  );
   accounts.contents
     ..sections = [
+      FakeBlock.section('Before the course begins', [
+        FakeBlock.subsection('How everything works', [
+          FakeBlock.unit('Welcome', [FakeBlock.video('Welcome', done: true)]),
+        ]),
+      ]),
       FakeBlock.section('སློབ་ཚན་དང་པོ། The first week of the course', [
         FakeBlock.subsection('Reading the opening verses together', [
           FakeBlock.unit('བྱིས་སྒྲུང་ཚད་ལྡན་འབྲི་སྟངས། An introduction', [
@@ -74,12 +87,13 @@ void _fillCourse(FakeAccounts accounts) {
             FakeBlock.video('Reading aloud, slowly and clearly'),
           ]),
         ]),
+        homework,
         FakeBlock.subsection(
-          'Writing about what the verses mean to you',
-          kind: 'Homework',
-          due: _longAgo,
+          'Going further with the verses',
+          isLocked: true,
+          lockedBy: homework,
           [
-            FakeBlock.unit('Questions', [FakeBlock.problem()]),
+            FakeBlock.unit('Discussion', [FakeBlock.discussion()]),
           ],
         ),
       ]),
@@ -238,7 +252,35 @@ Future<void> _walk(
   final content = find.text(texts.courseCourseContainerContent);
   await moveTo(content);
   await tap(content);
+
+  // What is in it, by list. Two of them hide what is completed at first.
+  final completed = find.text(
+    texts.courseCourseProgressViewCompleted,
+    skipOffstage: false,
+  );
+  for (final (list, hides) in [
+    (texts.courseCourseContentAssignments, false),
+    (texts.courseCourseContentVideos, true),
+    (texts.courseCourseContentAll, false),
+  ]) {
+    // Apple's switch has a second one of each, which nobody sees.
+    await tap(find.text(list, skipOffstage: false).first);
+    expect(completed, hides ? findsOneWidget : findsNothing);
+    if (hides) await tap(completed);
+  }
+  Future<void> open(String name) async {
+    await moveTo(find.text(name));
+    await tap(find.text(name));
+  }
+
+  await open('Reading the opening verses together');
   await tap(find.byType(GoBack));
+  await open('Going further with the verses');
+  await tap(find.text(texts.courseLockedContentGoToPrerequisite));
+  expect(find.text('Questions'), findsOneWidget);
+  for (var pages = 0; pages < 3; pages++) {
+    await tap(find.byType(GoBack));
+  }
 
   // One that has ended.
   final ended = find.text(

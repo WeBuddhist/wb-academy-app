@@ -7,15 +7,20 @@ import 'package:wb_academy/course/course_tab.dart';
 
 import '../both_phones.dart';
 import '../fake_accounts.dart';
+import '../fake_contents.dart';
 import '../fake_courses.dart';
 import '../fake_lms.dart';
 import '../open_app.dart';
 import 'course_steps.dart';
 
 void main() {
+  late FakeContents contents;
+
   setUp(() async {
     useNewPhone();
-    (await FakeLms.start()).answer = FakeAccounts().answer;
+    final accounts = FakeAccounts();
+    contents = accounts.contents;
+    (await FakeLms.start()).answer = accounts.answer;
   });
 
   Finder tab(String name) => find.descendant(
@@ -27,17 +32,11 @@ void main() {
     tester,
   ) async {
     await openCourse(tester);
-    const others = [
-      'Content',
-      'Progress',
-      'Dates',
-      'Downloads',
-      'Discussions',
-      'More',
-    ];
+    const others = ['Progress', 'Dates', 'Downloads', 'Discussions', 'More'];
     // In this order.
     final places = [
-      for (final name in ['Home', ...others]) tester.getCenter(tab(name)).dx,
+      for (final name in ['Home', 'Content', ...others])
+        tester.getCenter(tab(name)).dx,
     ];
     expect(places, orderedEquals([...places]..sort()));
 
@@ -117,7 +116,9 @@ void main() {
       expect(names, findsOneWidget);
       expect(tester.getRect(names).bottom, lessThan(row.top));
 
-      await tester.tap(tab('Content'));
+      await tester.drag(find.byType(TabRow<CourseTab>), const Offset(-150, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(tab('Progress'));
       await tester.pumpAndSettle();
       expect(find.text('Not built yet').hitTestable(), findsOneWidget);
       // This tab is so short that the page moves down again.
@@ -129,4 +130,35 @@ void main() {
     },
     variant: bothPhones,
   );
+
+  testWidgets('a tab begins at its top, however far down the last one was', (
+    tester,
+  ) async {
+    contents.sections = [
+      for (var i = 1; i < 20; i++)
+        FakeBlock.section('Week $i', [
+          FakeBlock.subsection('Talk $i', [
+            FakeBlock.unit('Text $i', [FakeBlock.video('Video $i')]),
+          ]),
+        ]),
+    ];
+    contents.last = null;
+    await openContent(tester);
+    tester.view.physicalSize = const Size(390, 500) * 3;
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 3; i++) {
+      await tester.dragFrom(const Offset(195, 400), const Offset(0, -300));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Week 1').hitTestable(), findsNothing);
+    final tabs = find.byType(TabRow<CourseTab>);
+    final place = tester.getRect(tabs);
+    await choose(tester, 'Home');
+    // The tabs don't move, and the page begins right below them.
+    expect(tester.getRect(tabs), place);
+    expect(
+      tester.getTopLeft(find.byType(MainButton)).dy,
+      inInclusiveRange(place.bottom, place.bottom + 40),
+    );
+  }, variant: bothPhones);
 }

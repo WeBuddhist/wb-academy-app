@@ -34,19 +34,75 @@ class _KeyboardPressState extends State<KeyboardPress> {
       ),
     },
     onShowFocusHighlight: (isNext) => setState(() => _isNext = isNext),
-    child: DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: ShapeDecoration(
-        shape: widget.shape.copyWith(
-          side: _isNext
-              ? BorderSide(
-                  color: Theme.of(context).colorScheme.secondary,
-                  width: 3,
-                )
-              : BorderSide.none,
-        ),
-      ),
+    child: _Line(shows: _isNext, shape: widget.shape, child: widget.child),
+  );
+}
+
+/// Shows where someone with a keyboard is, for a [child] that a keyboard reaches
+/// by itself, without showing it.
+class KeyboardLine extends StatefulWidget {
+  const KeyboardLine({required this.child, required this.shape, super.key});
+
+  final Widget child;
+  final OutlinedBorder shape;
+
+  @override
+  State<KeyboardLine> createState() => _KeyboardLineState();
+}
+
+class _KeyboardLineState extends State<KeyboardLine> {
+  bool _isInside = false;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addHighlightModeListener(_onMode);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeHighlightModeListener(_onMode);
+    super.dispose();
+  }
+
+  void _onMode(FocusHighlightMode _) => setState(() {});
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onFocusChange: (isInside) => setState(() => _isInside = isInside),
+    child: _Line(
+      // Not for someone who touches the screen.
+      shows:
+          _isInside &&
+          FocusManager.instance.highlightMode == FocusHighlightMode.traditional,
+      shape: widget.shape,
       child: widget.child,
     ),
+  );
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.shows, required this.shape, required this.child});
+
+  final bool shows;
+  final OutlinedBorder shape;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: ShapeDecoration(
+      shape: shape.copyWith(
+        side: shows
+            ? BorderSide(
+                color: Theme.of(context).colorScheme.secondary,
+                width: 3,
+              )
+            : BorderSide.none,
+      ),
+    ),
+    child: child,
   );
 }

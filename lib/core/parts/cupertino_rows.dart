@@ -7,10 +7,18 @@ import 'keyboard_press.dart';
 
 /// Rows that belong together, in one white block, as in the iPhone's settings.
 class CupertinoRows extends StatelessWidget {
-  const CupertinoRows({required this.children, this.color, super.key});
+  const CupertinoRows({
+    required this.children,
+    this.color,
+    this.edge,
+    super.key,
+  });
 
   /// What is behind the rows. As on a card, if none is given.
   final Color? color;
+
+  /// Along the upper edge, if anything.
+  final Widget? edge;
   final List<CupertinoRow> children;
 
   @override
@@ -19,17 +27,22 @@ class CupertinoRows extends StatelessWidget {
     final color = this.color ?? colors.surfaceContainer;
     return ClipRSuperellipse(
       borderRadius: Brand.cardCorners,
-      child: CupertinoListSection.insetGrouped(
-        margin: EdgeInsets.zero,
-        backgroundColor: color,
-        decoration: BoxDecoration(color: color),
-        separatorColor: colors.outlineVariant,
-        // Lines start where the text does.
-        dividerMargin: CupertinoRow._side,
-        additionalDividerMargin: children.any((row) => row.icon != null)
-            ? CupertinoRow._iconSize + CupertinoRow._iconToTitle
-            : 0,
-        children: children,
+      child: Column(
+        children: [
+          ?edge,
+          CupertinoListSection.insetGrouped(
+            margin: EdgeInsets.zero,
+            backgroundColor: color,
+            decoration: BoxDecoration(color: color),
+            separatorColor: colors.outlineVariant,
+            // Lines start where the text does.
+            dividerMargin: CupertinoRow._side,
+            additionalDividerMargin: children.any((row) => row.icon != null)
+                ? CupertinoRow._iconSize + CupertinoRow._iconToTitle
+                : 0,
+            children: children,
+          ),
+        ],
       ),
     );
   }
@@ -44,7 +57,9 @@ class CupertinoRow extends StatelessWidget {
     this.value,
     this.valueBelow = false,
     this.trailing,
+    this.meaning,
     this.chosen,
+    this.isOpen,
     this.risky = false,
     super.key,
   });
@@ -69,8 +84,14 @@ class CupertinoRow extends StatelessWidget {
   final bool valueBelow;
   final AppIcon? trailing;
 
+  /// What a screen reader says for [trailing], if anything.
+  final String? meaning;
+
   /// Whether this is the choice made, for a row that is a choice.
   final bool? chosen;
+
+  /// Whether the rows that belong to this one show, if it has any.
+  final bool? isOpen;
 
   /// Red and in the middle, for what someone could regret.
   final bool risky;
@@ -93,6 +114,7 @@ class CupertinoRow extends StatelessWidget {
     return RowButton(
       onPress: onTap,
       chosen: chosen,
+      isOpen: isOpen,
       // As the block's own.
       corners: Brand.cardCorners,
       child: CupertinoListTile(
@@ -123,9 +145,10 @@ class CupertinoRow extends StatelessWidget {
               )
             : null,
         trailing: switch (trailing) {
-          AppIcon.leadsOn => const LeadsOn(),
+          AppIcon.leadsOn => LeadsOn(meaning: meaning),
           final trailing? => Icon(
             trailing.of(context),
+            semanticLabel: meaning,
             size: 24,
             color: colors.secondary,
           ),
@@ -147,6 +170,7 @@ class RowButton extends StatelessWidget {
     required this.corners,
     required this.child,
     this.chosen,
+    this.isOpen,
     super.key,
   });
 
@@ -159,11 +183,15 @@ class RowButton extends StatelessWidget {
   /// Whether this is the choice made, for a row that is a choice.
   final bool? chosen;
 
+  /// Whether the rows that belong to this one show, if it has any.
+  final bool? isOpen;
+
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Semantics(
       button: true,
       selected: chosen,
+      expanded: isOpen,
       child: KeyboardPress(
         onPress: onPress,
         shape: RoundedSuperellipseBorder(borderRadius: corners),
@@ -175,14 +203,18 @@ class RowButton extends StatelessWidget {
 
 /// The small arrow at the end of a row that leads to another page.
 class LeadsOn extends StatelessWidget {
-  const LeadsOn({this.color, super.key});
+  const LeadsOn({this.color, this.meaning, super.key});
 
   /// Pale, if none is given.
   final Color? color;
 
+  /// What a screen reader says for it, if anything.
+  final String? meaning;
+
   @override
   Widget build(BuildContext context) => Icon(
     AppIcon.leadsOn.of(context),
+    semanticLabel: meaning,
     size: 17,
     color: color ?? Theme.of(context).colorScheme.outline,
   );

@@ -382,24 +382,5 @@ void main() {
       await turn(390);
       expectShows('Grades');
     });
-
-    testWidgets('lead to the tabs', (tester) async {
-      await openCourse(tester);
-      expect(find.text('Not built yet'), findsNothing);
-      for (final (cards, link, tab) in [
-        (0, 'All Content', 'Content'),
-        (1, 'All Videos', 'Content'),
-        (2, 'All Assignments', 'Content'),
-      ]) {
-        for (var i = 0; i < cards; i++) {
-          await nextCard(tester);
-        }
-        await tester.tap(onScreen(link));
-        await tester.pumpAndSettle();
-        expect(find.text('Not built yet'), findsOneWidget, reason: tab);
-        await tester.tap(find.text('Home'));
-        await tester.pumpAndSettle();
-      }
-    });
   });
 }

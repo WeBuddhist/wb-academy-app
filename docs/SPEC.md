@@ -68,7 +68,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 34. As a learner, I want to browse the course by all content, videos or assignments, so that I can find one kind of thing. (C2)
 35. As a learner, I want to hide sections I've completed, so that I can see what's left. (C2)
 36. As a learner, I want to be told when a course hasn't started, has ended or no longer lets me in, so that I understand what I can still do. (C3)
-37. As a learner, I want to see that a section is locked and go to its prerequisite, so that I can unlock it. (C4)
+37. As a learner, I want to see that a subsection is locked and go to its prerequisite, so that I can unlock it. (C4)
 38. As a learner, I want to see my overall progress and grade details, so that I know whether I'm passing. (C5)
 39. As a learner, I want to see **Course Dates**, so that I don't miss a deadline. (C6)
 40. As a learner who has fallen behind, I want to shift my deadlines when the course allows it, so that I can catch up. (C6)
@@ -203,6 +203,12 @@ Learners sign in once after updating, download their videos again, and carry on.
 - The number of completed assignments is the server's, the same on both pages. It includes assignments that are locked, hidden or not released yet, and counts each step of a written assignment that has dates by itself.
 - A card says that the learner is all caught up only when everything it counts is done. What is locked behind something else counts, but is never next.
 - The button to go on leads to where the learner completed something last, or else to the first unit that isn't complete.
+- Content has three lists, as in today's apps: everything, videos and assignments. Each says how much of it is completed. The link on a card of Home opens the list that the card is about.
+- Everything is listed by section. A completed section begins closed, and the others begin open. A section that has nothing the learner can see is left out. A subsection leads to a page with its units. One without any never counts as completed, and doesn't keep its section from it.
+- Videos are listed by section. Assignments are listed by the kind that course staff gave them, with how many of the kind are completed, as on the card about grades, and how much of the grade it counts. A section or kind that is completed is hidden on these two lists at first. If nothing else is left, the list says so.
+- On each list the learner can hide or show what is completed. What they chose, opened or closed stays until they leave the course. So does the card that they swiped to on Home.
+- A subsection that is locked says which one to complete first, and leads there. So does a video in it.
+- A tab begins at its top, even if the learner had scrolled down on the one before.
 - The assignment that is next is the one due first of those that aren't done, even if it is late.
 - A course that has ended still opens, and says at the top what the learner can no longer do. No assignment is next then, and none is late.
 - A course that can't be opened shows only its picture, name and dates, and why.

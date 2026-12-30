@@ -2,7 +2,7 @@ import '../core/progress.dart';
 import 'contents.dart';
 import 'results.dart';
 
-/// What course home is about.
+/// What course home and the Content tab are about.
 class CourseHome {
   const CourseHome({
     required this.contents,
@@ -26,30 +26,56 @@ class CourseHome {
   /// knows. Null if there are none.
   Progress? get unitsDone =>
       results?.unitsDone ??
-      switch (contents.unitsDone) {
-        Progress(:final total) when !hasBegun => Progress(
-          done: 0,
-          total: total,
-        ),
-        final done => done,
-      };
+      Progress.of(contents.places, (it) => isUnitDone(it.unit));
+
+  /// How many sections the learner completed. Null if there are none.
+  Progress? get sectionsDone => Progress.of([
+    for (final section in contents.sections)
+      if (doneIn(section) != null) section,
+  ], isSectionDone);
+
+  bool isUnitDone(Block unit) => hasBegun && unit.isComplete;
+
+  bool isSubsectionDone(Subsection subsection) =>
+      subsection.units.isNotEmpty && subsection.units.every(isUnitDone);
+
+  /// How many of the subsections in [section] the learner completed. Those
+  /// without units don't count, as they don't for [unitsDone]. Null if none has
+  /// any.
+  Progress? doneIn(Section section) => Progress.of([
+    for (final subsection in section.subsections)
+      if (subsection.units.isNotEmpty) subsection,
+  ], isSubsectionDone);
+
+  bool isSectionDone(Section section) => doneIn(section)?.isAll ?? false;
+
+  /// The kinds of assignments in the course, such as "Homework": in the order of
+  /// the grades, if the app knows them, or else as they come in the course.
+  Set<String> get assignmentKinds => {
+    ...?results?.grades?.weights.keys.where(
+      contents.assignmentsByKind.containsKey,
+    ),
+    ...contents.assignmentsByKind.keys,
+  };
 
   /// The first unit that the learner can open and hasn't completed.
   Place? get nextUnit => contents.places
-      .where((it) => !it.subsection.isLocked)
-      .where((it) => !hasBegun || !it.unit.isComplete)
+      .where((it) => !it.subsection.isLocked && !isUnitDone(it.unit))
       .firstOrNull;
 
-  /// How many [assignments] of one kind the learner handed in.
-  Progress handedIn(List<AssignmentResult> assignments) => Progress(
-    done: assignments
-        .where(
-          // Staff can hide one once it was due. Only its points are known then.
-          (it) => contents.assignment(it.id)?.isHandedIn ?? it.hasPoints,
-        )
-        .length,
-    total: assignments.length,
-  );
+  /// How many assignments of one [kind] the learner handed in. Null if there are
+  /// none.
+  Progress? handedIn(String kind) => switch (results?.grades?.kinds[kind]) {
+    final assignments? => Progress.of(
+      assignments,
+      // Staff can hide one once it was due. Only its points are known then.
+      (it) => contents.assignment(it.id)?.isHandedIn ?? it.hasPoints,
+    ),
+    null => Progress.of(
+      contents.assignmentsByKind[kind] ?? const [],
+      (it) => it.subsection.isHandedIn,
+    ),
+  };
 
   /// Where the learner goes on: where they completed something last, or else at
   /// the next unit. Null if the course is empty.

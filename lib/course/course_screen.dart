@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ import '../core/parts/tab_row.dart';
 import '../core/server/server_client.dart';
 import '../core/why_locked.dart';
 import '../l10n/texts.dart';
+import 'content_tab.dart';
 import 'course_cubit.dart';
 import 'course_header.dart';
 import 'course_repository.dart';
@@ -49,14 +51,29 @@ class CourseScreen extends StatefulWidget {
 
 class _CourseScreenState extends State<CourseScreen> {
   final _name = GlobalKey();
+  final _tab = GlobalKey();
   var _open = CourseTab.home;
+
+  // Both stay while the learner looks at another tab.
+  var _card = 0;
+  final _choices = ContentChoices();
+
+  void _show(CourseTab tab) {
+    setState(() => _open = tab);
+    // The one before can have been scrolled further. The new one begins at its
+    // top, and the picture and the name of the course stay away.
+    final before = _tab.currentContext!;
+    final part = before.findRenderObject()!;
+    final top = RenderAbstractViewport.of(part).getOffsetToReveal(part, 0);
+    final page = Scrollable.of(before).position;
+    if (page.pixels > top.offset) page.jumpTo(top.offset);
+  }
 
   @override
   Widget build(BuildContext context) {
     final CourseScreen(:course, :from) = widget;
     final cubit = context.read<CourseCubit>();
     final texts = Texts.of(context);
-    void open(CourseTab tab) => setState(() => _open = tab);
     return ComesBack(
       onComeBack: cubit.comeBack,
       child: NextPage(
@@ -74,20 +91,38 @@ class _CourseScreenState extends State<CourseScreen> {
             child: TabRow(
               tabs: {for (final tab in CourseTab.values) tab: tab.face(texts)},
               open: _open,
-              onOpen: open,
+              onOpen: _show,
               sides: sides,
             ),
           ),
-          switch (_open) {
-            CourseTab.home => HomeTab(course, sides: sides, onOpenTab: open),
-            // In English only. All of them are built before a learner gets this
-            // app, see the plan.
-            _ => PagePart(
-              sides: sides,
-              top: 24,
-              child: const Text('Not built yet', textAlign: TextAlign.center),
-            ),
-          },
+          KeyedSubtree(
+            key: _tab,
+            child: switch (_open) {
+              CourseTab.home => HomeTab(
+                course,
+                sides: sides,
+                card: _card,
+                onCard: (card) => _card = card,
+                onOpenTab: _show,
+                onOpenList: (list) {
+                  _choices.list = list;
+                  _show(CourseTab.content);
+                },
+              ),
+              CourseTab.content => ContentTab(
+                course,
+                choices: _choices,
+                sides: sides,
+              ),
+              // In English only. All of them are built before a learner gets this
+              // app, see the plan.
+              _ => PagePart(
+                sides: sides,
+                top: 24,
+                child: const Text('Not built yet', textAlign: TextAlign.center),
+              ),
+            },
+          ),
         ],
       ),
     );

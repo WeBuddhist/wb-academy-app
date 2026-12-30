@@ -15,6 +15,11 @@ class Progress {
     _ => null,
   };
 
+  /// How many of [all] are done. Returns null if there are none at all.
+  static Progress? of<T>(List<T> all, bool Function(T) isDone) => all.isEmpty
+      ? null
+      : Progress(done: all.where(isDone).length, total: all.length);
+
   final int done;
 
   /// More than zero.

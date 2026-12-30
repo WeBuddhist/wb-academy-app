@@ -14,13 +14,12 @@ class Contents {
       return Contents(
         sections: [
           for (final (id, section) in _partsOf(course, blocks))
-            Section(
-              name: _nameOf(section),
-              subsections: [
-                for (final (id, subsection) in _partsOf(id, blocks))
-                  Subsection._fromJson(id, subsection, blocks),
-              ],
-            ),
+            if ([
+                  for (final (id, subsection) in _partsOf(id, blocks))
+                    Subsection._fromJson(id, subsection, blocks),
+                ]
+                case final subsections when subsections.isNotEmpty)
+              Section(id: id, name: _nameOf(section), subsections: subsections),
         ],
         assignmentsDone: Progress.fromJson(json['course_progress']),
       );
@@ -28,42 +27,62 @@ class Contents {
     return null;
   }
 
+  /// Those that have something the learner can see.
   final List<Section> sections;
 
   /// How many assignments the learner completed, as the Learn tab counts them.
   /// Null if there are none.
   final Progress? assignmentsDone;
 
-  /// Every unit of the course, in order.
-  late final List<Place> places = [
+  /// Every subsection of the course, in order.
+  late final List<PlacedSubsection> subsections = [
     for (final section in sections)
       for (final subsection in section.subsections)
-        for (final unit in subsection.units) Place(section, subsection, unit),
+        (section: section, subsection: subsection),
+  ];
+
+  /// Every unit of the course, in order.
+  late final List<Place> places = [
+    for (final (:section, :subsection) in subsections)
+      for (final unit in subsection.units) Place(section, subsection, unit),
   ];
 
   /// Every assignment of the course, in order.
   late final List<Subsection> assignments = [
-    for (final section in sections)
-      for (final subsection in section.subsections)
-        if (subsection.assignmentKind != null) subsection,
+    for (final (section: _, :subsection) in subsections)
+      if (subsection.isAssignment) subsection,
   ];
+
+  /// The same, by what staff call them, such as "Homework", and where each is.
+  late final Map<String, List<PlacedSubsection>> assignmentsByKind = _byKind();
+
+  Map<String, List<PlacedSubsection>> _byKind() {
+    final kinds = <String, List<PlacedSubsection>>{};
+    for (final it in subsections) {
+      if (it.subsection.assignmentKind case final kind?) {
+        (kinds[kind] ??= []).add(it);
+      }
+    }
+    return kinds;
+  }
 
   late final List<Video> videos = [
     for (final place in places)
       for (final part in place.unit.everything)
-        if (part.type == 'video') Video(part, place),
+        if (part.isVideo) Video(part, place),
   ];
 
-  /// How many units are complete. Null if there are none.
-  Progress? get unitsDone => _count(places, (place) => place.unit.isComplete);
-
   /// Null if there are no videos.
-  Progress? get videosDone => _count(videos, (video) => video.isComplete);
+  Progress? get videosDone => Progress.of(videos, (it) => it.isComplete);
 
   /// The first video that the learner can open and hasn't watched.
   Video? get nextVideo => videos
       .where((video) => !video.place.subsection.isLocked && !video.isComplete)
       .firstOrNull;
+
+  /// The subsection called [id], or null if the learner can't see it.
+  PlacedSubsection? subsection(String id) =>
+      subsections.where((it) => it.subsection.id == id).firstOrNull;
 
   /// The assignment called [id], or null if the learner can't see it.
   Subsection? assignment(String id) =>
@@ -89,19 +108,22 @@ class Contents {
   Place? whereIs(String id) => places
       .where((place) => place.unit.everything.any((block) => block.id == id))
       .firstOrNull;
-
-  static Progress? _count<T>(List<T> all, bool Function(T) isDone) =>
-      all.isEmpty
-      ? null
-      : Progress(done: all.where(isDone).length, total: all.length);
 }
 
 class Section {
-  const Section({required this.name, required this.subsections});
+  const Section({
+    required this.id,
+    required this.name,
+    required this.subsections,
+  });
 
+  final String id;
   final String name;
   final List<Subsection> subsections;
 }
+
+/// A subsection, and the section that it is in.
+typedef PlacedSubsection = ({Section section, Subsection subsection});
 
 class Subsection {
   const Subsection({
@@ -111,6 +133,7 @@ class Subsection {
     required this.assignmentKind,
     required this.due,
     required this.isLocked,
+    required this.prerequisite,
   });
 
   factory Subsection._fromJson(
@@ -130,6 +153,14 @@ class Subsection {
       {'gated': true} => true,
       _ => false,
     },
+    prerequisite: switch (json['gated_content']) {
+      {
+        'prereq_id': final String id,
+        'prereq_section_name': final String name,
+      } =>
+        (id: id, name: name),
+      _ => null,
+    },
   );
 
   final String id;
@@ -139,10 +170,14 @@ class Subsection {
   /// What staff call this kind of assignment, such as "Homework". Null if it isn't
   /// one.
   final String? assignmentKind;
+  bool get isAssignment => assignmentKind != null;
   final DateTime? due;
 
   /// Whether the learner must first complete another one.
   final bool isLocked;
+
+  /// That other one. Null if the server doesn't say which it is.
+  final ({String id, String name})? prerequisite;
 
   /// Whether the learner answered everything that counts for their grade.
   bool get isHandedIn => units.isNotEmpty && units.every((it) => it.isHandedIn);
@@ -198,6 +233,13 @@ class Block {
     this,
     for (final part in parts) ...part.everything,
   ];
+
+  bool get isVideo => type == 'video';
+  bool get hasVideo => everything.any((it) => it.isVideo);
+  bool get hasDiscussion => everything.any((it) => it.type == 'discussion');
+
+  /// Whether there are problems in it that give points.
+  bool get givesPoints => everything.any((it) => it._givesPoints);
 
   /// The server's word for a unit isn't enough. It says that one with nothing to
   /// complete isn't complete.

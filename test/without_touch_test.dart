@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import 'package:wb_academy/l10n/texts.dart';
 
 import 'auth/sign_in_steps.dart';
 import 'both_phones.dart';
+import 'course/course_steps.dart' show choose, openContent;
 import 'fake_accounts.dart';
 import 'fake_courses.dart';
 import 'fake_lms.dart';
@@ -176,6 +178,49 @@ void main() {
       }
     }, variant: bothPhones);
 
+    testWidgets('can use the contents of a course', (tester) async {
+      await openContent(tester);
+      for (final (list, chosen) in [('All', true), ('Videos', false)]) {
+        expect(
+          tester.getSemantics(find.text(list)),
+          isSemantics(
+            label: list,
+            isButton: true,
+            hasTapAction: true,
+            isSelected: chosen,
+          ),
+        );
+      }
+      expect(find.semantics.byLabel('0 of 2 sections completed'), findsOne);
+      for (final isOpen in [true, false]) {
+        expect(
+          tester.getSemantics(find.text('Week 1')),
+          isSemantics(
+            label: 'Week 1\n0 of 2 complete',
+            isButton: true,
+            hasTapAction: true,
+            hasExpandedState: true,
+            isExpanded: isOpen,
+          ),
+        );
+        if (isOpen) await choose(tester, 'Week 1');
+      }
+      await choose(tester, 'Week 1');
+      await choose(tester, 'Getting started');
+      expectHeading(tester, find.text('Getting started'));
+      expect(
+        tester.getSemantics(find.text('Welcome')),
+        isSemantics(
+          label: 'Welcome\nCompleted',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      await tap(tester, find.byType(GoBack));
+      await choose(tester, 'Assignments');
+      expectHeading(tester, find.text('Homework'), level: 2);
+    }, variant: bothPhones);
+
     testWidgets('finds nothing without a name on a wide screen', (
       tester,
     ) async {
@@ -273,6 +318,21 @@ void main() {
             .evaluate()
             .isNotEmpty;
 
+    /// The line around what has the focus, if [thing] is inside it.
+    Finder lineAround(Finder thing) => find.ancestor(
+      of: thing,
+      matching: find.byWidgetPredicate(
+        (it) =>
+            it is DecoratedBox &&
+            it.position == DecorationPosition.foreground &&
+            it.decoration is ShapeDecoration &&
+            ((it.decoration as ShapeDecoration).shape as OutlinedBorder)
+                    .side
+                    .width ==
+                3,
+      ),
+    );
+
     testWidgets('leads to the tabs, the settings and their choices', (
       tester,
     ) async {
@@ -290,6 +350,22 @@ void main() {
       await goToAllCourses(tester);
       await pressWithKeyboard(tester, isAt('Completed'));
       expect(find.text('No Completed Courses'), findsOneWidget);
+    }, variant: bothPhones);
+
+    testWidgets('leads through the contents of a course', (tester) async {
+      await openContent(tester);
+      await pressWithKeyboard(tester, isAt('Week 1'));
+      expect(find.text('Getting started'), findsNothing);
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        await pressWithKeyboard(tester, isAt('Videos'));
+      } else {
+        // Apple's own are one stop, and the arrows lead from one to the next.
+        await pressWithKeyboard(tester, isAt('All'));
+        expect(lineAround(find.text('Videos')), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('1/2 Completed'), findsOneWidget);
     }, variant: bothPhones);
 
     testWidgets('leads to the answers of an alert', (tester) async {
@@ -326,20 +402,7 @@ void main() {
           await tester.pumpAndSettle();
           if (isAt(name)(FocusManager.instance.primaryFocus!)) break;
         }
-        final line = find.ancestor(
-          of: find.text(name),
-          matching: find.byWidgetPredicate(
-            (it) =>
-                it is DecoratedBox &&
-                it.position == DecorationPosition.foreground &&
-                it.decoration is ShapeDecoration &&
-                ((it.decoration as ShapeDecoration).shape as OutlinedBorder)
-                        .side
-                        .width ==
-                    3,
-          ),
-        );
-        expect(line, findsOneWidget);
+        expect(lineAround(find.text(name)), findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await letRequestsFinish(tester);
         await tester.pumpAndSettle();

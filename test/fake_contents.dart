@@ -18,6 +18,7 @@ class FakeBlock {
     this.kind,
     this.due,
     this.isLocked = false,
+    this.lockedBy,
     this.isHidden = false,
     this.isTimed = false,
     this.isReleased = true,
@@ -94,6 +95,9 @@ class FakeBlock {
 
   /// Whether the learner must first complete another subsection.
   bool isLocked = false;
+
+  /// The one to complete first, for a locked subsection.
+  FakeBlock? lockedBy;
 
   /// Whether staff hide it, as they can once it was due. It still counts.
   bool isHidden = false;
@@ -272,7 +276,16 @@ class FakeContents {
         'due': block.due,
         'has_score': block.type == 'problem',
         'completion': block.completion,
-        'gated_content': isLocked ? {'gated': true} : null,
+        'gated_content': isLocked
+            ? {
+                'gated': true,
+                'prereq_id': switch (block.lockedBy) {
+                  final first? => _idOf(first),
+                  null => 'block-v1:Demo+type@sequential+block@hidden',
+                },
+                'prereq_section_name': block.lockedBy?.name ?? 'Hidden',
+              }
+            : null,
       };
       blocks[_idOf(block)] = {
         'id': _idOf(block),

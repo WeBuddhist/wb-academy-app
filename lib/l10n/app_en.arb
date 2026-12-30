@@ -154,6 +154,18 @@
   "coreMainscreenProfile": "Profile",
   "coreSignInLogInBtn": "Sign in",
   "coreViewSnackbarTryAgainBtn": "Try Again",
+  "courseAccessibilityAssignmentCompletion": "{done} of {total} complete",
+  "@courseAccessibilityAssignmentCompletion": {
+    "description": "What a screen reader says about how much of something is completed, such as a section of a course.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "courseAccessibilityCarouselAssignmentsCompleted": "{done} of {total} assignments completed",
   "@courseAccessibilityCarouselAssignmentsCompleted": {
     "description": "Shown under the progress bar of a course.",
@@ -173,6 +185,18 @@
   "courseAccessibilityCarouselPreviousSlideButton": "Previous Page",
   "@courseAccessibilityCarouselPreviousSlideButton": {
     "description": "Read aloud for the arrow that leads to the card before."
+  },
+  "courseAccessibilitySectionsCompleted": "{done} of {total} sections completed",
+  "@courseAccessibilitySectionsCompleted": {
+    "description": "What a screen reader says for “1/2 Sections Completed”.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "courseAccessibilityVideoProgressSection": "Video progress {done} of {total} Completed.",
   "@courseAccessibilityVideoProgressSection": {
@@ -242,6 +266,7 @@
   "@courseCourseContainerProgress": {
     "description": "Names the tab about how far the learner is in a course. Also on a link to it."
   },
+  "courseCourseContainerProgressCompleted": "Completed",
   "courseCourseContainerProgressCurrentOverallWeightedGrade": "Current Overall Weighted Grade:",
   "@courseCourseContainerProgressCurrentOverallWeightedGrade": {
     "description": "Followed by the grade, such as 47%."
@@ -251,6 +276,10 @@
     "description": "Read aloud by screen readers for a course that can't be opened."
   },
   "courseCourseContainerProgressNoGradedAssignments": "This course does not contain graded assignments.",
+  "courseCourseContainerProgressOfGrade": "of Grade",
+  "@courseCourseContainerProgressOfGrade": {
+    "description": "After how much one kind of assignment counts for the grade, as in “40% of Grade”."
+  },
   "courseCourseContainerProgressTitle": "Course Completion",
   "courseCourseContainerProgressWeightedGradeRequired": "A weighted grade of {percent}% is required to pass this course",
   "@courseCourseContainerProgressWeightedGradeRequired": {
@@ -260,7 +289,12 @@
       }
     }
   },
+  "courseCourseContentAll": "All",
   "courseCourseContentAssignments": "Assignments",
+  "courseCourseContentNoOpenAssignments": "No other assignments are open right now.",
+  "@courseCourseContentNoOpenAssignments": {
+    "description": "In the list of assignments of a course, when the learner completed all that are open, but others open later."
+  },
   "courseCourseContentVideos": "Videos",
   "courseCourseDatesPastDue": "Past due",
   "@courseCourseDatesPastDue": {
@@ -288,6 +322,32 @@
       }
     }
   },
+  "courseCourseProgressHideCompleted": "Hide Completed",
+  "courseCourseProgressSectionsCompleted": "{done}/{total} Sections Completed",
+  "@courseCourseProgressSectionsCompleted": {
+    "description": "Says how many sections of a course the learner completed.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "courseCourseProgressViewCompleted": "View Completed",
+  "courseCourseProgressWatched": "{done}/{total} Watched",
+  "@courseCourseProgressWatched": {
+    "description": "Says how many videos of a section the learner watched.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "courseDownloadDownloads": "Downloads",
   "@courseDownloadDownloads": {
     "description": "Names the tab with what of a course is on the phone."
@@ -296,6 +356,19 @@
   "courseErrorCourseAccessUnavailable": "You don't currently have access to this course.",
   "courseErrorCoursewareUnavailable": "No course content is currently available.",
   "courseErrorVideosUnavailable": "No videos available for this course.",
+  "courseLockedContentDescription": "You must complete “{name}” to access this content.",
+  "@courseLockedContentDescription": {
+    "description": "On the page of a part of a course that is locked. {name} is the part to complete first.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "courseLockedContentGoToPrerequisite": "Go To Prerequisite",
+  "@courseLockedContentGoToPrerequisite": {
+    "description": "A button that leads to the part of a course to complete first."
+  },
   "courseOutlineCourseHasntStarted": "This course hasn't started yet.",
   "dashboardEmptySubtitle": "You are not enrolled in any courses yet.",
   "dashboardHeaderCourses": "Courses",

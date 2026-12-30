@@ -10,6 +10,7 @@ import '../core/progress.dart';
 import '../core/progress_bar.dart';
 import '../core/theme.dart';
 import '../l10n/texts.dart';
+import 'content_list.dart';
 import 'contents.dart';
 import 'course_home.dart';
 import 'course_tab.dart';
@@ -21,7 +22,7 @@ class CompletionCard extends StatelessWidget {
     this.home, {
     required this.isWaiting,
     required this.onOpen,
-    required this.onOpenTab,
+    required this.onOpenList,
     super.key,
   });
 
@@ -30,7 +31,7 @@ class CompletionCard extends StatelessWidget {
   /// Whether the number that the website has is still to come.
   final bool isWaiting;
   final ValueChanged<Place> onOpen;
-  final ValueChanged<CourseTab> onOpenTab;
+  final ValueChanged<ContentList> onOpenList;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,7 @@ class CompletionCard extends StatelessWidget {
     return _HomeCard(
       title: texts.courseCourseContainerProgressTitle,
       link: texts.courseCourseCarouselAllContent,
-      onLink: () => onOpenTab(CourseTab.content),
+      onLink: () => onOpenList(ContentList.all),
       children: [
         if (isWaiting)
           const _ResultsOutline()
@@ -63,13 +64,13 @@ class VideosCard extends StatelessWidget {
   const VideosCard(
     this.contents, {
     required this.onOpen,
-    required this.onOpenTab,
+    required this.onOpenList,
     super.key,
   });
 
   final Contents contents;
   final ValueChanged<Place> onOpen;
-  final ValueChanged<CourseTab> onOpenTab;
+  final ValueChanged<ContentList> onOpenList;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +86,7 @@ class VideosCard extends StatelessWidget {
     return _HomeCard(
       title: title,
       link: texts.courseCourseCarouselViewAllVideos,
-      onLink: () => onOpenTab(CourseTab.content),
+      onLink: () => onOpenList(ContentList.videos),
       children: [
         ProgressBar(done),
         Text(
@@ -116,7 +117,7 @@ class AssignmentsCard extends StatelessWidget {
     this.contents, {
     required this.hasEnded,
     required this.onOpen,
-    required this.onOpenTab,
+    required this.onOpenList,
     super.key,
   });
 
@@ -125,7 +126,7 @@ class AssignmentsCard extends StatelessWidget {
   /// Whether the course is over. No assignment is next then.
   final bool hasEnded;
   final ValueChanged<Place> onOpen;
-  final ValueChanged<CourseTab> onOpenTab;
+  final ValueChanged<ContentList> onOpenList;
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +142,7 @@ class AssignmentsCard extends StatelessWidget {
     return _HomeCard(
       title: title,
       link: texts.courseCourseCarouselViewAllAssignments,
-      onLink: () => onOpenTab(CourseTab.content),
+      onLink: () => onOpenList(ContentList.assignments),
       children: [
         ProgressBar(done),
         Text(
@@ -243,8 +244,8 @@ class GradesCard extends StatelessWidget {
               neededPercent,
             ),
           ),
-        for (final MapEntry(key: name, value: assignments) in kinds.entries)
-          _Kind(name, home.handedIn(assignments)),
+        for (final kind in kinds.keys)
+          if (home.handedIn(kind) case final done?) _Kind(kind, done),
       ],
     );
   }

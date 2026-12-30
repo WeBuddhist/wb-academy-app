@@ -53,19 +53,21 @@ class ProfileScreen extends StatelessWidget {
                 rows: [
                   GroupRow(
                     icon: AppIcon.language,
-                    title: texts.profileSettingsLanguageTitle,
+                    title: Text(texts.profileSettingsLanguageTitle),
                     value: languageName(context, preferences.language),
                     onTap: () => chooseLanguage(context),
                   ),
                   GroupRow(
                     icon: AppIcon.theme,
-                    title: texts.profileSettingsThemeTitle,
+                    title: Text(texts.profileSettingsThemeTitle),
                     value: Text(themeName(preferences.theme, texts)),
                     onTap: () => chooseTheme(context),
                   ),
                   GroupRow(
                     icon: AppIcon.about,
-                    title: MaterialLocalizations.of(context).licensesPageTitle,
+                    title: Text(
+                      MaterialLocalizations.of(context).licensesPageTitle,
+                    ),
                     onTap: () => showLicences(
                       context,
                       from: texts.coreMainscreenProfile,
@@ -78,7 +80,7 @@ class ProfileScreen extends StatelessWidget {
                 rows: [
                   GroupRow(
                     icon: AppIcon.logOut,
-                    title: texts.coreAlertLogout,
+                    title: Text(texts.coreAlertLogout),
                     leadsOn: false,
                     risky: true,
                     onTap: () => _logOut(context),

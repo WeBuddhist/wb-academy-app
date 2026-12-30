@@ -12,10 +12,22 @@ import '../l10n/texts.dart';
 /// Cards beside each other, of which one shows. The learner swipes to the next one,
 /// or uses the arrows below.
 class SwipedCards extends StatefulWidget {
-  const SwipedCards({required this.cards, required this.sides, super.key});
+  const SwipedCards({
+    required this.cards,
+    required this.first,
+    required this.onShow,
+    required this.sides,
+    super.key,
+  });
 
   /// By what each is about. Always as many.
   final Map<String, Widget> cards;
+
+  /// Which one shows at first, counted from 0.
+  final int first;
+
+  /// Called with each one that shows after that.
+  final ValueChanged<int> onShow;
 
   /// The space to leave on both sides, from the page.
   final EdgeInsets sides;
@@ -25,8 +37,8 @@ class SwipedCards extends StatefulWidget {
 }
 
 class _SwipedCardsState extends State<SwipedCards> {
-  final _scroll = PageController();
-  int _shown = 0;
+  late final _scroll = PageController(initialPage: widget.first);
+  late int _shown = widget.first;
   bool _hasMoved = false;
 
   @override
@@ -39,6 +51,7 @@ class _SwipedCardsState extends State<SwipedCards> {
         _shown = shown;
         _hasMoved = true;
       });
+      widget.onShow(shown);
       announce(context, widget.cards.keys.elementAt(shown));
     });
   }

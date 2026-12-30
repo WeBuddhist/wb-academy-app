@@ -9,6 +9,7 @@ import 'package:wb_academy/core/parts/next_page.dart';
 
 import 'auth/sign_in_steps.dart';
 import 'both_phones.dart';
+import 'course/course_steps.dart' show choose, openContent;
 import 'fake_accounts.dart';
 import 'fake_courses.dart';
 import 'fake_lms.dart';
@@ -96,6 +97,16 @@ void main() {
     expect(find.text('Homework'), findsOneWidget);
     expect(find.byType(CupertinoListTile), findsOneWidget);
     expectNothingFromAndroid(hasCourses: true);
+  }, variant: onIPhone);
+
+  testWidgets('nor have the contents of a course', (tester) async {
+    await openContent(tester);
+    for (final list in ['All', 'Videos', 'Assignments']) {
+      await choose(tester, list);
+      expectNothingFromAndroid();
+    }
+    await choose(tester, 'First homework');
+    expectNothingFromAndroid();
   }, variant: onIPhone);
 
   testWidgets('nor has the page with all courses', (tester) async {

@@ -10,12 +10,14 @@ import '../core/parts/page_body.dart';
 import '../core/parts/wait.dart';
 import '../core/problem_or_outline.dart';
 import '../l10n/texts.dart';
-import '../lesson/lesson_screen.dart';
+import 'content_groups.dart';
+import 'content_list.dart';
 import 'contents.dart';
 import 'course_cubit.dart';
 import 'course_home.dart';
 import 'course_tab.dart';
 import 'home_cards.dart';
+import 'subsection_screen.dart';
 import 'swiped_cards.dart';
 
 /// Course home: where to go on, and how the learner is doing.
@@ -24,6 +26,9 @@ class HomeTab extends StatelessWidget {
     this.course, {
     required this.sides,
     required this.onOpenTab,
+    required this.onOpenList,
+    required this.card,
+    required this.onCard,
     super.key,
   });
 
@@ -32,6 +37,13 @@ class HomeTab extends StatelessWidget {
   /// The space to leave on both sides, from the page.
   final EdgeInsets sides;
   final ValueChanged<CourseTab> onOpenTab;
+
+  /// Opens a list on the Content tab.
+  final ValueChanged<ContentList> onOpenList;
+
+  /// The card that shows at first, see [SwipedCards].
+  final int card;
+  final ValueChanged<int> onCard;
 
   @override
   Widget build(BuildContext context) {
@@ -75,18 +87,10 @@ class HomeTab extends StatelessWidget {
     final texts = Texts.of(context);
     final CourseHome(:contents, :goOn) = home;
     void open(Place place) =>
-        Navigator.of(context)
-            .push(LessonScreen.route(place, from: course.name));
+        openUnit(context, place, course: course, from: course.name);
     if (goOn == null) {
       return [
-        PagePart(
-          sides: sides,
-          top: 24,
-          child: Text(
-            texts.courseErrorCoursewareUnavailable,
-            textAlign: TextAlign.center,
-          ),
-        ),
+        NothingListed(texts.courseErrorCoursewareUnavailable, sides: sides),
       ];
     }
     return [
@@ -104,23 +108,25 @@ class HomeTab extends StatelessWidget {
         sliver: SliverToBoxAdapter(
           child: SwipedCards(
             sides: sides,
+            first: card,
+            onShow: onCard,
             cards: {
               texts.courseCourseContainerProgressTitle: CompletionCard(
                 home,
                 isWaiting: isWaiting,
                 onOpen: open,
-                onOpenTab: onOpenTab,
+                onOpenList: onOpenList,
               ),
               texts.courseCourseContentVideos: VideosCard(
                 contents,
                 onOpen: open,
-                onOpenTab: onOpenTab,
+                onOpenList: onOpenList,
               ),
               texts.courseCourseContentAssignments: AssignmentsCard(
                 contents,
                 hasEnded: course.hasEndedAt(DateTime.now()),
                 onOpen: open,
-                onOpenTab: onOpenTab,
+                onOpenList: onOpenList,
               ),
               texts.courseCourseCarouselGrades: GradesCard(
                 home,
