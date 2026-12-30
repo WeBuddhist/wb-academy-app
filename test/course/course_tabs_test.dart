@@ -84,6 +84,8 @@ void main() {
       isSemantics(
         label: '$name\nTab $place of 7',
         role: SemanticsRole.tab,
+        // Or it says both.
+        isButton: false,
         isSelected: open,
         hasTapAction: true,
       ),

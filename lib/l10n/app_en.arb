@@ -272,6 +272,10 @@
   "@courseCourseHomeEnded": {
     "description": "At the top of a course whose end date has passed."
   },
+  "courseCourseHomeGradesUnavailable": "Grades are not currently available.",
+  "@courseCourseHomeGradesUnavailable": {
+    "description": "On the card about grades, when the app can't get them."
+  },
   "courseCourseProgressCompleted": "{done}/{total} Completed",
   "@courseCourseProgressCompleted": {
     "description": "Says how many videos, or assignments of one kind, the learner completed.",

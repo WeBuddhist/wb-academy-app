@@ -54,7 +54,6 @@ void main() {
             ]),
           ]),
         ];
-        contents.last = null;
         await openCourse(tester);
         // The first card doesn't lead there either.
         expect(find.byType(NoticeRow).hitTestable(), findsNothing);
@@ -161,7 +160,6 @@ void main() {
           homework([(name: 'Homework 1', days: null, done: true)]),
           FakeBlock.section('Week 2', [exam]),
         ];
-        contents.last = null;
         await openCard(tester);
         expect(onScreen('1 of 2 assignments completed'), findsOneWidget);
         expect(find.byType(NoticeRow).hitTestable(), findsNothing);
@@ -252,7 +250,6 @@ void main() {
           ]),
         ]),
       ];
-      contents.last = null;
       await openCard(tester);
       expect(
         tester.widget<Text>(onScreen('1/2 Completed')).semanticsLabel,
@@ -268,6 +265,44 @@ void main() {
       expect(onScreen('Current Overall Weighted Grade: 0%'), findsOneWidget);
       expect(find.textContaining('is required to pass'), findsNothing);
     });
+
+    testWidgets('does not deny assignments that open later', (tester) async {
+      contents.sections = [
+        FakeBlock.section('Week 1', [
+          FakeBlock.subsection('Getting started', [contents.lastUnit]),
+        ]),
+        FakeBlock.section('Week 2', [
+          FakeBlock.subsection(
+            'Homework 1',
+            kind: 'Homework',
+            isReleased: false,
+            [
+              FakeBlock.unit('Questions', [FakeBlock.problem()]),
+            ],
+          ),
+        ]),
+      ];
+      await openCard(tester);
+      expect(onScreen('Current Overall Weighted Grade: 0%'), findsOneWidget);
+      expect(find.textContaining('does not contain'), findsNothing);
+      await tester.tap(iconAction('Previous Page'));
+      await tester.pumpAndSettle();
+      expect(onScreen('0 of 1 assignments completed'), findsOneWidget);
+    });
+
+    for (final (why, status) in [
+      ('the course has no page about them', 404),
+      ('the server has trouble', 500),
+    ]) {
+      testWidgets('says that there are none now if $why', (tester) async {
+        contents
+          ..troubleWith = 'progress'
+          ..trouble = status;
+        await openCard(tester);
+        expect(onScreen('Grades are not currently available.'), findsOneWidget);
+        expect(find.textContaining('Weighted Grade'), findsNothing);
+      });
+    }
 
     testWidgets('says when nothing is graded', (tester) async {
       contents.sections = [
@@ -333,9 +368,19 @@ void main() {
       await openCourse(tester);
       await nextCard(tester);
       await nextCard(tester);
-      tester.view.physicalSize = const Size(844, 1200) * 3;
-      await tester.pumpAndSettle();
+      Future<void> turn(double width) async {
+        tester.view.physicalSize = Size(width, 1200) * 3;
+        await tester.pumpAndSettle();
+      }
+
+      await turn(844);
       expectShows('Assignments');
+      await turn(390);
+      expectShows('Assignments');
+      await nextCard(tester);
+      await turn(844);
+      await turn(390);
+      expectShows('Grades');
     });
 
     testWidgets('lead to the tabs', (tester) async {

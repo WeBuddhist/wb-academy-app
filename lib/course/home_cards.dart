@@ -46,9 +46,9 @@ class CompletionCard extends StatelessWidget {
           ProgressBar(done),
           Text(texts.courseCourseCarouselProgressCompletion(done.percent)),
         ],
-        if (home.contents.nextUnit case final next?)
-          _LessonRow(
-            icon: AppIcon.lesson,
+        if (home.nextUnit case final next?)
+          _NextRow(
+            icon: AppIcon.subsection,
             name: next.subsection.name,
             note: next.section.name,
             onTap: () => onOpen(next),
@@ -97,7 +97,7 @@ class VideosCard extends StatelessWidget {
         ),
         if (contents.nextVideo case final next?) ...[
           _Label(texts.courseCourseCarouselNextVideo),
-          _LessonRow(
+          _NextRow(
             icon: AppIcon.video,
             name: next.name,
             note: next.place.subsection.name,
@@ -170,7 +170,7 @@ class AssignmentsCard extends StatelessWidget {
             ? texts.courseCourseDatesPastDue
             : texts.courseCourseCarouselNextAssignments,
       ),
-      _LessonRow(
+      _NextRow(
         icon: isLate ? AppIcon.late : AppIcon.assignment,
         urgent: isLate,
         name: next.subsection.name,
@@ -187,10 +187,17 @@ class AssignmentsCard extends StatelessWidget {
 
 /// What the learner's grade is, and what it needs to be.
 class GradesCard extends StatelessWidget {
-  const GradesCard(this.home, {required this.onOpenTab, super.key});
+  const GradesCard(
+    this.home, {
+    required this.isWaiting,
+    required this.onOpenTab,
+    super.key,
+  });
 
-  /// Without grades, the app is still waiting for them.
   final CourseHome home;
+
+  /// Whether the grades are still to come.
+  final bool isWaiting;
   final ValueChanged<CourseTab> onOpenTab;
 
   @override
@@ -199,10 +206,19 @@ class GradesCard extends StatelessWidget {
     final title = texts.courseCourseCarouselGrades;
     final grades = home.results?.grades;
     if (grades == null) {
-      return _HomeCard(title: title, children: const [_ResultsOutline()]);
+      return _HomeCard(
+        title: title,
+        children: [
+          if (isWaiting)
+            const _ResultsOutline()
+          else
+            Text(texts.courseCourseHomeGradesUnavailable),
+        ],
+      );
     }
     final Grades(:percent, :neededPercent, :kinds) = grades;
-    if (kinds.isEmpty) {
+    // The grades say nothing of assignments that open later.
+    if (kinds.isEmpty && home.contents.assignmentsDone == null) {
       return _HomeCard(
         title: title,
         children: [
@@ -307,9 +323,9 @@ class _Label extends StatelessWidget {
       Text(text, style: Theme.of(context).textTheme.titleSmall);
 }
 
-/// Leads to a lesson.
-class _LessonRow extends StatelessWidget {
-  const _LessonRow({
+/// Says what is next, and leads there.
+class _NextRow extends StatelessWidget {
+  const _NextRow({
     required this.icon,
     required this.name,
     required this.note,
@@ -335,7 +351,8 @@ class _LessonRow extends StatelessWidget {
           color: urgent ? colors.onErrorContainer : null,
         ),
       ),
-      note: Text(note),
+      // Often a name too.
+      note: Text(note, style: const TextStyle().forNames),
       onTap: onTap,
     );
   }

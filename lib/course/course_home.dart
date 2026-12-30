@@ -18,12 +18,30 @@ class CourseHome {
   /// Null if the app doesn't know them yet.
   final Results? results;
 
+  /// Whether the learner completed anything. Until then, not even a unit with
+  /// nothing to complete counts, as on the website.
+  bool get hasBegun => lastDone != null;
+
   /// How many units the learner completed, as the website counts them if the app
   /// knows. Null if there are none.
-  Progress? get unitsDone => results?.unitsDone ?? contents.unitsDone;
+  Progress? get unitsDone =>
+      results?.unitsDone ??
+      switch (contents.unitsDone) {
+        Progress(:final total) when !hasBegun => Progress(
+          done: 0,
+          total: total,
+        ),
+        final done => done,
+      };
+
+  /// The first unit that the learner can open and hasn't completed.
+  Place? get nextUnit => contents.places
+      .where((it) => !it.subsection.isLocked)
+      .where((it) => !hasBegun || !it.unit.isComplete)
+      .firstOrNull;
 
   /// How many [assignments] of one kind the learner handed in.
-  Progress handedIn(List<Graded> assignments) => Progress(
+  Progress handedIn(List<AssignmentResult> assignments) => Progress(
     done: assignments
         .where(
           // Staff can hide one once it was due. Only its points are known then.
@@ -40,6 +58,6 @@ class CourseHome {
         final last? => contents.whereIs(last),
         null => null,
       } ??
-      contents.nextUnit ??
+      nextUnit ??
       contents.places.firstOrNull;
 }

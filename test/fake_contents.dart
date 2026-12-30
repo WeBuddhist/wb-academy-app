@@ -20,6 +20,7 @@ class FakeBlock {
     this.isLocked = false,
     this.isHidden = false,
     this.isTimed = false,
+    this.isReleased = true,
   }) : type = 'sequential',
        done = null;
 
@@ -33,6 +34,14 @@ class FakeBlock {
     : type = 'html',
       name = 'Text',
       parts = const [],
+      kind = null,
+      due = null;
+
+  /// A text in several languages. The learner completes it, not its [parts].
+  FakeBlock.translated({this.done = false})
+    : type = 'multilingual_text',
+      name = 'Multilingual Text',
+      parts = [FakeBlock.text(), FakeBlock.text()],
       kind = null,
       due = null;
 
@@ -92,6 +101,9 @@ class FakeBlock {
   /// Whether it is an exam that must be done within some minutes.
   bool isTimed = false;
 
+  /// Whether its day has come. Until then, the server only counts it.
+  bool isReleased = true;
+
   Iterable<FakeBlock> get all => [this, for (final part in parts) ...part.all];
 
   Iterable<FakeBlock> of(String type) => all.where((it) => it.type == type);
@@ -99,6 +111,7 @@ class FakeBlock {
   /// As the server counts for the progress page.
   bool get isComplete => switch (type) {
     'discussion' => true,
+    _ when done ?? false => true,
     _ when parts.isNotEmpty => parts.every((it) => it.isComplete),
     _ => done ?? true,
   };
@@ -116,6 +129,7 @@ class FakeBlock {
   /// without parts, and calls it not complete.
   int? get completion => switch (type) {
     'discussion' => null,
+    _ when done ?? false => 1,
     _ when parts.isNotEmpty =>
       parts
               .where((it) => it.type != 'discussion')
@@ -244,6 +258,7 @@ class FakeContents {
     final deep = int.parse(asks['nav_depth'] ?? '0') >= 4;
     final blocks = <String, Object?>{};
     bool shows(FakeBlock block) =>
+        block.isReleased &&
         !block.isHidden &&
         (!block.isLocked || fields.contains('show_gated_sections')) &&
         (!block.isTimed || fields.contains('special_exam_info'));
@@ -287,9 +302,10 @@ class FakeContents {
 
   Map<String, Object?> _howFar(FakeBlock course) {
     final units = course.of('vertical');
-    // The server begins to count once there is something to count.
-    final hasBegun = course.all.any((it) => it.done ?? false);
-    final complete = units.where((it) => hasBegun && it.isComplete).length;
+    // The server begins to count once the learner has completed something.
+    final complete = last == null
+        ? 0
+        : units.where((it) => it.isComplete).length;
     return {
       'completion_summary': {
         'complete_count': complete,
@@ -320,14 +336,15 @@ class FakeContents {
             'display_name': section.name,
             'subsections': [
               for (final subsection in section.parts)
-                {
-                  'assignment_type': subsection.kind,
-                  'block_key': _idOf(subsection),
-                  'display_name': subsection.name,
-                  'due': subsection.due,
-                  'has_graded_assignment': subsection.kind != null,
-                  'num_points_earned': subsection.isHandedIn ? points : 0,
-                },
+                if (subsection.isReleased)
+                  {
+                    'assignment_type': subsection.kind,
+                    'block_key': _idOf(subsection),
+                    'display_name': subsection.name,
+                    'due': subsection.due,
+                    'has_graded_assignment': subsection.kind != null,
+                    'num_points_earned': subsection.isHandedIn ? points : 0,
+                  },
             ],
           },
       ],

@@ -168,7 +168,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - One app, with one folder per feature and a shared core. There are no separate packages.
 - Each feature has screens, a Cubit that holds a screen's state, and a repository. Screens never talk to the server or the database directly.
 - These parts have a small surface and hide the most detail:
-  - **Server client:** sends every request with the right token, language and app identity, renews the token, and turns failures into a few known kinds: offline, signed out, not allowed, update required, other.
+  - **Server client:** sends every request with the right token, language and app identity, renews the token, and turns failures into a few known kinds: offline, signed out, not allowed, not found, update required, other.
   - **Web session:** gives the lesson view a valid web session and renews it when needed.
   - **Lesson view:** given a lesson, shows it and reports "completed" once. Nothing else knows how completion is detected.
   - **Video player:** given a video, plays it from the device or the server, and reports its position and "watched". The player package is hidden behind it.
@@ -197,7 +197,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 ### Inside a course
 
 - A course has seven tabs, as in today's apps: Home, Content, Progress, Dates, Downloads, Discussions and More. The row of tabs moves sideways, and stays at the top while the page scrolls. The bar with the main tabs doesn't show there.
-- Home has the button to go on, and below it four cards to swipe: completion, videos, assignments and grades. A card with nothing to show says so. The one about grades is left out if the app doesn't know the grades, for example because the course has no progress page.
+- Home has the button to go on, and below it four cards to swipe: completion, videos, assignments and grades. A card with nothing to show says so. So does the one about grades if the app can't get them, for example because the progress page is switched off for the course on the server.
 - The Learn tab says how many assignments are completed. Course home says that too, and how much of the whole course is, by its units.
 - The number of completed units is the website's, which also counts units that aren't released yet. If the app can't get it, it counts the units it knows. A unit with nothing to complete counts as complete once the learner has completed something, as on the website.
 - The number of completed assignments is the server's, the same on both pages. It includes assignments that are locked, hidden or not released yet, and counts each step of a written assignment that has dates by itself.
@@ -240,7 +240,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - One SQLite database, through Drift, holds courses, course structure, dates, progress, downloads, video positions and unsent work.
 - The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows. An answer the app can't read doesn't replace the one it has. The Learn tab and the page of a course also ask again each time the learner comes back to the app, and the Learn tab when they come back from the page with all courses.
 - The page with all courses gets every course and filters them on the phone, so a filter works at once and without internet. It asks for them without progress first, because working that out takes the server longer. Then it asks for the progress, ten courses at a time, and each card shows its own as it comes. Pulling down doesn't wait for that, but begins again.
-- The page of a course asks for its contents, for where the learner was, and for their results, all at once. It shows as soon as the first two are here, because the results take the server longer.
+- The page of a course asks for its contents, for where the learner was, and for their results, all at once. It shows as soon as the first two are here, because the results take the server longer. Without the second, it shows neither, because it couldn't tell whether the learner has begun.
 - If the page with all courses has nothing of its own yet, it shows the courses that the Learn tab knows. If some courses are missing, because the server gave only a part or there is no internet, it says how many.
 - Pictures of courses are in the phone's cache folder. A picture older than a week still shows at once, while the app asks for it again.
 - Logging out deletes the answers and the pictures, and so does the next sign-in. An answer or picture that arrives after logging out is thrown away. If the database is damaged, the app does without it until the learner logs out or signs in, which begins a new one.

@@ -33,7 +33,8 @@ class Results {
       final needed = cutoffs.values.whereType<num>();
       final kinds = {
         for (final policy in policies)
-          if (policy case {'type': final String kind}) kind: <Graded>[],
+          if (policy case {'type': final String kind})
+            kind: <AssignmentResult>[],
       };
       for (final section in sections) {
         if (section case {'subsections': final List<Object?> subsections}) {
@@ -96,8 +97,8 @@ class Grades {
 
   /// The assignments that count for the grade, by what staff call them, such as
   /// "Homework". Empty if there are none.
-  final Map<String, List<Graded>> kinds;
+  final Map<String, List<AssignmentResult>> kinds;
 }
 
 /// An assignment, and whether the learner has any points for it.
-typedef Graded = ({String id, bool hasPoints});
+typedef AssignmentResult = ({String id, bool hasPoints});

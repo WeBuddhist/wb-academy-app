@@ -28,7 +28,7 @@ enum AppIcon {
   goOn(Icons.play_arrow_rounded, CupertinoIcons.play_fill),
   locked(Icons.lock_outline, CupertinoIcons.lock_fill),
   previous(Icons.chevron_left, CupertinoIcons.left_chevron),
-  lesson(Icons.menu_book_outlined, CupertinoIcons.book),
+  subsection(Icons.menu_book_outlined, CupertinoIcons.book),
   video(Icons.play_circle_outline, CupertinoIcons.play_circle),
   home(Icons.home_outlined, CupertinoIcons.house),
   content(Icons.format_list_bulleted, CupertinoIcons.list_bullet),

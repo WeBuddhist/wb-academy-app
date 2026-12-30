@@ -14,7 +14,7 @@ import '../l10n/texts.dart';
 class SwipedCards extends StatefulWidget {
   const SwipedCards({required this.cards, required this.sides, super.key});
 
-  /// By what each is about.
+  /// By what each is about. Always as many.
   final Map<String, Widget> cards;
 
   /// The space to leave on both sides, from the page.
@@ -25,7 +25,6 @@ class SwipedCards extends StatefulWidget {
 }
 
 class _SwipedCardsState extends State<SwipedCards> {
-  /// Stays at the same card when the width of the screen changes.
   final _scroll = PageController();
   int _shown = 0;
   bool _hasMoved = false;
@@ -35,19 +34,13 @@ class _SwipedCardsState extends State<SwipedCards> {
     super.initState();
     _scroll.addListener(() {
       final shown = _scroll.page!.round();
-      if (shown == _shown || shown >= widget.cards.length) return;
+      if (shown == _shown) return;
       setState(() {
         _shown = shown;
         _hasMoved = true;
       });
       announce(context, widget.cards.keys.elementAt(shown));
     });
-  }
-
-  @override
-  void didUpdateWidget(SwipedCards before) {
-    super.didUpdateWidget(before);
-    _shown = min(_shown, widget.cards.length - 1);
   }
 
   @override
@@ -71,22 +64,32 @@ class _SwipedCardsState extends State<SwipedCards> {
     return Column(
       children: [
         LayoutBuilder(
-          builder: (context, space) => SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            controller: _scroll,
-            physics: const PageScrollPhysics(),
-            child: _EquallyHigh(
-              width: space.maxWidth,
-              children: [
-                for (final (index, card) in cards.values.indexed)
-                  Padding(
-                    // The space above and below is for the shadow.
-                    padding: sides.copyWith(top: 4, bottom: 8),
-                    child: _OnlyIfShown(isShown: index == _shown, child: card),
-                  ),
-              ],
-            ),
-          ),
+          builder: (context, space) {
+            if (_scroll.hasClients) {
+              // Stays at the same card when the width changes. By itself, the row
+              // would first cut off how far it had moved in the old width.
+              _scroll.position.applyViewportDimension(space.maxWidth);
+            }
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              controller: _scroll,
+              physics: const PageScrollPhysics(),
+              child: _EquallyHigh(
+                width: space.maxWidth,
+                children: [
+                  for (final (index, card) in cards.values.indexed)
+                    Padding(
+                      // The space above and below is for the shadow.
+                      padding: sides.copyWith(top: 4, bottom: 8),
+                      child: _OnlyIfShown(
+                        isShown: index == _shown,
+                        child: card,
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
         ),
         Padding(
           padding: sides,

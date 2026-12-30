@@ -73,7 +73,7 @@ class HomeTab extends StatelessWidget {
     required bool isWaiting,
   }) {
     final texts = Texts.of(context);
-    final CourseHome(:contents, :goOn, :results) = home;
+    final CourseHome(:contents, :goOn) = home;
     void open(Place place) =>
         Navigator.of(context)
             .push(LessonScreen.route(place, from: course.name));
@@ -94,7 +94,7 @@ class HomeTab extends StatelessWidget {
         sides: sides,
         top: 16,
         child: GoOnButton(
-          started: home.lastDone != null,
+          started: home.hasBegun,
           unit: goOn.unit.name,
           onPressed: () => open(goOn),
         ),
@@ -122,11 +122,11 @@ class HomeTab extends StatelessWidget {
                 onOpen: open,
                 onOpenTab: onOpenTab,
               ),
-              if (isWaiting || results?.grades != null)
-                texts.courseCourseCarouselGrades: GradesCard(
-                  home,
-                  onOpenTab: onOpenTab,
-                ),
+              texts.courseCourseCarouselGrades: GradesCard(
+                home,
+                isWaiting: isWaiting,
+                onOpenTab: onOpenTab,
+              ),
             },
           ),
         ),

@@ -25,6 +25,10 @@ abstract class AnswerCubit<T extends Object> extends Cubit<AnswerState<T>> {
   /// Completes when the first answer to the latest [refresh] is here.
   Completer<void>? _first;
 
+  /// Whether the last [refresh] went wrong only after its first answer. The next
+  /// first answer then doesn't solve the problem yet.
+  bool _isRestMissing = false;
+
   /// The answer from last time, or null if there is none on the phone.
   Future<T?> kept();
 
@@ -64,14 +68,22 @@ abstract class AnswerCubit<T extends Object> extends Cubit<AnswerState<T>> {
     try {
       await for (final answer in newest()) {
         if (isTooLate()) return;
-        emit(AnswerState(answer: answer, busy: true));
+        emit(
+          AnswerState(
+            answer: answer,
+            busy: true,
+            problem: _isRestMissing ? state.problem : null,
+          ),
+        );
         if (!first.isCompleted) first.complete();
       }
-      if (!isTooLate()) emit(AnswerState(answer: state.answer));
+      if (isTooLate()) return;
+      _isRestMissing = false;
+      emit(AnswerState(answer: state.answer));
     } on Problem catch (problem) {
-      if (!isTooLate()) {
-        emit(AnswerState(answer: state.answer, problem: problem));
-      }
+      if (isTooLate()) return;
+      _isRestMissing = first.isCompleted;
+      emit(AnswerState(answer: state.answer, problem: problem));
     } finally {
       if (!first.isCompleted) first.complete();
     }

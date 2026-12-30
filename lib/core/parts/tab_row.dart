@@ -1,4 +1,3 @@
-import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_icon.dart';
@@ -6,6 +5,7 @@ import 'bar_text.dart';
 import 'cupertino_pill.dart';
 import 'look.dart';
 import 'shown_whole.dart';
+import 'spoken_tabs.dart';
 
 /// What a tab in a [TabRow] looks like.
 typedef TabFace = ({String name, AppIcon icon});
@@ -33,7 +33,7 @@ class TabRow<T> extends StatelessWidget {
     // The page moves on behind it.
     color: Theme.of(context).colorScheme.surface,
     child: usesCupertino(context)
-        ? _cupertino(context)
+        ? _cupertino()
         : _MaterialTabs(
             tabs.values.toList(),
             open: tabs.keys.toList().indexOf(open),
@@ -42,50 +42,40 @@ class TabRow<T> extends StatelessWidget {
           ),
   );
 
-  Widget _cupertino(BuildContext context) {
-    final place = MaterialLocalizations.of(context).tabLabel;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: sides,
-      child: Semantics(
-        role: SemanticsRole.tabBar,
-        container: true,
-        explicitChildNodes: true,
-        child: Row(
-          spacing: 8,
-          children: [
-            for (final (index, MapEntry(key: tab, value: face))
-                in tabs.entries.indexed)
-              ShownWhole(
-                chosen: tab == open,
-                child: MergeSemantics(
-                  child: Semantics(
-                    role: SemanticsRole.tab,
-                    selected: tab == open,
-                    child: Stack(
-                      children: [
-                        CupertinoPill(
-                          face.name,
-                          icon: face.icon,
-                          chosen: tab == open,
-                          onPressed: () => onOpen(tab),
-                        ),
-                        Semantics(
-                          label: place(
-                            tabIndex: index + 1,
-                            tabCount: tabs.length,
-                          ),
-                        ),
-                      ],
+  Widget _cupertino() => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: sides,
+    child: SpokenTabs(
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final (index, MapEntry(key: tab, value: face))
+              in tabs.entries.indexed)
+            ShownWhole(
+              chosen: tab == open,
+              child: SpokenTab(
+                index: index,
+                count: tabs.length,
+                isOpen: tab == open,
+                // The pill would say that it is a button too.
+                child: Semantics(
+                  label: face.name,
+                  onTap: () => onOpen(tab),
+                  child: ExcludeSemantics(
+                    child: CupertinoPill(
+                      face.name,
+                      icon: face.icon,
+                      chosen: tab == open,
+                      onPressed: () => onOpen(tab),
                     ),
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Android's own tabs.

@@ -37,10 +37,12 @@ class CourseRepository {
   /// What the server said last time, or null if there is nothing on the phone.
   Future<CourseHome?> kept() async {
     final contents = Contents.fromJson(await _server.kept(_contentsPath));
-    if (contents == null) return null;
+    final lastDone = _readLastDone(await _server.kept(_lastDonePath));
+    // Without the second, the app would tell someone to start who has begun.
+    if (contents == null || lastDone == null) return null;
     return CourseHome(
       contents: contents,
-      lastDone: _readLastDone(await _server.kept(_lastDonePath))?.id,
+      lastDone: lastDone.id,
       results: await _keptResults(),
     );
   }
@@ -74,7 +76,8 @@ class CourseRepository {
   Future<Results> _newestResults() => _server.getAndKeep(
     _resultsPath,
     read: Results.fromJson,
-    // Staff can leave a course without a page about progress.
+    // Whoever runs the server can switch that page off for a course. Staff who hide
+    // it in Studio don't, and the server still answers.
     ifNotFound: Results.noPage,
   );
 

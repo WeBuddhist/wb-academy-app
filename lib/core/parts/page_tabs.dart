@@ -8,6 +8,7 @@ import '../motion.dart';
 import 'app_icon.dart';
 import 'keyboard_press.dart';
 import 'look.dart';
+import 'spoken_tabs.dart';
 
 /// The bar with the tabs. [open] is the one open now. It floats above the page,
 /// which shows behind and beside it and must leave room for it at its end.
@@ -63,22 +64,22 @@ class PageTabs extends StatelessWidget {
         Positioned.fill(
           child: _OpenMark(at: open, of: tabs.length),
         ),
-        Semantics(
-          role: SemanticsRole.tabBar,
-          container: true,
-          explicitChildNodes: true,
+        SpokenTabs(
           // All as wide as the widest.
           child: IntrinsicWidth(
             child: Row(
               children: [
                 for (final (index, tab) in tabs.indexed)
                   Expanded(
-                    child: _Tab(
-                      tab,
-                      place: MaterialLocalizations.of(context)
-                          .tabLabel(tabIndex: index + 1, tabCount: tabs.length),
-                      open: index == open,
-                      onTap: () => onOpen(index),
+                    child: SpokenTab(
+                      index: index,
+                      count: tabs.length,
+                      isOpen: index == open,
+                      child: _Tab(
+                        tab,
+                        open: index == open,
+                        onTap: () => onOpen(index),
+                      ),
                     ),
                   ),
               ],
@@ -216,17 +217,9 @@ class _OpenMark extends StatelessWidget {
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab(
-    this.tab, {
-    required this.place,
-    required this.open,
-    required this.onTap,
-  });
+  const _Tab(this.tab, {required this.open, required this.onTap});
 
   final PageTab tab;
-
-  /// Which of how many it is, for a screen reader.
-  final String place;
   final bool open;
   final VoidCallback onTap;
 
@@ -264,31 +257,20 @@ class _Tab extends StatelessWidget {
         ),
       ),
     );
-    return MergeSemantics(
-      child: Semantics(
-        role: SemanticsRole.tab,
-        selected: open,
-        child: Stack(
-          children: [
-            cupertino
-                ? KeyboardPress(
-                    onPress: onTap,
-                    shape: const StadiumBorder(),
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onTap,
-                      child: face,
-                    ),
-                  )
-                : InkWell(
-                    customBorder: const StadiumBorder(),
-                    onTap: onTap,
-                    child: face,
-                  ),
-            Semantics(label: place),
-          ],
-        ),
-      ),
-    );
+    return cupertino
+        ? KeyboardPress(
+            onPress: onTap,
+            shape: const StadiumBorder(),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: face,
+            ),
+          )
+        : InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap,
+            child: face,
+          );
   }
 }

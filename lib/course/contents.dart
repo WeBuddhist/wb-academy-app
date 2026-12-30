@@ -54,27 +54,11 @@ class Contents {
         if (part.type == 'video') Video(part, place),
   ];
 
-  /// Whether the learner completed anything. Until then, not even a unit with
-  /// nothing to complete counts, as on the website.
-  late final bool _hasBegun = places.any(
-    (place) => place.unit.everything.any(
-      // The server calls a unit with only a discussion complete by itself.
-      (block) => block.parts.isEmpty && block._completion == 1,
-    ),
-  );
-
-  bool _isDone(Place place) => _hasBegun && place.unit.isComplete;
-
-  /// How many units the learner completed. Null if there are none.
-  Progress? get unitsDone => _count(places, _isDone);
+  /// How many units are complete. Null if there are none.
+  Progress? get unitsDone => _count(places, (place) => place.unit.isComplete);
 
   /// Null if there are no videos.
   Progress? get videosDone => _count(videos, (video) => video.isComplete);
-
-  /// The first unit that the learner can open and hasn't completed.
-  Place? get nextUnit => places
-      .where((place) => !place.subsection.isLocked && !_isDone(place))
-      .firstOrNull;
 
   /// The first video that the learner can open and hasn't watched.
   Video? get nextVideo => videos

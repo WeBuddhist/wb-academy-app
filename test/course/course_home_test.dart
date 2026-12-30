@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/parts/notice_row.dart';
+import 'package:wb_academy/core/problem_card.dart';
 
 import '../both_phones.dart';
 import '../fake_accounts.dart';
@@ -70,16 +71,41 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Try Again'), findsNothing);
-      // Nor does the app know any grades.
-      expect(find.text('Grades'), findsNothing);
+    });
+
+    testWidgets('knows a text in several languages that the learner read', (
+      tester,
+    ) async {
+      final read = FakeBlock.translated(done: true);
+      contents
+        ..sections = [
+          FakeBlock.section('Week 1', [
+            FakeBlock.subsection('Getting started', [
+              FakeBlock.unit('Welcome', [read]),
+            ]),
+            FakeBlock.subsection('Going on', [
+              FakeBlock.unit('How to read', [FakeBlock.translated()]),
+            ]),
+          ]),
+        ]
+        ..last = read
+        ..troubleWith = 'progress'
+        ..trouble = 404;
+      await openCourse(tester);
+      expect(
+        find.text('You have completed 50% of the course progress'),
+        findsOneWidget,
+      );
+      await expectLeadsTo(tester, row('Going on'), 'How to read');
     });
 
     testWidgets('shows at once if the course had no page for it last time', (
       tester,
     ) async {
       contents.grade = 0.4;
+      final grade = find.textContaining('40%', skipOffstage: false);
       await openCourse(tester);
-      expect(find.text('Grades', skipOffstage: false), findsOneWidget);
+      expect(grade, findsOneWidget);
       Future<void> openAgain() async {
         await tester.tap(find.byType(GoBack));
         await tester.pumpAndSettle();
@@ -93,7 +119,7 @@ void main() {
         ..trouble = 404;
       await openAgain();
       await tester.pumpAndSettle();
-      expect(find.text('Grades', skipOffstage: false), findsNothing);
+      expect(grade, findsNothing);
 
       final holds = contents.holdsProgress = Completer();
       await openAgain();
@@ -101,7 +127,7 @@ void main() {
         find.text('You have completed 25% of the course progress'),
         findsOneWidget,
       );
-      expect(find.text('Grades', skipOffstage: false), findsNothing);
+      expect(grade, findsNothing);
       holds.complete();
       await letRequestsFinish(tester);
       await tester.pumpAndSettle();
@@ -117,7 +143,6 @@ void main() {
           ]),
         ]),
       ];
-      contents.last = null;
       await openCourse(tester);
       expect(
         find.text('You have completed 100% of the course progress'),
@@ -342,6 +367,35 @@ void main() {
       expect(find.text('Try Again'), findsOneWidget);
       expect(find.text(quarter), findsOneWidget);
       expect(find.widgetWithText(MainButton, 'Resume Course'), findsOneWidget);
+
+      // Why stays there while the app tries again, or the page would jump.
+      final why = find.byType(ProblemCard);
+      final holds = contents.holdsProgress = Completer();
+      await tester.tap(find.text('Try Again'));
+      await letRequestsFinish(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(why, findsOneWidget);
+      contents.troubleWith = null;
+      holds.complete();
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+      expect(why, findsNothing);
+    });
+
+    testWidgets('nobody is told to start a course that they are in', (
+      tester,
+    ) async {
+      contents
+        ..troubleWith = 'course_status_info'
+        ..trouble = 500;
+      await openCourse(tester);
+      await tester.tap(find.byType(GoBack));
+      await tester.pumpAndSettle();
+      await pressCard(tester);
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Try Again'), findsOneWidget);
+      expect(find.text('Start Course'), findsNothing);
     });
 
     testWidgets('the learner can go on before the results are here', (
