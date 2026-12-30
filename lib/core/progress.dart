@@ -1,8 +1,10 @@
-/// How many of the assignments of a course the learner completed.
+/// How many of the things in a course the learner completed, such as its
+/// assignments or its videos.
 class Progress {
   const Progress({required this.done, required this.total});
 
-  /// Returns null if [json] doesn't say, or if the course has no assignments.
+  /// How many assignments. Returns null if [json] doesn't say, or if the course has
+  /// none.
   static Progress? fromJson(Object? json) => switch (json) {
     {
       'assignments_completed': final int done,
@@ -18,6 +20,11 @@ class Progress {
   /// More than zero.
   final int total;
 
+  bool get isAll => done == total;
+
   /// From 0 to 1.
   double get part => done / total;
+
+  /// Rounded down: 100 only when all are done.
+  int get percent => done * 100 ~/ total;
 }

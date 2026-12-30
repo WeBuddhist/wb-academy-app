@@ -3,20 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../core/brand.dart';
 import '../core/course.dart';
 import '../core/course_dates.dart';
+import '../core/go_on_button.dart';
 import '../core/motion.dart';
 import '../core/parts/app_icon.dart';
-import '../core/parts/buttons.dart';
 import '../core/parts/keyboard_press.dart';
 import '../core/parts/notice_row.dart';
 import '../core/parts/wait.dart';
 import '../core/pictures/course_picture.dart';
+import '../core/progress.dart';
+import '../core/progress_bar.dart';
 import '../core/theme.dart';
 import '../core/why_locked.dart';
 import '../course/course_screen.dart';
 import '../l10n/texts.dart';
 import 'my_courses.dart';
-import 'progress.dart';
-import 'progress_bar.dart';
 
 /// The course the learner is busy with: how far they are, what is due, and a
 /// button to go on.
@@ -54,7 +54,7 @@ class CurrentCourseCard extends StatelessWidget {
               icon: AppIcon.assignment,
               name: next.length == 1 ? next.single.name : null,
               due: next.length == 1
-                  ? _when(context, next.single.due, now)
+                  ? dueInWords(context, next.single.due, now)
                   : texts.dashboardLearnPrimaryCardFutureAssignments(
                       next.length,
                       dayInWords(context, next.first.due),
@@ -64,7 +64,11 @@ class CurrentCourseCard extends StatelessWidget {
         ],
         goOn: switch (current.course.lockAt(now)) {
           final lock? => WhyLocked(lock),
-          null => _GoOn(current, onPressed: open),
+          null => GoOnButton(
+            started: current.started,
+            unit: current.lastUnit,
+            onPressed: open,
+          ),
         },
         onTap: open,
         onPress: onPress,
@@ -274,63 +278,15 @@ class _Progress extends StatelessWidget {
                       ),
                 ),
               ),
-              // Rounded down: 100% only when all are done.
               ExcludeSemantics(
                 child: Text(
-                  '${done * 100 ~/ total}%',
+                  '${progress.percent}%',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// The button to start the course, or to go on where the learner was.
-class _GoOn extends StatelessWidget {
-  const _GoOn(this.current, {required this.onPressed});
-
-  final CurrentCourse current;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final theme = Theme.of(context);
-    return MainButton(
-      onPressed: onPressed,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 6,
-              children: [
-                Icon(AppIcon.goOn.of(context), size: 22),
-                Flexible(
-                  child: Text(
-                    current.started
-                        ? texts.dashboardLearnPrimaryCardResume
-                        : texts.dashboardLearnPrimaryCardStartCourse,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ],
-            ),
-            if (current.lastUnit case final unit?)
-              Text(
-                unit,
-                style: theme.textTheme.bodyMedium!.forNames.copyWith(
-                  color: theme.colorScheme.onPrimary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-          ],
-        ),
       ),
     );
   }
@@ -372,20 +328,4 @@ class _Due extends StatelessWidget {
       onTap: onTap,
     );
   }
-}
-
-/// How long there is from [now] until [due], in days as on a calendar.
-String _when(BuildContext context, DateTime due, DateTime now) {
-  final texts = Texts.of(context);
-  // Days in UTC all have 24 hours.
-  final days = DateTime.utc(
-    due.year,
-    due.month,
-    due.day,
-  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
-  return switch (days) {
-    0 => texts.courseCourseDueToday,
-    1 => texts.courseCourseDueTomorrow,
-    _ => texts.coreDateDueInLeft(days, dayInWords(context, due)),
-  };
 }

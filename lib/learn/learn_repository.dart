@@ -1,9 +1,9 @@
 import 'dart:math';
 
+import '../core/progress.dart';
 import '../core/server/server_client.dart';
 import 'joined_course.dart';
 import 'my_courses.dart';
-import 'progress.dart';
 
 /// Knows the courses of the learner called [username].
 class LearnRepository {

@@ -9,6 +9,7 @@ import 'package:wb_academy/l10n/texts.dart';
 import 'auth/sign_in_steps.dart';
 import 'both_phones.dart';
 import 'fake_accounts.dart';
+import 'fake_contents.dart';
 import 'fake_courses.dart';
 import 'fake_google.dart';
 import 'fake_lms.dart';
@@ -32,6 +33,8 @@ void testEveryScreen(
     accounts = FakeAccounts();
     _giveAssignments(accounts);
     accounts.courses.others.add(_toBegin);
+    (accounts.courses.others.first['course']! as Map)['end'] = _longAgo;
+    _fillCourse(accounts);
     lms.answer = accounts.answer;
     FakeGoogle.install().picks = (email: 'pema@example.org', name: 'Pema');
   });
@@ -54,6 +57,35 @@ void testEveryScreen(
       }, variant: bothPhones);
     }
   }
+}
+
+const _longAgo = '2026-01-05T12:00:00Z';
+
+/// Gives the courses long names inside, a late assignment, and grades.
+void _fillCourse(FakeAccounts accounts) {
+  final reading = FakeBlock.text(done: true);
+  accounts.contents
+    ..sections = [
+      FakeBlock.section('སློབ་ཚན་དང་པོ། The first week of the course', [
+        FakeBlock.subsection('Reading the opening verses together', [
+          FakeBlock.unit('བྱིས་སྒྲུང་ཚད་ལྡན་འབྲི་སྟངས། An introduction', [
+            reading,
+            FakeBlock.video('A greeting', done: true),
+            FakeBlock.video('Reading aloud, slowly and clearly'),
+          ]),
+        ]),
+        FakeBlock.subsection(
+          'Writing about what the verses mean to you',
+          kind: 'Homework',
+          due: _longAgo,
+          [
+            FakeBlock.unit('Questions', [FakeBlock.problem()]),
+          ],
+        ),
+      ]),
+    ]
+    ..last = reading
+    ..grade = 0.27;
 }
 
 /// A course that can't be opened yet.
@@ -106,6 +138,16 @@ Future<void> _walk(
     await tester.pumpAndSettle();
     await tester.tap(finder);
     await check();
+  }
+
+  /// Moves the page until [finder] is on the screen, [down] or up.
+  Future<void> moveTo(Finder finder, {double down = 200}) async {
+    await tester.scrollUntilVisible(
+      finder,
+      down,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tester.pumpAndSettle();
   }
 
   await openApp(tester, 'staging');
@@ -179,14 +221,38 @@ Future<void> _walk(
   await check();
 
   // The current course and the others.
-  final course = find.text(currentCourse);
-  await tap(course);
+  await tapAndWait(tester, find.text(currentCourse));
+  await check();
+  final next = iconAction(texts.courseAccessibilityCarouselNextSlideButton);
+  var cards = 1;
+  while (true) {
+    await moveTo(next);
+    if (tester.widget<IconAction>(next).onPressed == null) break;
+    await tap(next);
+    cards++;
+  }
+  expect(cards, 4);
+  await moveTo(find.byType(MainButton), down: -200);
+  await tap(find.byType(MainButton));
   await tap(find.byType(GoBack));
-  await tester.scrollUntilVisible(
-    find.text('testing audio'),
-    300,
-    scrollable: find.byType(Scrollable).first,
+  final content = find.text(texts.courseCourseContainerContent);
+  await moveTo(content);
+  await tap(content);
+  await tap(find.byType(GoBack));
+
+  // One that has ended.
+  final ended = find.text(
+    (accounts.courses.others.first['course']! as Map)['name'] as String,
+    skipOffstage: false,
   );
+  await tapAndWait(tester, ended);
+  expect(
+    find.text(texts.courseCourseHomeEnded, skipOffstage: false),
+    findsOneWidget,
+  );
+  await check();
+  await tap(find.byType(GoBack));
+  await moveTo(find.text('testing audio'));
   await check();
 
   // All the courses, one that can't be opened, and a filter without any.
@@ -200,13 +266,12 @@ Future<void> _walk(
   await letRequestsFinish(tester);
   await check();
   final locked = find.text((_toBegin['course']! as Map)['name'] as String);
-  await tester.scrollUntilVisible(
-    locked,
-    300,
-    scrollable: find.byType(Scrollable).hitTestable().first,
-  );
+  await moveTo(locked);
   await tap(locked);
-  expect(find.text(texts.courseOutlineCourseHasntStarted), findsOneWidget);
+  expect(
+    find.text(texts.courseOutlineCourseHasntStarted, skipOffstage: false),
+    findsOneWidget,
+  );
   await tap(find.byType(GoBack));
   await tap(
     find.text(texts.dashboardLearnCategoryCompleted, skipOffstage: false),

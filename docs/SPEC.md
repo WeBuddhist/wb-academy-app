@@ -67,7 +67,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 33. As a learner, I want course home to show my completion, next video, next assignment and grades, so that I know what to do next. (C1)
 34. As a learner, I want to browse the course by all content, videos or assignments, so that I can find one kind of thing. (C2)
 35. As a learner, I want to hide sections I've completed, so that I can see what's left. (C2)
-36. As a learner, I want to be told when a course hasn't started or my access has expired, so that I understand why it won't open. (C3)
+36. As a learner, I want to be told when a course hasn't started, has ended or no longer lets me in, so that I understand what I can still do. (C3)
 37. As a learner, I want to see that a section is locked and go to its prerequisite, so that I can unlock it. (C4)
 38. As a learner, I want to see my overall progress and grade details, so that I know whether I'm passing. (C5)
 39. As a learner, I want to see **Course Dates**, so that I don't miss a deadline. (C6)
@@ -194,6 +194,19 @@ Learners sign in once after updating, download their videos again, and carry on.
 - Apple sign-in is offered on iOS only, because Android would need new backend code.
 - Deleting an account needs a password. The delete screen offers a "set a password first" email, for people who joined with Google or Apple.
 
+### Inside a course
+
+- A course has seven tabs, as in today's apps: Home, Content, Progress, Dates, Downloads, Discussions and More. The row of tabs moves sideways, and stays at the top while the page scrolls. The bar with the main tabs doesn't show there.
+- Home has the button to go on, and below it four cards to swipe: completion, videos, assignments and grades. A card with nothing to show says so. The one about grades is left out if the app doesn't know the grades, for example because the course has no progress page.
+- The Learn tab says how many assignments are completed. Course home says that too, and how much of the whole course is, by its units.
+- The number of completed units is the website's, which also counts units that aren't released yet. If the app can't get it, it counts the units it knows. A unit with nothing to complete counts as complete once the learner has completed something, as on the website.
+- The number of completed assignments is the server's, the same on both pages. It includes assignments that are locked, hidden or not released yet, and counts each step of a written assignment that has dates by itself.
+- A card says that the learner is all caught up only when everything it counts is done. What is locked behind something else counts, but is never next.
+- The button to go on leads to where the learner completed something last, or else to the first unit that isn't complete.
+- The assignment that is next is the one due first of those that aren't done, even if it is late.
+- A course that has ended still opens, and says at the top what the learner can no longer do. No assignment is next then, and none is late.
+- A course that can't be opened shows only its picture, name and dates, and why.
+
 ### Lessons and completion
 
 - Text, problems, written assignments, Multilingual Text and similar lessons are shown as the web page Open edX already renders. Only video and discussion are native (decision record 0002).
@@ -225,9 +238,10 @@ Learners sign in once after updating, download their videos again, and carry on.
 ### Data on the device
 
 - One SQLite database, through Drift, holds courses, course structure, dates, progress, downloads, video positions and unsent work.
-- The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows. An answer the app can't read doesn't replace the one it has. The Learn tab also asks again each time the learner comes back to the app, or from the page with all courses.
+- The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows. An answer the app can't read doesn't replace the one it has. The Learn tab and the page of a course also ask again each time the learner comes back to the app, and the Learn tab when they come back from the page with all courses.
 - The page with all courses gets every course and filters them on the phone, so a filter works at once and without internet. It asks for them without progress first, because working that out takes the server longer. Then it asks for the progress, ten courses at a time, and each card shows its own as it comes. Pulling down doesn't wait for that, but begins again.
-- If that page has nothing of its own yet, it shows the courses that the Learn tab knows. If some courses are missing, because the server gave only a part or there is no internet, it says how many.
+- The page of a course asks for its contents, for where the learner was, and for their results, all at once. It shows as soon as the first two are here, because the results take the server longer.
+- If the page with all courses has nothing of its own yet, it shows the courses that the Learn tab knows. If some courses are missing, because the server gave only a part or there is no internet, it says how many.
 - Pictures of courses are in the phone's cache folder. A picture older than a week still shows at once, while the app asks for it again.
 - Logging out deletes the answers and the pictures, and so does the next sign-in. An answer or picture that arrives after logging out is thrown away. If the database is damaged, the app does without it until the learner logs out or signs in, which begins a new one.
 - The design leaves room for offline text and problem lessons, so adding them needs no restructuring.

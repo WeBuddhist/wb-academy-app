@@ -1,0 +1,86 @@
+import '../core/course.dart';
+import '../core/server/read_json.dart';
+import '../core/server/server_client.dart';
+import 'contents.dart';
+import 'course_home.dart';
+import 'results.dart';
+
+/// Knows what is in a [Course], and how far the learner called [username] is.
+class CourseRepository {
+  CourseRepository(this._server, Course course, {required String username})
+    : _contentsPath = Uri(
+        path: '/api/mobile/v4/course_info/blocks/',
+        queryParameters: {
+          'course_id': course.id,
+          'username': username,
+          'depth': 'all',
+          // Down to what is in a unit.
+          'nav_depth': '4',
+          // Without the last three, the server leaves out what is locked and
+          // exams with a time limit, but counts them.
+          'requested_fields':
+              'completion,graded,format,due,has_score,weight,'
+              'gated_content,show_gated_sections,special_exam_info',
+        },
+      ).toString(),
+      _lastDonePath =
+          '/api/mobile/v1/users/${Uri.encodeComponent(username)}'
+          '/course_status_info/${Uri.encodeComponent(course.id)}',
+      _resultsPath =
+          '/api/course_home/progress/${Uri.encodeComponent(course.id)}';
+
+  final ServerClient _server;
+  final String _contentsPath;
+  final String _lastDonePath;
+  final String _resultsPath;
+
+  /// What the server said last time, or null if there is nothing on the phone.
+  Future<CourseHome?> kept() async {
+    final contents = Contents.fromJson(await _server.kept(_contentsPath));
+    if (contents == null) return null;
+    return CourseHome(
+      contents: contents,
+      lastDone: _readLastDone(await _server.kept(_lastDonePath))?.id,
+      results: await _keptResults(),
+    );
+  }
+
+  /// Asks the server. Gives the course as soon as its contents are here, with the
+  /// results from last time, and again with the newest ones. The server takes
+  /// longer for those.
+  ///
+  /// Throws a `Problem` if it doesn't work.
+  Stream<CourseHome> newest() async* {
+    // All at once. If one goes wrong, nobody waits for the others.
+    final askedContents = _server.getAndKeep(
+      _contentsPath,
+      read: Contents.fromJson,
+    )..ignore();
+    final askedLastDone = _server.getAndKeep(_lastDonePath, read: _readLastDone)
+      ..ignore();
+    final askedResults = _newestResults()..ignore();
+    final before = await _keptResults();
+    final contents = await askedContents;
+    final lastDone = (await askedLastDone).id;
+    CourseHome withResults(Results? results) =>
+        CourseHome(contents: contents, lastDone: lastDone, results: results);
+    yield withResults(before);
+    yield withResults(await askedResults);
+  }
+
+  Future<Results?> _keptResults() async =>
+      Results.fromJson(await _server.kept(_resultsPath));
+
+  Future<Results> _newestResults() => _server.getAndKeep(
+    _resultsPath,
+    read: Results.fromJson,
+    // Staff can leave a course without a page about progress.
+    ifNotFound: Results.noPage,
+  );
+
+  /// The block is null if the learner completed nothing yet.
+  static ({String? id})? _readLastDone(Object? json) => switch (json) {
+    {'last_visited_block_id': final Object? id} => (id: textFrom(id)),
+    _ => null,
+  };
+}

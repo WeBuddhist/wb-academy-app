@@ -6,11 +6,11 @@ import '../core/motion.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/keyboard_press.dart';
 import '../core/pictures/course_picture.dart';
+import '../core/progress.dart';
+import '../core/progress_bar.dart';
 import '../core/theme.dart';
 import '../course/course_screen.dart';
 import '../l10n/texts.dart';
-import 'progress.dart';
-import 'progress_bar.dart';
 
 /// A course among others: its picture and its name, with a lock if the learner
 /// can't open it.

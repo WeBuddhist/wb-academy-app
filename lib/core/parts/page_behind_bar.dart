@@ -1,23 +1,15 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A page that goes on behind what is at the edges of the screen: an iPhone's bar
-/// at the top, and the bar with the tabs or an iPhone's own line at the bottom.
+/// A page that goes on behind what is at the bottom of the screen: the bar with the
+/// tabs, or an iPhone's own line.
 ///
 /// To what someone moves with a keyboard or a screen reader, the page scrolls by
-/// itself. Flutter then takes the edges of the screen for those of the page, and
-/// would stop with it behind a bar. Here it stops between them.
+/// itself. Flutter then takes the edge of the screen for that of the page, and
+/// would stop with it behind the bar. Here it stops above it. What is at the top is
+/// one of the [slivers], so Flutter knows about that.
 class PageBehindBar extends CustomScrollView {
-  const PageBehindBar({
-    required this.above,
-    super.physics,
-    super.slivers,
-    super.key,
-  });
-
-  /// How much of the page the bar at the top covers. Zero if that bar is one of
-  /// the [slivers], because Flutter knows about those.
-  final double above;
+  const PageBehindBar({super.physics, super.slivers, super.key});
 
   @override
   Widget buildViewport(
@@ -29,7 +21,6 @@ class PageBehindBar extends CustomScrollView {
     axisDirection: axisDirection,
     offset: offset,
     slivers: slivers,
-    above: above,
     below: MediaQuery.paddingOf(context).bottom,
   );
 }
@@ -39,12 +30,10 @@ class _Viewport extends Viewport {
     required super.axisDirection,
     required super.offset,
     required super.slivers,
-    required this.above,
     required this.below,
   });
 
-  /// How much of the page is behind a bar at the top, and at the bottom.
-  final double above;
+  /// How much of the page is behind the bar.
   final double below;
 
   @override
@@ -55,7 +44,6 @@ class _Viewport extends Viewport {
       axisDirection,
     ),
     offset: offset,
-    above: above,
     below: below,
   );
 
@@ -65,9 +53,7 @@ class _Viewport extends Viewport {
     covariant _RenderViewport renderObject,
   ) {
     super.updateRenderObject(context, renderObject);
-    renderObject
-      ..above = above
-      ..below = below;
+    renderObject.below = below;
   }
 }
 
@@ -76,15 +62,13 @@ class _RenderViewport extends RenderViewport {
     required super.axisDirection,
     required super.crossAxisDirection,
     required super.offset,
-    required this.above,
     required this.below,
   });
 
-  double above;
   double below;
 
   /// Where to scroll to show [target]. It counts as larger than it is, by what
-  /// the bars would hide.
+  /// the bar would hide.
   @override
   RevealedOffset getOffsetToReveal(
     RenderObject target,
@@ -96,7 +80,7 @@ class _RenderViewport extends RenderViewport {
     return super.getOffsetToReveal(
       target,
       alignment,
-      rect: Rect.fromLTRB(left, top - above, right, bottom + below),
+      rect: Rect.fromLTRB(left, top, right, bottom + below),
       axis: axis,
     );
   }

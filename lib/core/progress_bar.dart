@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/motion.dart';
+import 'motion.dart';
 import 'progress.dart';
 
 /// Shows how far the learner is. A screen reader needs words for it elsewhere.

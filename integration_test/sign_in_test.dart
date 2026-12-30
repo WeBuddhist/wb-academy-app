@@ -12,8 +12,8 @@ import '../test/auth/sign_in_steps.dart' show home, tashi;
 import '../test/fake_accounts.dart';
 import '../test/fake_courses.dart' show currentCourse;
 
-/// Signs in, chooses a theme and keeps the courses with this phone's real
-/// storage, against a pretend Open edX on the phone itself:
+/// Signs in, chooses a theme and keeps the courses and what is in them with this
+/// phone's real storage, against a pretend Open edX on the phone itself:
 ///
 ///     make device_test
 void main() {
@@ -85,10 +85,21 @@ void main() {
     expect(find.text('Dark'), findsOneWidget);
     await chooseTheme('Same as phone');
 
+    await openApp();
+    await waitFor(currentCourse);
+    Future<void> openCourse() async {
+      await tester.tap(find.text(currentCourse));
+      await waitFor('You have completed 25% of the course progress');
+    }
+
+    await openCourse();
     online = false;
     await openApp();
     await waitFor(currentCourse);
     await waitFor('Slow or no internet connection');
+    await openCourse();
+    await tester.tap(find.byType(GoBack));
+    await tester.pumpAndSettle();
     online = true;
 
     await openProfile();

@@ -1,8 +1,8 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../motion.dart';
+import 'cupertino_pill.dart';
 import 'look.dart';
+import 'shown_whole.dart';
 
 /// Lets someone pick which part of a list to see. In some languages the names are
 /// too long for one screen, so they move sideways.
@@ -49,72 +49,34 @@ class _Filter extends StatelessWidget {
   final VoidCallback onChoose;
 
   @override
-  Widget build(BuildContext context) {
-    void choose() {
-      onChoose();
-      _showWhole(context);
-    }
+  Widget build(BuildContext context) => ShownWhole(
+    chosen: chosen,
+    child: usesCupertino(context)
+        ? MergeSemantics(
+            child: Semantics(
+              button: true,
+              selected: chosen,
+              child: CupertinoPill(name, chosen: chosen, onPressed: onChoose),
+            ),
+          )
+        : _chip(context),
+  );
 
+  Widget _chip(BuildContext context) {
     final ThemeData(colorScheme: colors, :textTheme) = Theme.of(context);
-    final background = chosen ? colors.secondary : colors.surfaceContainer;
     final foreground = chosen ? colors.onSecondary : colors.onSurface;
-    final edge = BorderSide(
-      color: chosen ? colors.secondary : colors.outlineVariant,
-    );
-    if (!usesCupertino(context)) {
-      return ChoiceChip(
-        label: Text(name),
-        labelStyle: textTheme.labelLarge!.copyWith(color: foreground),
-        color: WidgetStatePropertyAll(background),
-        checkmarkColor: foreground,
-        side: edge,
-        selected: chosen,
-        onSelected: (_) => choose(),
-      );
-    }
-    final text = CupertinoTheme.of(context).textTheme.textStyle;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        selected: chosen,
-        child: CupertinoButton(
-          padding: EdgeInsets.zero,
-          minimumSize: const Size.square(48),
-          onPressed: choose,
-          child: AnimatedContainer(
-            duration: motion(context, quick),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: ShapeDecoration(
-              color: background,
-              shape: StadiumBorder(side: edge),
-            ),
-            child: Text(
-              name,
-              style: text.copyWith(
-                fontSize: text.fontSize! * 15 / 17,
-                fontWeight: FontWeight.w600,
-                color: foreground,
-              ),
-            ),
-          ),
-        ),
+    return ChoiceChip(
+      label: Text(name),
+      labelStyle: textTheme.labelLarge!.copyWith(color: foreground),
+      color: WidgetStatePropertyAll(
+        chosen ? colors.secondary : colors.surfaceContainer,
       ),
-    );
-  }
-
-  /// Moves the filters if the edge of the screen cuts this one off.
-  static void _showWhole(BuildContext context) {
-    final filter = context.findRenderObject()! as RenderBox;
-    const beside = 16.0;
-    filter.showOnScreen(
-      rect: Rect.fromLTRB(
-        -beside,
-        0,
-        filter.size.width + beside,
-        filter.size.height,
+      checkmarkColor: foreground,
+      side: BorderSide(
+        color: chosen ? colors.secondary : colors.outlineVariant,
       ),
-      duration: motion(context, gentle),
-      curve: Curves.easeOutCubic,
+      selected: chosen,
+      onSelected: (_) => onChoose(),
     );
   }
 }

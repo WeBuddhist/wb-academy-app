@@ -1,6 +1,6 @@
 import '../core/course.dart';
+import '../core/progress.dart';
 import '../core/server/read_json.dart';
-import 'progress.dart';
 
 /// A course with what the All Courses page has to know besides: whether the learner
 /// has a certificate for it, and how far they are.

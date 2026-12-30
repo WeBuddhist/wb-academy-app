@@ -166,13 +166,132 @@
       }
     }
   },
+  "courseAccessibilityCarouselNextSlideButton": "Next Page",
+  "@courseAccessibilityCarouselNextSlideButton": {
+    "description": "Read aloud for the arrow that leads to the next card."
+  },
+  "courseAccessibilityCarouselPreviousSlideButton": "Previous Page",
+  "@courseAccessibilityCarouselPreviousSlideButton": {
+    "description": "Read aloud for the arrow that leads to the card before."
+  },
+  "courseAccessibilityVideoProgressSection": "Video progress {done} of {total} Completed.",
+  "@courseAccessibilityVideoProgressSection": {
+    "description": "Read aloud for how many videos of a course the learner watched.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "courseCourseCarouselAllAssignmentsCompleted": "You’re all caught up on assignments!",
+  "courseCourseCarouselAllContent": "All Content",
+  "@courseCourseCarouselAllContent": {
+    "description": "On a link to everything that is in the course."
+  },
+  "courseCourseCarouselAllVideosCompleted": "You’re all caught up on videos!",
+  "courseCourseCarouselGrades": "Grades",
+  "courseCourseCarouselGradesDescription": "This represents your weighted grade against the grade needed to pass this course.",
+  "courseCourseCarouselNextAssignments": "Next Assignment",
+  "@courseCourseCarouselNextAssignments": {
+    "description": "Above the name of the assignment that is due next."
+  },
+  "courseCourseCarouselNextVideo": "Next Video",
+  "@courseCourseCarouselNextVideo": {
+    "description": "Above the name of the next video that the learner hasn't watched."
+  },
+  "courseCourseCarouselProgressCompletion": "You have completed {percent}% of the course progress",
+  "@courseCourseCarouselProgressCompletion": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "courseCourseCarouselViewAllAssignments": "All Assignments",
+  "@courseCourseCarouselViewAllAssignments": {
+    "description": "On a link to all the assignments of the course."
+  },
+  "courseCourseCarouselViewAllVideos": "All Videos",
+  "@courseCourseCarouselViewAllVideos": {
+    "description": "On a link to all the videos of the course."
+  },
+  "courseCourseContainerContent": "Content",
+  "@courseCourseContainerContent": {
+    "description": "Names the tab with everything that is in a course."
+  },
+  "courseCourseContainerDates": "Dates",
+  "@courseCourseContainerDates": {
+    "description": "Names the tab with the dates of a course."
+  },
+  "courseCourseContainerDiscussions": "Discussions",
+  "@courseCourseContainerDiscussions": {
+    "description": "Names the tab where learners of a course write to each other."
+  },
+  "courseCourseContainerHandouts": "More",
+  "@courseCourseContainerHandouts": {
+    "description": "Names the tab with what else there is about a course: handouts and announcements."
+  },
+  "courseCourseContainerHome": "Home",
+  "@courseCourseContainerHome": {
+    "description": "Names the first tab of a course."
+  },
+  "courseCourseContainerProgress": "Progress",
+  "@courseCourseContainerProgress": {
+    "description": "Names the tab about how far the learner is in a course. Also on a link to it."
+  },
+  "courseCourseContainerProgressCurrentOverallWeightedGrade": "Current Overall Weighted Grade:",
+  "@courseCourseContainerProgressCurrentOverallWeightedGrade": {
+    "description": "Followed by the grade, such as 47%."
+  },
   "courseCourseContainerProgressLocked": "Locked",
   "@courseCourseContainerProgressLocked": {
     "description": "Read aloud by screen readers for a course that can't be opened."
   },
+  "courseCourseContainerProgressNoGradedAssignments": "This course does not contain graded assignments.",
+  "courseCourseContainerProgressTitle": "Course Completion",
+  "courseCourseContainerProgressWeightedGradeRequired": "A weighted grade of {percent}% is required to pass this course",
+  "@courseCourseContainerProgressWeightedGradeRequired": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "courseCourseContentAssignments": "Assignments",
+  "courseCourseContentVideos": "Videos",
+  "courseCourseDatesPastDue": "Past due",
+  "@courseCourseDatesPastDue": {
+    "description": "Above the name of an assignment that is late."
+  },
   "courseCourseDueToday": "Due Today",
   "courseCourseDueTomorrow": "Due Tomorrow",
+  "courseCourseHomeEnded": "This course has ended. You can still see the lessons, but most problems no longer take answers.",
+  "@courseCourseHomeEnded": {
+    "description": "At the top of a course whose end date has passed."
+  },
+  "courseCourseProgressCompleted": "{done}/{total} Completed",
+  "@courseCourseProgressCompleted": {
+    "description": "Says how many videos, or assignments of one kind, the learner completed.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "courseDownloadDownloads": "Downloads",
+  "@courseDownloadDownloads": {
+    "description": "Names the tab with what of a course is on the phone."
+  },
+  "courseErrorAssignmentsUnavailable": "No assignments available for this course.",
   "courseErrorCourseAccessUnavailable": "You don't currently have access to this course.",
+  "courseErrorCoursewareUnavailable": "No course content is currently available.",
+  "courseErrorVideosUnavailable": "No videos available for this course.",
   "courseOutlineCourseHasntStarted": "This course hasn't started yet.",
   "dashboardEmptySubtitle": "You are not enrolled in any courses yet.",
   "dashboardHeaderCourses": "Courses",

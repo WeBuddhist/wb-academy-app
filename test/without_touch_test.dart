@@ -70,7 +70,7 @@ void main() {
       await openLearn(tester);
       expectHeading(tester, find.text('Learn').first);
       expectHeading(tester, find.text('Courses'), level: 2);
-      await tap(tester, find.text(currentCourse));
+      await tapAndWait(tester, find.text(currentCourse));
       expectHeading(tester, find.text(currentCourse));
       await tap(tester, find.byType(GoBack));
       await goToAllCourses(tester);
@@ -223,7 +223,7 @@ void main() {
         await openApp(tester, 'staging');
         await waitFor(tester, currentCourse);
         await waitUntil(tester, () => courses.asked > asked);
-        await tap(tester, leave);
+        await tapAndWait(tester, leave);
         announced(tester);
 
         courses.holds!.complete();
@@ -341,6 +341,7 @@ void main() {
         );
         expect(line, findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await letRequestsFinish(tester);
         await tester.pumpAndSettle();
         expect(find.byType(NextPage), findsOneWidget);
         await tap(tester, find.byType(GoBack));

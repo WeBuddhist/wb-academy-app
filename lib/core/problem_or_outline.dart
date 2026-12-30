@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/parts/page_body.dart';
-import '../core/server/answer_cubit.dart';
+import 'parts/page_body.dart';
 import 'problem_card.dart';
+import 'server/answer_cubit.dart';
 
-/// The part of a page that stands in for courses which aren't here: why the
-/// newest aren't, or an [outline] of where they will be. Takes no space if neither
-/// is needed.
+/// The part of a page that stands in for what isn't here: why the newest
+/// isn't, or an [outline] of where it will be. Takes no space if neither is
+/// needed.
 class ProblemOrOutline extends StatelessWidget {
   const ProblemOrOutline(
     this.state, {

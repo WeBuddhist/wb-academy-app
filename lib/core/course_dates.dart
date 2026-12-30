@@ -25,3 +25,19 @@ String? courseDates(BuildContext context, Course course) {
 /// The day of [date], as in `Mar 5, 2027`.
 String dayInWords(BuildContext context, DateTime date) =>
     DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(date);
+
+/// How long there is from [now] until [due], in days as on a calendar.
+String dueInWords(BuildContext context, DateTime due, DateTime now) {
+  final texts = Texts.of(context);
+  // Days in UTC all have 24 hours.
+  final days = DateTime.utc(
+    due.year,
+    due.month,
+    due.day,
+  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+  return switch (days) {
+    0 => texts.courseCourseDueToday,
+    1 => texts.courseCourseDueTomorrow,
+    _ => texts.coreDateDueInLeft(days, dayInWords(context, due)),
+  };
+}

@@ -3,11 +3,13 @@ import 'dart:math';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/comes_back.dart';
 import '../core/course.dart';
 import '../core/parts/buttons.dart';
 import '../core/parts/heading.dart';
 import '../core/parts/page_body.dart';
 import '../core/parts/tab_page.dart';
+import '../core/problem_or_outline.dart';
 import '../l10n/texts.dart';
 import 'all_courses_screen.dart';
 import 'course_card.dart';
@@ -15,38 +17,14 @@ import 'current_course_card.dart';
 import 'learn_cubit.dart';
 import 'learn_repository.dart';
 import 'no_courses.dart';
-import 'problem_or_outline.dart';
 
 /// The Learn tab: the learner's courses.
-class LearnScreen extends StatefulWidget {
+class LearnScreen extends StatelessWidget {
   const LearnScreen({super.key});
-
-  @override
-  State<LearnScreen> createState() => _LearnScreenState();
-}
-
-class _LearnScreenState extends State<LearnScreen> {
-  /// Asks again when the learner comes back to the app. Since they left, they may
-  /// have done something on the website, and what was due tomorrow may be late.
-  late final AppLifecycleListener _comesBack;
-
-  @override
-  void initState() {
-    super.initState();
-    _comesBack = AppLifecycleListener(
-      onShow: context.read<LearnCubit>().comeBack,
-    );
-  }
-
-  @override
-  void dispose() {
-    _comesBack.dispose();
-    super.dispose();
-  }
 
   /// Opens the page with all courses. It can find one that isn't here yet, so this
   /// page asks again afterwards.
-  Future<void> _openAllCourses() async {
+  Future<void> _openAllCourses(BuildContext context) async {
     final learn = context.read<LearnCubit>();
     await Navigator.of(context)
         .push(AllCoursesScreen.route(context.read<LearnRepository>()));
@@ -59,57 +37,63 @@ class _LearnScreenState extends State<LearnScreen> {
     final courses = state.answer;
     final refresh = context.read<LearnCubit>().refresh;
     final texts = Texts.of(context);
-    return TabPage(
-      title: texts.dashboardLearnTitle,
-      onRefresh: refresh,
-      slivers: (sides) => [
-        ProblemOrOutline(
-          state,
-          isUnsure: courses == null,
-          outline: const CurrentCourseOutline(),
-          onTryAgain: refresh,
-          sides: sides,
-          top: 16,
-        ),
-        if (courses != null && courses.isEmpty)
-          NoCourses(
-            sides: sides,
-            message: texts.dashboardLearnNoCoursesViewNoCourses,
-            note: texts.dashboardEmptySubtitle,
-          ),
-        if (courses?.current case final current?)
-          PagePart(
+    return ComesBack(
+      onComeBack: context.read<LearnCubit>().comeBack,
+      child: TabPage(
+        title: texts.dashboardLearnTitle,
+        onRefresh: refresh,
+        slivers: (sides) => [
+          ProblemOrOutline(
+            state,
+            isUnsure: courses == null,
+            outline: const CurrentCourseOutline(),
+            onTryAgain: refresh,
             sides: sides,
             top: 16,
-            child: CurrentCourseCard(current, key: ValueKey(current.course.id)),
           ),
-        if (courses != null && courses.others.isNotEmpty) ...[
-          PagePart(
-            sides: sides,
-            top: 32,
-            // Below each other if they don't fit side by side.
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Heading.ofPart(
-                  child: Text(
-                    texts.dashboardHeaderCourses,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                LinkButton(
-                  onPressed: _openAllCourses,
-                  child: Text(
-                    texts.dashboardLearnViewAllCourses(courses.count),
-                  ),
-                ),
-              ],
+          if (courses != null && courses.isEmpty)
+            NoCourses(
+              sides: sides,
+              message: texts.dashboardLearnNoCoursesViewNoCourses,
+              note: texts.dashboardEmptySubtitle,
             ),
-          ),
-          SliverToBoxAdapter(child: _Others(courses.others, sides: sides)),
+          if (courses?.current case final current?)
+            PagePart(
+              sides: sides,
+              top: 16,
+              child: CurrentCourseCard(
+                current,
+                key: ValueKey(current.course.id),
+              ),
+            ),
+          if (courses != null && courses.others.isNotEmpty) ...[
+            PagePart(
+              sides: sides,
+              top: 32,
+              // Below each other if they don't fit side by side.
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Heading.ofPart(
+                    child: Text(
+                      texts.dashboardHeaderCourses,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  LinkButton(
+                    onPressed: () => _openAllCourses(context),
+                    child: Text(
+                      texts.dashboardLearnViewAllCourses(courses.count),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SliverToBoxAdapter(child: _Others(courses.others, sides: sides)),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

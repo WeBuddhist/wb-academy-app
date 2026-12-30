@@ -583,8 +583,7 @@ void main() {
           onCard(course, findAppIcon(AppIcon.locked)),
           why == null ? findsNothing : findsOneWidget,
         );
-        await tester.tap(find.text(course));
-        await tester.pumpAndSettle();
+        await tapAndWait(tester, find.text(course));
         for (final reason in [
           notStarted,
           FakeCourses.accessExpired,
@@ -621,9 +620,9 @@ void main() {
 
       expect(shown(tester), ['Began', currentCourse]);
       expect(findAppIcon(AppIcon.locked), findsNothing);
-      await tester.tap(find.text('Began'));
-      await tester.pumpAndSettle();
+      await tapAndWait(tester, find.text('Began'));
       expect(find.text(notStarted), findsNothing);
+      expect(find.text('Resume Course'), findsOneWidget);
     });
 
     testWidgets('has its lock on the Learn tab too', (tester) async {

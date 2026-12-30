@@ -8,13 +8,13 @@ import '../core/parts/filters.dart';
 import '../core/parts/next_page.dart';
 import '../core/parts/page_body.dart';
 import '../core/parts/wait.dart';
+import '../core/problem_or_outline.dart';
 import '../l10n/texts.dart';
 import 'all_courses_cubit.dart';
 import 'course_card.dart';
 import 'joined_course.dart';
 import 'learn_repository.dart';
 import 'no_courses.dart';
-import 'problem_or_outline.dart';
 
 /// Every course that the learner joined.
 class AllCoursesScreen extends StatefulWidget {

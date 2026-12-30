@@ -133,8 +133,7 @@ void main() {
   testWidgets('the way back says where it leads', (tester) async {
     await signInOnTallScreen(tester);
     await waitForLearn(tester);
-    await tester.tap(find.text(currentCourse));
-    await tester.pumpAndSettle();
+    await tapAndWait(tester, find.text(currentCourse));
     expectNothingFromAndroid();
 
     final back = find.byType(GoBack);

@@ -107,6 +107,7 @@ class ServerClient {
       200 => answer.json ?? (throw ServerFailure.other),
       // Also what the server answers to a learner it knows but doesn't allow.
       401 || 403 => throw ServerFailure.notAllowed,
+      404 => throw ServerFailure.notFound,
       _ => throw ServerFailure.other,
     };
   }
@@ -116,12 +117,21 @@ class ServerClient {
   ///
   /// If [read] returns null, this isn't the answer the app asked for. The last
   /// good one then stays on the phone.
+  ///
+  /// If the server may have nothing at [path], [ifNotFound] is the answer then.
   Future<T> getAndKeep<T extends Object>(
     String path, {
     required T? Function(Object? json) read,
+    Object? ifNotFound,
   }) async {
     final stay = _stay;
-    final answer = await get(path);
+    Object? answer;
+    try {
+      answer = await get(path);
+    } on ServerFailure catch (failure) {
+      if (failure != ServerFailure.notFound || ifNotFound == null) rethrow;
+      answer = ifNotFound;
+    }
     // The learner logged out meanwhile, and nothing of theirs may stay.
     if (!identical(stay, _stay)) throw ServerFailure.signedOut;
     final result = read(answer) ?? (throw ServerFailure.other);

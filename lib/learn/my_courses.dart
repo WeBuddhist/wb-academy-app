@@ -1,6 +1,6 @@
 import '../core/course.dart';
+import '../core/progress.dart';
 import '../core/server/read_json.dart';
-import 'progress.dart';
 
 /// Something the learner has to hand in, and hasn't yet.
 class Assignment {

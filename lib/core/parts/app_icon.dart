@@ -26,7 +26,17 @@ enum AppIcon {
   late(Icons.warning_amber, CupertinoIcons.exclamationmark_triangle),
   assignment(Icons.assignment_outlined, CupertinoIcons.doc_text),
   goOn(Icons.play_arrow_rounded, CupertinoIcons.play_fill),
-  locked(Icons.lock_outline, CupertinoIcons.lock_fill);
+  locked(Icons.lock_outline, CupertinoIcons.lock_fill),
+  previous(Icons.chevron_left, CupertinoIcons.left_chevron),
+  lesson(Icons.menu_book_outlined, CupertinoIcons.book),
+  video(Icons.play_circle_outline, CupertinoIcons.play_circle),
+  home(Icons.home_outlined, CupertinoIcons.house),
+  content(Icons.format_list_bulleted, CupertinoIcons.list_bullet),
+  progress(Icons.donut_large, CupertinoIcons.chart_pie),
+  dates(Icons.calendar_today_outlined, CupertinoIcons.calendar),
+  downloads(Icons.download_outlined, CupertinoIcons.arrow_down_circle),
+  discussions(Icons.forum_outlined, CupertinoIcons.chat_bubble_2),
+  other(Icons.more_horiz, CupertinoIcons.ellipsis);
 
   const AppIcon(this.material, this.cupertino);
 

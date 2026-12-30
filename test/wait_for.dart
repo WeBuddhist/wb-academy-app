@@ -43,3 +43,13 @@ Future<void> letRequestsFinish(WidgetTester tester) async {
     if (waiting.elapsed < const Duration(seconds: 15)) quiet = 0;
   }
 }
+
+/// Presses [finder], which opens something that the app asks the server about, and
+/// waits until it is there.
+Future<void> tapAndWait(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await letRequestsFinish(tester);
+  await tester.pumpAndSettle();
+}

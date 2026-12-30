@@ -20,6 +20,20 @@ _Avoid_: Org (in anything a learner reads), partner code
 Google or Apple, when a learner uses their account there to sign in here. It has nothing to do with who offers a course, which is the **Partner**.
 _Avoid_: Social login, SSO
 
+### What is in a course
+
+**Section**:
+The largest part of a course, such as "Week 1".
+_Avoid_: Chapter, module
+
+**Subsection**:
+A part of a **Section** that holds **Units**. One that counts for the grade is called an assignment.
+_Avoid_: Sequence, lesson
+
+**Unit**:
+One page of a **Subsection**, with texts, videos, problems or discussions on it.
+_Avoid_: Vertical, page
+
 ### Where a learner stands in a course
 
 **In Progress**:

@@ -538,8 +538,7 @@ void main() {
       String course,
     ) async {
       await tester.ensureVisible(button);
-      await tester.tap(button);
-      await tester.pumpAndSettle();
+      await tapAndWait(tester, button);
       expect(home.hitTestable(), findsNothing);
       expect(find.text(course).hitTestable(), findsOneWidget);
       await tester.tap(find.byType(GoBack));

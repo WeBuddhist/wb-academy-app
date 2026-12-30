@@ -17,13 +17,16 @@ enum ServerFailure implements Problem {
   /// The learner is signed in, but may not do this.
   notAllowed,
 
+  /// The server has nothing at this address.
+  notFound,
+
   /// Anything else, such as a mistake on the server.
   other;
 
   @override
   String explain(Texts texts) => switch (this) {
     offline => texts.coreErrorSlowOrNoInternetConnection,
-    signedOut || notAllowed || other => texts.coreErrorUnknownError,
+    signedOut || notAllowed || notFound || other => texts.coreErrorUnknownError,
   };
 }
 

@@ -1,0 +1,94 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wb_academy/core/parts/buttons.dart';
+import 'package:wb_academy/core/parts/notice_row.dart';
+import 'package:wb_academy/lesson/lesson_screen.dart';
+
+import '../auth/sign_in_steps.dart';
+import '../both_phones.dart';
+import '../fake_contents.dart';
+import '../fake_courses.dart';
+import '../open_app.dart';
+import '../wait_for.dart';
+
+/// Signs in, and stops at the Learn tab.
+Future<void> openLearn(WidgetTester tester) async {
+  useTallScreen(tester);
+  await openSignInScreen(tester);
+  await signIn(tester);
+  await waitForLearn(tester);
+}
+
+/// Presses the card of the current course on the Learn tab, and waits until its
+/// page is there. The server may hold back what is on it.
+Future<void> pressCard(WidgetTester tester) async {
+  await tester.tap(find.text(currentCourse));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
+/// Signs in, and opens the current course.
+Future<void> openCourse(WidgetTester tester) async {
+  await openLearn(tester);
+  await pressCard(tester);
+  await letRequestsFinish(tester);
+  await tester.pumpAndSettle();
+}
+
+/// Shows the next card, with the arrow below.
+Future<void> nextCard(WidgetTester tester) async {
+  await tester.ensureVisible(iconAction('Next Page'));
+  await tester.pumpAndSettle();
+  await tester.tap(iconAction('Next Page'));
+  await tester.pumpAndSettle();
+}
+
+/// [text] on the card that shows.
+Finder onScreen(String text) => find.text(text).hitTestable();
+
+/// The row with [title] on the card that shows.
+Finder row(String title) => find.widgetWithText(NoticeRow, title).hitTestable();
+
+/// Whether [button] leads to the page of [unit]. Goes back afterwards.
+Future<void> expectLeadsTo(
+  WidgetTester tester,
+  Finder button,
+  String unit,
+) async {
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+  expect(
+    find.descendant(of: find.byType(LessonScreen), matching: find.text(unit)),
+    findsOneWidget,
+  );
+  await tester.tap(find.byType(GoBack));
+  await tester.pumpAndSettle();
+}
+
+/// The last minute of the day in so many [days], as the server gives it.
+String inDays(int days) {
+  final now = DateTime.now();
+  return DateTime(
+    now.year,
+    now.month,
+    now.day + days,
+    23,
+    59,
+  ).toUtc().toIso8601String();
+}
+
+/// Makes a section with one subsection for each of [assignments], each with one
+/// problem.
+FakeBlock homework(List<({String name, int? days, bool done})> assignments) =>
+    FakeBlock.section('Week 1', [
+      for (final (:name, :days, :done) in assignments)
+        FakeBlock.subsection(
+          name,
+          kind: 'Homework',
+          due: days == null ? null : inDays(days),
+          [
+            FakeBlock.unit('Questions of $name', [
+              FakeBlock.problem(done: done),
+            ]),
+          ],
+        ),
+    ]);

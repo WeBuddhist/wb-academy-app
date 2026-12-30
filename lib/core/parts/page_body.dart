@@ -42,19 +42,14 @@ class PageBody extends StatelessWidget {
           ? CupertinoSliverRefreshControl(onRefresh: refresh)
           : null;
       final page = PageBehindBar(
-        above: bar == null ? edges.top : 0,
         // Can be pulled down even if everything fits.
         physics: refresh == null ? null : const AlwaysScrollableScrollPhysics(),
         slivers: [
-          if (bar != null) ...[
-            bar,
-            ?pull,
-          ] else
-            SliverPadding(
-              padding: EdgeInsets.only(top: edges.top + top),
-              // After the space, it couldn't tell that the page is pulled down.
-              sliver: pull,
-            ),
+          // What stays at the top of the page while it scrolls then stops below the
+          // bar.
+          bar ?? PinnedHeaderSliver(child: SizedBox(height: edges.top)),
+          ?pull,
+          SliverPadding(padding: EdgeInsets.only(top: top)),
           ...slivers(sides),
           SliverPadding(padding: EdgeInsets.only(top: 24 + edges.bottom)),
         ],

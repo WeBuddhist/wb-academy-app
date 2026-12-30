@@ -1,7 +1,8 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoNavigationBar, CupertinoTextField;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import 'fake_courses.dart';
 import 'fake_lms.dart';
 import 'open_app.dart';
 import 'real_fonts.dart';
+import 'wait_for.dart';
 
 /// Letters stacked high and low, too many for a field on a phone.
 const _long =
@@ -138,11 +140,22 @@ void main() {
       // A page that a tab leads to has the tab's name in its bar.
       await tester.tap(tabs.first);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text(currentCourse));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(currentCourse));
-      await tester.pumpAndSettle();
+      await tapAndWait(tester, find.text(currentCourse));
       expect(find.byType(NextPage), findsOneWidget);
+      await expectWhole(0, barHeight - 1);
+
+      // Once the course's own name has scrolled away, it is there too.
+      final name = find.descendant(
+        of: find.byType(CupertinoNavigationBar),
+        matching: find.text(currentCourse),
+      );
+      expect(name, findsNothing);
+      await tester.drag(
+        find.bySubtype<CustomScrollView>(),
+        const Offset(0, -900),
+      );
+      await tester.pumpAndSettle();
+      expect(name, findsOneWidget);
       await expectWhole(0, barHeight - 1);
     }, variant: onIPhone);
   }

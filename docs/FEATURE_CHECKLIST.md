@@ -51,7 +51,7 @@ What the Flutter app must do before it replaces the native apps. Launch needs ev
 |---|---|---|---|---|---|
 | C1 | See course home: completion, next video, next assignment and grades | Both | 2 | ☐ | ☐ |
 | C2 | Browse content by All, Videos or Assignments, and hide completed sections | Both | 2 | ☐ | ☐ |
-| C3 | See when a course hasn't started, and when access expires or has expired (Android today) | Partly | 2 | ☐ | ☐ |
+| C3 | See when a course hasn't started, has ended, or no longer lets the learner in (Android today). Our courses have no last day of access of their own, so nothing announces one | Partly | 2 | ☐ | ☐ |
 | C4 | See that a section is locked, and go to the prerequisite that opens it | Both | 3 | ☐ | ☐ |
 | C5 | See overall progress, weighted grade and grade details | Both | 5 | ☐ | ☐ |
 | C6 | See **Course Dates**, and shift missed deadlines when the course allows it | Both | 5 | ☐ | ☐ |

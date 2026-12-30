@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'fake_contents.dart';
 import 'fake_courses.dart';
 
 /// The part of Open edX that knows learners. It begins with one account: Tashi,
@@ -22,6 +23,9 @@ class FakeAccounts {
 
   /// What whoever is signed in has joined.
   final courses = FakeCourses();
+
+  /// What is in those courses.
+  final contents = FakeContents();
 
   /// Whose account each token of Google or Apple is for, by the server's name for
   /// the company. The real server asks the company itself.
@@ -154,6 +158,12 @@ class FakeAccounts {
       case final path when path == FakeCourses.path(_signedIn?.username):
         if (_isSignedIn(request)) {
           await courses.answer(request);
+        } else {
+          _refuse(response);
+        }
+      case final path when FakeContents.isFor(path, _signedIn?.username):
+        if (_isSignedIn(request)) {
+          await contents.answer(request);
         } else {
           _refuse(response);
         }

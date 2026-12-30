@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/announce.dart';
-import '../core/motion.dart';
-import '../core/parts/app_icon.dart';
-import '../core/parts/buttons.dart';
-import '../core/parts/wait.dart';
-import '../core/problem.dart';
-import '../core/server/server_connection.dart';
 import '../l10n/texts.dart';
+import 'announce.dart';
+import 'motion.dart';
+import 'parts/app_icon.dart';
+import 'parts/buttons.dart';
+import 'parts/wait.dart';
+import 'problem.dart';
+import 'server/server_connection.dart';
 
-/// Says why the newest courses aren't here. It stays while the app tries again.
+/// Says why the newest answer isn't here. It stays while the app tries again.
 class ProblemCard extends StatelessWidget {
   const ProblemCard(
     this.problem, {

@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-/// Text in one of Cupertino's bars, in the middle of its line. Tibetan otherwise
-/// stands so high in it that the bar cuts off the vowels.
+/// Text in a bar or beside an icon, in the middle of its line. Tibetan otherwise
+/// stands so high in it that a bar cuts off the vowels.
 class BarText extends StatelessWidget {
   const BarText(this.text, {required this.style, super.key});
 
