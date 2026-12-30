@@ -61,6 +61,17 @@ Future<void> waitForLearn(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Goes from the Learn tab to the page with all courses, and waits until the app
+/// has nothing left to ask.
+Future<void> goToAllCourses(WidgetTester tester) async {
+  final link = find.textContaining('View All Courses', skipOffstage: false);
+  await tester.ensureVisible(link);
+  await tester.pumpAndSettle();
+  await tester.tap(link);
+  await letRequestsFinish(tester);
+  await tester.pumpAndSettle();
+}
+
 /// Waits as [waitForLearn] does. Then opens the Profile tab, which says that it
 /// is [name] who is signed in.
 Future<void> openProfile(WidgetTester tester, {String name = tashi}) async {

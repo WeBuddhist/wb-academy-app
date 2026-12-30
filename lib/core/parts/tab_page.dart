@@ -22,10 +22,6 @@ class TabPage extends StatelessWidget {
   /// What happens when the learner pulls the page down, if anything.
   final Future<void> Function()? onRefresh;
 
-  /// Can be pulled down even if everything fits.
-  ScrollPhysics? get _physics =>
-      onRefresh == null ? null : const AlwaysScrollableScrollPhysics();
-
   @override
   Widget build(BuildContext context) =>
       usesCupertino(context) ? _cupertino(context) : _material(context);
@@ -37,34 +33,31 @@ class TabPage extends StatelessWidget {
     final byBar = 16 + MediaQuery.paddingOf(context).left;
     return CupertinoPageScaffold(
       child: PageBody(
-        physics: _physics,
-        slivers: (sides) => [
-          CupertinoSliverNavigationBar(
-            largeTitle: Padding(
-              padding: EdgeInsets.only(left: sides.left - byBar),
-              child: Heading(
-                child: BarText(title, style: styles.navLargeTitleTextStyle),
-              ),
+        bar: (sides) => CupertinoSliverNavigationBar(
+          largeTitle: Padding(
+            padding: EdgeInsets.only(left: sides.left - byBar),
+            child: Heading(
+              child: BarText(title, style: styles.navLargeTitleTextStyle),
             ),
-            middle: Heading(
-              child: BarText(title, style: styles.navTitleTextStyle),
-            ),
-            alwaysShowMiddle: false,
-            // Each tab has a bar, and only one could move to the next page.
-            transitionBetweenRoutes: false,
           ),
-          if (onRefresh case final refresh?)
-            CupertinoSliverRefreshControl(onRefresh: refresh),
-          ...slivers(sides),
-        ],
+          middle: Heading(
+            child: BarText(title, style: styles.navTitleTextStyle),
+          ),
+          alwaysShowMiddle: false,
+          // Each tab has a bar, and only one could move to the next page.
+          transitionBetweenRoutes: false,
+        ),
+        onRefresh: onRefresh,
+        slivers: slivers,
       ),
     );
   }
 
   /// The page goes on behind the tabs.
-  Widget _material(BuildContext context) {
-    final page = PageBody(
-      physics: _physics,
+  Widget _material(BuildContext context) => SafeArea(
+    bottom: false,
+    child: PageBody(
+      onRefresh: onRefresh,
       slivers: (sides) => [
         PagePart(
           sides: sides,
@@ -78,13 +71,6 @@ class TabPage extends StatelessWidget {
         ),
         ...slivers(sides),
       ],
-    );
-    return SafeArea(
-      bottom: false,
-      child: switch (onRefresh) {
-        final refresh? => RefreshIndicator(onRefresh: refresh, child: page),
-        null => page,
-      },
-    );
-  }
+    ),
+  );
 }

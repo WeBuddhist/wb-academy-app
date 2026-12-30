@@ -73,6 +73,9 @@ void main() {
       await tap(tester, find.text(currentCourse));
       expectHeading(tester, find.text(currentCourse));
       await tap(tester, find.byType(GoBack));
+      await goToAllCourses(tester);
+      expectHeading(tester, find.text('All Courses'));
+      await tap(tester, find.byType(GoBack));
 
       await tap(tester, tabs.last);
       expectHeading(tester, find.text('Profile').first);
@@ -129,6 +132,46 @@ void main() {
         tester.getSemantics(find.text(currentCourse)),
         isSemantics(isButton: true, hasTapAction: true),
       );
+    }, variant: bothPhones);
+
+    testWidgets('says what the marks on the card of a course mean', (
+      tester,
+    ) async {
+      courses.others = [
+        FakeCourses.toBegin('To begin'),
+        FakeCourses.joined('Going on', progress: (3, 8)),
+      ];
+      await openLearn(tester);
+      await goToAllCourses(tester);
+      for (final (course, label) in [
+        ('To begin', 'To begin\nCourse Starts Mar 5, 2099\nLocked'),
+        (
+          'Going on',
+          'Going on\nCourse Starts Sep 26, 2023\n3 of 8 assignments completed',
+        ),
+      ]) {
+        expect(
+          tester.getSemantics(find.text(course)),
+          isSemantics(label: label, isButton: true, hasTapAction: true),
+        );
+      }
+    }, variant: bothPhones);
+
+    testWidgets('says which filter is chosen', (tester) async {
+      await openLearn(tester);
+      await goToAllCourses(tester);
+      await tap(tester, find.text('In Progress'));
+      for (final (filter, chosen) in [('All', false), ('In Progress', true)]) {
+        expect(
+          tester.getSemantics(find.text(filter)),
+          isSemantics(
+            label: filter,
+            isButton: true,
+            hasTapAction: true,
+            isSelected: chosen,
+          ),
+        );
+      }
     }, variant: bothPhones);
 
     testWidgets('finds nothing without a name on a wide screen', (
@@ -240,6 +283,13 @@ void main() {
       expect(find.text('Light'), findsNothing);
     }, variant: bothPhones);
 
+    testWidgets('leads to the filters', (tester) async {
+      await openLearn(tester);
+      await goToAllCourses(tester);
+      await pressWithKeyboard(tester, isAt('Completed'));
+      expect(find.text('No Completed Courses'), findsOneWidget);
+    }, variant: bothPhones);
+
     testWidgets('leads to the answers of an alert', (tester) async {
       await openLearn(tester);
       await tap(tester, tabs.last);
@@ -262,6 +312,7 @@ void main() {
       while (!await comesTo('Resume Course')) {
         expect(++steps, lessThan(10));
       }
+      expect(await comesTo('View All Courses (4)'), isTrue);
       expect(await comesTo('The Way of Bodhisattva'), isTrue);
     }, variant: bothPhones);
 
@@ -343,4 +394,22 @@ void main() {
       expect(tester.getBottomLeft(row).dy, lessThanOrEqualTo(bar));
     }, variant: bothPhones);
   }
+
+  testWidgets('what a screen reader goes back to is not behind the bar at the '
+      'top', (tester) async {
+    courses.others = [
+      for (var i = 1; i <= 20; i++) FakeCourses.joined('Course $i'),
+    ];
+    await openLearn(tester, screen: const Size(390, 600));
+    await goToAllCourses(tester);
+    await tester.fling(find.text('Course 1'), const Offset(0, -400), 1000);
+    await tester.pumpAndSettle();
+    final filter = find.text('In Progress', skipOffstage: false);
+    final bar = tester.getBottomLeft(find.byType(GoBack)).dy;
+    expect(tester.getTopLeft(filter).dy, lessThan(bar));
+
+    tester.renderObject(filter).showOnScreen();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(filter).dy, greaterThanOrEqualTo(bar));
+  }, variant: bothPhones);
 }

@@ -25,7 +25,8 @@ enum AppIcon {
   offline(Icons.cloud_off_outlined, CupertinoIcons.wifi_slash),
   late(Icons.warning_amber, CupertinoIcons.exclamationmark_triangle),
   assignment(Icons.assignment_outlined, CupertinoIcons.doc_text),
-  goOn(Icons.play_arrow_rounded, CupertinoIcons.play_fill);
+  goOn(Icons.play_arrow_rounded, CupertinoIcons.play_fill),
+  locked(Icons.lock_outline, CupertinoIcons.lock_fill);
 
   const AppIcon(this.material, this.cupertino);
 

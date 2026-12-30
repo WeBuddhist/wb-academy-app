@@ -41,7 +41,7 @@ What the Flutter app must do before it replaces the native apps. Launch needs ev
 | # | A learner can… | Today | Step | Android | iOS |
 |---|---|---|---|---|---|
 | L1 | See their current course first, with a button to start or resume it | Both | 2 | ☐ | ☐ |
-| L2 | See all their courses, filtered by in progress, completed or expired, with a lock on those that can't be opened | Both | 2 | ☐ | ☐ |
+| L2 | See all their courses, filtered by **In Progress**, **Completed** or **Ended**, with a lock on those that can't be opened | Both | 2 | ☐ | ☐ |
 | L3 | Pull down to refresh | Both | 2 | ☐ | ☐ |
 | L4 | See saved courses with no internet | Both | 2 | ☐ | ☐ |
 
@@ -149,6 +149,9 @@ What the Flutter app must do before it replaces the native apps. Launch needs ev
 | Video completion is sent once | iOS appears to send it twice |
 | A finished assignment isn't counted as past due | Both apps count it today, because the server lists it with the others |
 | No start date if the course staff gave none | The server then says 2030, and today's apps show that |
+| The filter "Expired" is called **Ended** | A course is in it because its end date has passed, and it can usually still be opened |
+| A course is only **Completed** with a certificate that the learner can open | The server also counts one that staff hold back or that says they didn't pass |
+| The page with all courses has no search button | On Android it searches the catalogue, which belongs to Discover |
 | The course card doesn't name the organization | Learners should see the **Partner**, which comes with Discover |
 
 ## Not in version 1

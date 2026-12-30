@@ -207,6 +207,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     accounts.holdsTokens!.complete();
     await waitUntil(tester, () => accounts.revoked.isNotEmpty);
+    await letRequestsFinish(tester);
 
     expect(accounts.revoked, ['refresh-1']);
     expect(home, findsNothing);

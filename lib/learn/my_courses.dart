@@ -1,5 +1,6 @@
 import '../core/course.dart';
 import '../core/server/read_json.dart';
+import 'progress.dart';
 
 /// Something the learner has to hand in, and hasn't yet.
 class Assignment {
@@ -13,8 +14,7 @@ class Assignment {
 class CurrentCourse {
   const CurrentCourse({
     required this.course,
-    required this.done,
-    required this.total,
+    required this.progress,
     required this.started,
     required this.lastUnit,
     required this._assignments,
@@ -25,18 +25,9 @@ class CurrentCourse {
     final course = Course.fromJson(json['course'], server: server);
     if (course == null) return null;
     final status = json['course_status'];
-    final (done, total) = switch (json['course_progress']) {
-      {
-        'assignments_completed': final int done,
-        'total_assignments_count': final int total,
-      } =>
-        (done, total),
-      _ => (0, 0),
-    };
     return CurrentCourse(
       course: course,
-      done: done,
-      total: total,
+      progress: Progress.fromJson(json['course_progress']),
       started: status is Map,
       lastUnit: status is Map
           ? textFrom(status['last_visited_unit_display_name'])
@@ -47,9 +38,8 @@ class CurrentCourse {
 
   final Course course;
 
-  /// How many of the [total] assignments the learner completed.
-  final int done;
-  final int total;
+  /// Null if the course has no assignments.
+  final Progress? progress;
 
   final bool started;
 
@@ -99,17 +89,28 @@ class CurrentCourse {
 }
 
 class MyCourses {
-  const MyCourses({required this.current, required this.others});
+  const MyCourses({
+    required this.current,
+    required this.others,
+    required this.count,
+  });
 
   /// Returns null if [json] isn't the server's list of courses.
   static MyCourses? fromJson(Object? json, {required Uri server}) {
-    if (json case {'enrollments': {'results': final List<Object?> joined}}) {
+    if (json case {
+      'enrollments': {
+        'results': final List<Object?> joined,
+        'count': final int others,
+      },
+    }) {
       return MyCourses(
         current: CurrentCourse.fromJson(json['primary'], server: server),
         others: [
           for (final one in joined)
             if (one is Map) ?Course.fromJson(one['course'], server: server),
         ],
+        // The server doesn't count the current one.
+        count: others + (json['primary'] == null ? 0 : 1),
       );
     }
     return null;
@@ -120,6 +121,9 @@ class MyCourses {
 
   /// The first few of the other courses.
   final List<Course> others;
+
+  /// How many courses the learner has in all.
+  final int count;
 
   bool get isEmpty => current == null && others.isEmpty;
 }

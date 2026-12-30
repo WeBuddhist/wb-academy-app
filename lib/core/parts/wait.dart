@@ -18,6 +18,34 @@ class Outline extends StatelessWidget {
   );
 }
 
+/// A line of text or a box in an [Outline].
+class OutlineBlock extends StatelessWidget {
+  const OutlineBlock({
+    required this.width,
+    required this.height,
+    this.corners = const BorderRadius.all(Radius.circular(6)),
+    super.key,
+  });
+
+  /// How much of the width there is, up to 1.
+  final double width;
+  final double height;
+  final BorderRadius corners;
+
+  @override
+  Widget build(BuildContext context) => FractionallySizedBox(
+    alignment: AlignmentDirectional.centerStart,
+    widthFactor: width,
+    child: Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceDim,
+        borderRadius: corners,
+      ),
+    ),
+  );
+}
+
 /// Turns in a button while the app is busy, in place of its text or icon.
 class Wait extends StatelessWidget {
   const Wait({this.size = 20, this.color, super.key});

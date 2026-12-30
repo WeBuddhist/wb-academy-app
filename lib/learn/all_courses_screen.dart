@@ -1,0 +1,193 @@
+import 'dart:math';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/course_dates.dart';
+import '../core/parts/filters.dart';
+import '../core/parts/next_page.dart';
+import '../core/parts/page_body.dart';
+import '../core/parts/wait.dart';
+import '../core/server/server_cubit.dart';
+import '../l10n/texts.dart';
+import 'all_courses_cubit.dart';
+import 'course_card.dart';
+import 'joined_course.dart';
+import 'learn_repository.dart';
+import 'no_courses.dart';
+import 'problem_card.dart';
+
+/// Every course that the learner joined.
+class AllCoursesScreen extends StatefulWidget {
+  const AllCoursesScreen({super.key});
+
+  static Route<void> route(LearnRepository repository) => MaterialPageRoute(
+    builder: (_) => BlocProvider(
+      create: (_) => AllCoursesCubit(repository)..open(),
+      child: const AllCoursesScreen(),
+    ),
+  );
+
+  @override
+  State<AllCoursesScreen> createState() => _AllCoursesScreenState();
+}
+
+class _AllCoursesScreenState extends State<AllCoursesScreen> {
+  var _filter = CourseFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
+    final ServerState(answer: courses, :busy, :problem) = context
+        .watch<AllCoursesCubit>()
+        .state;
+    final refresh = context.read<AllCoursesCubit>().refresh;
+    final texts = Texts.of(context);
+    final now = DateTime.now();
+    final shown = [
+      for (final joined in courses ?? const <JoinedCourse>[])
+        if (_filter.includes(joined, now)) joined,
+    ];
+    return NextPage(
+      from: texts.dashboardLearnTitle,
+      title: texts.dashboardLearnAllCourses,
+      onRefresh: refresh,
+      slivers: (sides) => [
+        SliverToBoxAdapter(
+          child: Filters(
+            sides: sides,
+            names: {
+              CourseFilter.all: texts.dashboardLearnCategoryAll,
+              CourseFilter.inProgress: texts.dashboardLearnCategoryInProgress,
+              CourseFilter.completed: texts.dashboardLearnCategoryCompleted,
+              CourseFilter.ended: texts.coreDateEnded,
+            },
+            chosen: _filter,
+            onChoose: (filter) => setState(() => _filter = filter),
+          ),
+        ),
+        if (problem != null)
+          PagePart(
+            sides: sides,
+            top: 12,
+            child: ProblemCard(problem, busy: busy, onTryAgain: refresh),
+          ),
+        if (courses == null && problem == null)
+          PagePart(sides: sides, top: 12, child: const _CardsOutline()),
+        if (shown.isNotEmpty)
+          SliverPadding(
+            padding: sides.copyWith(top: 12),
+            sliver: _Cards(shown),
+          ),
+        if (courses != null && shown.isEmpty)
+          NoCourses(
+            sides: sides,
+            message: switch (_filter) {
+              CourseFilter.inProgress =>
+                texts.dashboardLearnNoCoursesViewNoCoursesInProgress,
+              CourseFilter.completed =>
+                texts.dashboardLearnNoCoursesViewNoCompletedCourses,
+              CourseFilter.all ||
+              CourseFilter.ended => texts.dashboardLearnNoCoursesViewNoCourses,
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// The space between cards.
+const _between = 12.0;
+
+/// How many cards fit side by side in a [width]. Fewer in large text.
+int _cardsBeside(BuildContext context, double width) {
+  final least = MediaQuery.textScalerOf(context).scale(130);
+  return min(3, max(1, (width + _between) ~/ (least + _between)));
+}
+
+/// The cards of [courses], below and beside each other.
+class _Cards extends StatelessWidget {
+  const _Cards(this.courses);
+
+  final List<JoinedCourse> courses;
+
+  @override
+  Widget build(BuildContext context) => SliverLayoutBuilder(
+    builder: (context, space) {
+      final beside = _cardsBeside(context, space.crossAxisExtent);
+      return SliverList.separated(
+        itemCount: (courses.length / beside).ceil(),
+        separatorBuilder: (_, _) => const SizedBox(height: _between),
+        itemBuilder: (context, row) => IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: _between,
+            children: [
+              for (var i = row * beside; i < (row + 1) * beside; i++)
+                Expanded(
+                  child: i < courses.length
+                      ? _card(context, courses[i])
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  static Widget _card(BuildContext context, JoinedCourse joined) => CourseCard(
+    joined.course,
+    key: ValueKey(joined.course.id),
+    from: Texts.of(context).dashboardLearnAllCourses,
+    dates: courseDates(context, joined.course),
+    progress: joined.progress,
+  );
+}
+
+/// Where the first cards will be, while the app waits for the courses.
+class _CardsOutline extends StatelessWidget {
+  const _CardsOutline();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceDim;
+    final card = Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: ColoredBox(color: color),
+          ),
+          for (final width in [0.8, 0.5])
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: OutlineBlock(width: width, height: 14),
+            ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    );
+    return Outline(
+      child: LayoutBuilder(
+        builder: (context, space) => Column(
+          spacing: _between,
+          children: [
+            for (var row = 0; row < 2; row++)
+              Row(
+                spacing: _between,
+                children: [
+                  for (
+                    var i = 0;
+                    i < _cardsBeside(context, space.maxWidth);
+                    i++
+                  )
+                    Expanded(child: card),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

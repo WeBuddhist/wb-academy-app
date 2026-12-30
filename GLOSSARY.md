@@ -20,6 +20,20 @@ _Avoid_: Org (in anything a learner reads), partner code
 Google or Apple, when a learner uses their account there to sign in here. It has nothing to do with who offers a course, which is the **Partner**.
 _Avoid_: Social login, SSO
 
+### Where a learner stands in a course
+
+**In Progress**:
+The course has started and not ended, and the learner has no certificate for it.
+_Avoid_: Active, current
+
+**Completed**:
+The learner has a certificate for the course that they can open, whether or not the course has ended. Finishing every assignment is not enough.
+_Avoid_: Finished, passed
+
+**Ended**:
+The course's end date has passed, and the learner has no such certificate. The course can usually still be opened.
+_Avoid_: Expired, closed, archived
+
 ### When things happen
 
 **Session**:

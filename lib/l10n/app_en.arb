@@ -137,6 +137,10 @@
       }
     }
   },
+  "coreDateEnded": "Ended",
+  "@coreDateEnded": {
+    "description": "Shows only the courses that are over."
+  },
   "coreErrorInvalidCredentials": "Wrong email, username or password",
   "@coreErrorInvalidCredentials": {
     "description": "Shown when the server doesn't know this learner with this password"
@@ -162,14 +166,35 @@
       }
     }
   },
+  "courseCourseContainerProgressLocked": "Locked",
+  "@courseCourseContainerProgressLocked": {
+    "description": "Read aloud by screen readers for a course that can't be opened."
+  },
   "courseCourseDueToday": "Due Today",
   "courseCourseDueTomorrow": "Due Tomorrow",
+  "courseErrorCourseAccessUnavailable": "You don't currently have access to this course.",
+  "courseOutlineCourseHasntStarted": "This course hasn't started yet.",
   "dashboardEmptySubtitle": "You are not enrolled in any courses yet.",
   "dashboardHeaderCourses": "Courses",
   "@dashboardHeaderCourses": {
     "description": "The title above the learner's other courses."
   },
+  "dashboardLearnAllCourses": "All Courses",
+  "dashboardLearnCategoryAll": "All",
+  "@dashboardLearnCategoryAll": {
+    "description": "Shows all the courses, whether or not they have begun or ended."
+  },
+  "dashboardLearnCategoryCompleted": "Completed",
+  "@dashboardLearnCategoryCompleted": {
+    "description": "Shows only the courses that the learner has a certificate for."
+  },
+  "dashboardLearnCategoryInProgress": "In Progress",
+  "@dashboardLearnCategoryInProgress": {
+    "description": "Shows only the courses that are going on now."
+  },
+  "dashboardLearnNoCoursesViewNoCompletedCourses": "No Completed Courses",
   "dashboardLearnNoCoursesViewNoCourses": "No Courses",
+  "dashboardLearnNoCoursesViewNoCoursesInProgress": "No Courses in Progress",
   "dashboardLearnPrimaryCardFutureAssignments": "{count} Assignments Due {date}",
   "@dashboardLearnPrimaryCardFutureAssignments": {
     "description": "Says how many assignments are due on the same day.",
@@ -190,6 +215,15 @@
   "dashboardLearnTitle": "Learn",
   "@dashboardLearnTitle": {
     "description": "The title of the page with the learner's courses."
+  },
+  "dashboardLearnViewAllCourses": "View All Courses ({count})",
+  "@dashboardLearnViewAllCourses": {
+    "description": "Leads to a page with all the learner's courses.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "dashboardPastDueAssignmentsCount": "{count, plural, one{{count} Past Due Assignment} other{{count} Past Due Assignments}}",
   "@dashboardPastDueAssignmentsCount": {

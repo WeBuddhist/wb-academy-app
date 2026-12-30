@@ -1,34 +1,67 @@
 import 'dart:math';
 
-import 'package:flutter/widgets.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'look.dart';
 import 'page_behind_bar.dart';
 
 /// What scrolls on a page: what [slivers] makes with the space to leave on both
 /// sides, and some space at the end.
 class PageBody extends StatelessWidget {
-  const PageBody({required this.slivers, this.top, this.physics, super.key});
+  const PageBody({
+    required this.slivers,
+    this.bar,
+    this.top = 0,
+    this.onRefresh,
+    super.key,
+  });
 
   final List<Widget> Function(EdgeInsets sides) slivers;
 
-  /// The space above, besides what a bar over the page covers. Null if the first
-  /// of the [slivers] leaves that space by itself, as Cupertino's large bar does.
-  final double? top;
-  final ScrollPhysics? physics;
+  /// Makes a bar that is a part of the page, as Cupertino's large one. It leaves
+  /// the space above by itself.
+  final Widget Function(EdgeInsets sides)? bar;
+
+  /// The space above if there is no [bar], besides what a bar over the page
+  /// covers.
+  final double top;
+
+  /// What happens when the learner pulls the page down, if anything.
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, screen) {
       final edges = MediaQuery.paddingOf(context);
-      return PageBehindBar(
-        physics: physics,
+      final sides = _sides(screen.maxWidth, edges);
+      final bar = this.bar?.call(sides);
+      final refresh = onRefresh;
+      final cupertino = usesCupertino(context);
+      final pull = cupertino && refresh != null
+          ? CupertinoSliverRefreshControl(onRefresh: refresh)
+          : null;
+      final page = PageBehindBar(
+        above: bar == null ? edges.top : 0,
+        // Can be pulled down even if everything fits.
+        physics: refresh == null ? null : const AlwaysScrollableScrollPhysics(),
         slivers: [
-          if (top case final top?)
-            SliverPadding(padding: EdgeInsets.only(top: edges.top + top)),
-          ...slivers(_sides(screen.maxWidth, edges)),
+          if (bar != null) ...[
+            bar,
+            ?pull,
+          ] else
+            SliverPadding(
+              padding: EdgeInsets.only(top: edges.top + top),
+              // After the space, it couldn't tell that the page is pulled down.
+              sliver: pull,
+            ),
+          ...slivers(sides),
           SliverPadding(padding: EdgeInsets.only(top: 24 + edges.bottom)),
         ],
       );
+      return cupertino || refresh == null
+          ? page
+          : RefreshIndicator(onRefresh: refresh, child: page);
     },
   );
 

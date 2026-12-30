@@ -14,6 +14,7 @@ class NextPage extends StatelessWidget {
     required this.from,
     required this.slivers,
     this.title,
+    this.onRefresh,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class NextPage extends StatelessWidget {
   /// In the bar, if the page doesn't say itself what it is.
   final String? title;
   final List<Widget> Function(EdgeInsets sides) slivers;
+
+  /// What happens when the learner pulls the page down, if anything.
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +42,11 @@ class NextPage extends StatelessWidget {
             null => null,
           },
         ),
-        body: SafeArea(child: PageBody(top: 0, slivers: slivers)),
+        // The page goes on behind the phone's own line at the bottom.
+        body: SafeArea(
+          bottom: false,
+          child: PageBody(onRefresh: onRefresh, slivers: slivers),
+        ),
       );
     }
     final style = CupertinoTheme.of(context).textTheme.navTitleTextStyle;
@@ -54,7 +62,11 @@ class NextPage extends StatelessWidget {
         transitionBetweenRoutes: false,
       ),
       // The page goes on behind the bar, which shows it a little.
-      child: PageBody(top: 8, slivers: slivers),
+      child: DefaultTextStyle(
+        // Android's page gives texts a style by itself.
+        style: Theme.of(context).textTheme.bodyMedium!,
+        child: PageBody(top: 8, onRefresh: onRefresh, slivers: slivers),
+      ),
     );
   }
 }

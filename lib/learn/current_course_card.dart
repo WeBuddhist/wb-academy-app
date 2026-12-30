@@ -1,8 +1,8 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/brand.dart';
 import '../core/course.dart';
+import '../core/course_dates.dart';
 import '../core/motion.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/buttons.dart';
@@ -12,8 +12,11 @@ import '../core/parts/wait.dart';
 import '../core/pictures/course_picture.dart';
 import '../core/theme.dart';
 import '../course/course_screen.dart';
+import '../course/why_locked.dart';
 import '../l10n/texts.dart';
 import 'my_courses.dart';
+import 'progress.dart';
+import 'progress_bar.dart';
 
 /// The course the learner is busy with: how far they are, what is due, and a
 /// button to go on.
@@ -26,13 +29,17 @@ class CurrentCourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final now = DateTime.now();
-    void open() =>
-        Navigator.of(context).push(CourseScreen.route(current.course));
+    void open() => Navigator.of(
+      context,
+    ).push(CourseScreen.route(current.course, from: texts.dashboardLearnTitle));
     return GivesWay(
       builder: (onPress) => _Layout(
         picture: CoursePicture.whole(current.course),
         name: _Name(current.course),
-        progress: current.total > 0 ? _Progress(current) : null,
+        progress: switch (current.progress) {
+          final progress? => _Progress(progress),
+          null => null,
+        },
         whatToDo: [
           if (current.lateAt(now) case final late when late.isNotEmpty)
             _Due(
@@ -50,12 +57,15 @@ class CurrentCourseCard extends StatelessWidget {
                   ? _when(context, next.single.due, now)
                   : texts.dashboardLearnPrimaryCardFutureAssignments(
                       next.length,
-                      _day(context, next.first.due),
+                      dayInWords(context, next.first.due),
                     ),
               onTap: open,
             ),
         ],
-        goOn: _GoOn(current, onPressed: open),
+        goOn: switch (current.course.lockAt(now)) {
+          final lock? => WhyLocked(lock),
+          null => _GoOn(current, onPressed: open),
+        },
         onTap: open,
         onPress: onPress,
       ),
@@ -70,17 +80,8 @@ class CurrentCourseOutline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.surfaceDim;
-    Widget line(double width, double height) => FractionallySizedBox(
-      alignment: AlignmentDirectional.centerStart,
-      widthFactor: width,
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: const BorderRadius.all(Radius.circular(6)),
-        ),
-      ),
-    );
+    Widget line(double width, double height) =>
+        OutlineBlock(width: width, height: height);
     return Outline(
       child: _Layout(
         picture: AspectRatio(
@@ -219,7 +220,7 @@ class _Name extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final dates = _dates(context, course);
+    final dates = courseDates(context, course);
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -242,29 +243,20 @@ class _Name extends StatelessWidget {
 
 /// How many of the assignments are done.
 class _Progress extends StatelessWidget {
-  const _Progress(this.current);
+  const _Progress(this.progress);
 
-  final CurrentCourse current;
+  final Progress progress;
 
   @override
   Widget build(BuildContext context) {
-    final CurrentCourse(:done, :total) = current;
+    final Progress(:done, :total) = progress;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          // The text below says the same.
-          ExcludeSemantics(
-            // Moves when the learner has done more.
-            child: TweenAnimationBuilder(
-              tween: Tween(end: done / total),
-              duration: motion(context, const Duration(milliseconds: 600)),
-              curve: Curves.easeOutCubic,
-              builder: (_, done, _) => LinearProgressIndicator(value: done),
-            ),
-          ),
+          ProgressBar(progress),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
@@ -378,24 +370,6 @@ class _Due extends StatelessWidget {
   }
 }
 
-/// When [course] ends or, if it has no end or is still to begin, when it starts.
-/// Null if nobody has said.
-String? _dates(BuildContext context, Course course) {
-  final texts = Texts.of(context);
-  final now = DateTime.now();
-  final Course(:starts, :startsInWords, :ends) = course;
-  final isToBegin = starts != null && starts.isAfter(now);
-  if (ends != null && !isToBegin) {
-    final label = ends.isAfter(now)
-        ? texts.coreDateCourseEnds
-        : texts.coreDateCourseEnded;
-    return '$label ${_day(context, ends)}';
-  }
-  if (starts == null) return null;
-  return '${texts.coreDateCourseStarts} '
-      '${startsInWords ?? _day(context, starts)}';
-}
-
 /// How long there is from [now] until [due], in days as on a calendar.
 String _when(BuildContext context, DateTime due, DateTime now) {
   final texts = Texts.of(context);
@@ -408,9 +382,6 @@ String _when(BuildContext context, DateTime due, DateTime now) {
   return switch (days) {
     0 => texts.courseCourseDueToday,
     1 => texts.courseCourseDueTomorrow,
-    _ => texts.coreDateDueInLeft(days, _day(context, due)),
+    _ => texts.coreDateDueInLeft(days, dayInWords(context, due)),
   };
 }
-
-String _day(BuildContext context, DateTime date) =>
-    DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(date);

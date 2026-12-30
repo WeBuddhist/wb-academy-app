@@ -65,6 +65,7 @@ void main() {
           it is SnackBar ||
           it is CircularProgressIndicator ||
           it is RefreshIndicator ||
+          it is RawChip ||
           (it is InkResponse && !hasCourses),
       description: 'parts from Android',
     );
@@ -94,6 +95,14 @@ void main() {
     await waitForLearn(tester);
     expect(find.text('Homework'), findsOneWidget);
     expect(find.byType(CupertinoListTile), findsOneWidget);
+    expectNothingFromAndroid(hasCourses: true);
+  }, variant: onIPhone);
+
+  testWidgets('nor has the page with all courses', (tester) async {
+    await signInOnTallScreen(tester);
+    await waitForLearn(tester);
+    await goToAllCourses(tester);
+    expect(find.text('In Progress'), findsOneWidget);
     expectNothingFromAndroid(hasCourses: true);
   }, variant: onIPhone);
 
@@ -235,7 +244,7 @@ void main() {
       r'|AlertDialog|showDialog|showModalBottomSheet|SnackBar|RefreshIndicator'
       r'|CircularProgressIndicator|ListTile|CheckboxListTile|TextField'
       r'|InputDecorat\w+|FilledButton|OutlinedButton|TextButton|IconButton'
-      r'|showLicensePage)\b',
+      r'|\w+Chip|showLicensePage)\b',
     );
     final wrong = [
       for (final file in Directory('lib').listSync(recursive: true))

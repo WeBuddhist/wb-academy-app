@@ -57,7 +57,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 ### My courses
 
 28. As a learner, I want my current course first, with a button to start or resume it, so that I can carry on quickly. (L1)
-29. As a learner, I want all my courses filtered by in progress, completed or expired, so that I can find an older one. (L2)
+29. As a learner, I want all my courses filtered by **In Progress**, **Completed** or **Ended**, so that I can find an older one. (L2)
 30. As a learner, I want to pull down to refresh, so that I see the latest. (L3)
 31. As a learner without internet, I want to see my saved courses, so that I can still reach my downloads. (L4)
 32. As a learner with no courses yet, I want to be pointed to the catalogue, so that I know how to begin. (L2)
@@ -226,6 +226,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 
 - One SQLite database, through Drift, holds courses, course structure, dates, progress, downloads, video positions and unsent work.
 - The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows. An answer the app can't read doesn't replace the one it has. The Learn tab also asks again each time the learner comes back to the app.
+- The page with all courses gets every course and filters them on the phone, so a filter works at once and without internet. It asks for them without progress first, because working that out takes the server longer. Then it asks for the progress, ten courses at a time, and each card shows its own as it comes.
 - Pictures of courses are in the phone's cache folder. A picture older than a week still shows at once, while the app asks for it again.
 - Logging out deletes the answers and the pictures, and so does the next sign-in. An answer or picture that arrives after logging out is thrown away. If the database is damaged, the app does without it until the learner logs out or signs in, which begins a new one.
 - The design leaves room for offline text and problem lessons, so adding them needs no restructuring.

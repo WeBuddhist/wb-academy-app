@@ -9,7 +9,7 @@ import 'package:wb_academy/l10n/texts.dart';
 import 'auth/sign_in_steps.dart';
 import 'both_phones.dart';
 import 'fake_accounts.dart';
-import 'fake_courses.dart' show currentCourse;
+import 'fake_courses.dart';
 import 'fake_google.dart';
 import 'fake_lms.dart';
 import 'open_app.dart';
@@ -31,6 +31,7 @@ void testEveryScreen(
     final lms = await FakeLms.start();
     accounts = FakeAccounts();
     _giveAssignments(accounts);
+    accounts.courses.others.add(_toBegin);
     lms.answer = accounts.answer;
     FakeGoogle.install().picks = (email: 'pema@example.org', name: 'Pema');
   });
@@ -55,6 +56,11 @@ void testEveryScreen(
   }
 }
 
+/// A course that can't be opened yet.
+final _toBegin = FakeCourses.toBegin(
+  'སློབ་ཚན་གསར་པ། བསྒྲུབས་རྒྱུད་སྒྲུབ་བརྒྱུད།',
+);
+
 /// Gives the current course assignments: one is next, and two are late.
 void _giveAssignments(FakeAccounts accounts) {
   Map<String, Object?> due(String name, int days) => {
@@ -70,6 +76,18 @@ void _giveAssignments(FakeAccounts accounts) {
   };
 }
 
+/// No text has the red letters with yellow lines that Flutter gives to one that
+/// nobody gave a style. It happens on pages of an iPhone's own kind.
+void _expectStyled(WidgetTester tester) => expect(
+  [
+    for (final text in tester.widgetList<RichText>(find.byType(RichText)))
+      if (text.text.style?.decorationStyle == TextDecorationStyle.double)
+        text.text.toPlainText(),
+  ],
+  isEmpty,
+  reason: 'These texts have no style',
+);
+
 Future<void> _walk(
   WidgetTester tester,
   Texts texts,
@@ -79,6 +97,7 @@ Future<void> _walk(
   Future<void> check() async {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    _expectStyled(tester);
     await checkScreen(tester);
   }
 
@@ -169,6 +188,34 @@ Future<void> _walk(
     scrollable: find.byType(Scrollable).first,
   );
   await check();
+
+  // All the courses, one that can't be opened, and a filter without any.
+  final all = find.text(
+    texts.dashboardLearnViewAllCourses(5),
+    skipOffstage: false,
+  );
+  await tester.ensureVisible(all);
+  await tester.pumpAndSettle();
+  await tester.tap(all);
+  await letRequestsFinish(tester);
+  await check();
+  final locked = find.text((_toBegin['course']! as Map)['name'] as String);
+  await tester.scrollUntilVisible(
+    locked,
+    300,
+    scrollable: find.byType(Scrollable).hitTestable().first,
+  );
+  await tap(locked);
+  expect(find.text(texts.courseOutlineCourseHasntStarted), findsOneWidget);
+  await tap(find.byType(GoBack));
+  await tap(
+    find.text(texts.dashboardLearnCategoryCompleted, skipOffstage: false),
+  );
+  expect(
+    find.text(texts.dashboardLearnNoCoursesViewNoCompletedCourses),
+    findsOneWidget,
+  );
+  await tap(find.byType(GoBack));
 
   // The server has trouble.
   accounts.courses.trouble = 500;

@@ -91,17 +91,10 @@ class _FormOutline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.surfaceDim;
-    Widget block(double width, double height) => FractionallySizedBox(
-      alignment: AlignmentDirectional.centerStart,
-      widthFactor: width,
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: Brand.controlCorners,
-        ),
-      ),
+    Widget block(double width, double height) => OutlineBlock(
+      width: width,
+      height: height,
+      corners: Brand.controlCorners,
     );
     return Outline(
       child: Column(

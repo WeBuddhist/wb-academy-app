@@ -122,14 +122,16 @@ class _WbAcademyAppState extends State<WbAcademyApp>
         builder: (_, state) => switch (state) {
           AuthOpening() => const Scaffold(),
           SignedOut() => const WelcomeScreen(),
-          SignedIn(:final learner) => BlocProvider(
-            create: (context) => LearnCubit(
-              LearnRepository(
-                context.read<ServerClient>(),
-                username: learner.username,
-              ),
-            )..open(),
-            child: HomeScreen(learner: learner),
+          SignedIn(:final learner) => RepositoryProvider(
+            create: (context) => LearnRepository(
+              context.read<ServerClient>(),
+              username: learner.username,
+            ),
+            child: BlocProvider(
+              create: (context) =>
+                  LearnCubit(context.read<LearnRepository>())..open(),
+              child: HomeScreen(learner: learner),
+            ),
           ),
         },
       ),
