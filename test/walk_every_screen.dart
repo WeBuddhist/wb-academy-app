@@ -155,11 +155,8 @@ Future<void> _walk(
   await waitFor(tester, texts.coreErrorInvalidCredentials);
   await check();
 
-  await tester.enterText(find.byType(TextBox).last, 'correct horse');
-  await tester.ensureVisible(find.byType(MainButton));
-  await tester.tap(find.byType(MainButton));
-  await waitUntil(tester, () => home.evaluate().isNotEmpty);
-  await letRequestsFinish(tester);
+  await signIn(tester);
+  await waitForLearn(tester);
   await check();
 
   // The current course and the others.

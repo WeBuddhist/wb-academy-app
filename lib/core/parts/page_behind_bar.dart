@@ -1,13 +1,14 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A page that goes on behind the bar with the tabs.
+/// A page that goes on behind what is at the bottom of the screen: the bar with
+/// the tabs, or an iPhone's own line.
 ///
 /// To what someone moves with a keyboard or a screen reader, the page scrolls by
 /// itself. Flutter then takes the edge of the screen for the end of the page, and
 /// would stop with it behind the bar. Here it stops above.
-class PageBehindTabs extends CustomScrollView {
-  const PageBehindTabs({super.physics, super.slivers, super.key});
+class PageBehindBar extends CustomScrollView {
+  const PageBehindBar({super.physics, super.slivers, super.key});
 
   @override
   Widget buildViewport(

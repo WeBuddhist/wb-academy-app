@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
 import '../core/brand.dart';
+import '../core/logo.dart';
 import '../core/motion.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/boxes.dart';
@@ -52,11 +53,7 @@ class FormCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Image.asset(
-                  'assets/images/logo.png',
-                  height: 72,
-                  excludeFromSemantics: true,
-                ),
+                const Logo(height: 72),
                 const SizedBox(height: 24),
                 Heading(
                   child: isNews

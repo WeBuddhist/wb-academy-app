@@ -5,7 +5,7 @@ import 'bar_text.dart';
 import 'buttons.dart';
 import 'heading.dart';
 import 'look.dart';
-import 'page_sides.dart';
+import 'page_body.dart';
 
 /// The layout of a page that a tab leads to: a bar that leads back to [from],
 /// and below it what [slivers] makes with the space to leave on both sides.
@@ -38,7 +38,7 @@ class NextPage extends StatelessWidget {
             null => null,
           },
         ),
-        body: SafeArea(child: _Slivers(slivers)),
+        body: SafeArea(child: PageBody(top: 0, slivers: slivers)),
       );
     }
     final style = CupertinoTheme.of(context).textTheme.navTitleTextStyle;
@@ -54,30 +54,7 @@ class NextPage extends StatelessWidget {
         transitionBetweenRoutes: false,
       ),
       // The page goes on behind the bar, which shows it a little.
-      child: _Slivers(slivers, top: 8),
+      child: PageBody(top: 8, slivers: slivers),
     );
   }
-}
-
-class _Slivers extends StatelessWidget {
-  const _Slivers(this.slivers, {this.top = 0});
-
-  final List<Widget> Function(EdgeInsets sides) slivers;
-
-  /// The space between the bar and the page.
-  final double top;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, screen) {
-      final edges = MediaQuery.paddingOf(context);
-      return CustomScrollView(
-        slivers: [
-          SliverPadding(padding: EdgeInsets.only(top: edges.top + top)),
-          ...slivers(pageSides(screen.maxWidth, edges)),
-          SliverPadding(padding: EdgeInsets.only(top: 24 + edges.bottom)),
-        ],
-      );
-    },
-  );
 }

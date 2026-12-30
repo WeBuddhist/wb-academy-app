@@ -8,6 +8,7 @@ import 'cupertino_rows.dart';
 import 'heading.dart';
 import 'look.dart';
 import 'next_page.dart';
+import 'page_body.dart';
 import 'wait.dart';
 
 /// Shows the licences of everything the app is made with. [from] is the name of
@@ -105,14 +106,13 @@ class _LicencesPageState extends State<_LicencesPage> {
               ),
             )
           else
-            SliverPadding(
-              padding: sides.copyWith(top: 8),
-              sliver: SliverToBoxAdapter(
-                child: Outline(
-                  child: SizedBox(
-                    height: 480,
-                    child: DecoratedBox(decoration: card),
-                  ),
+            PagePart(
+              sides: sides,
+              top: 8,
+              child: Outline(
+                child: SizedBox(
+                  height: 480,
+                  child: DecoratedBox(decoration: card),
                 ),
               ),
             ),
@@ -144,11 +144,10 @@ class _LicencePage extends StatelessWidget {
     return NextPage(
       from: from,
       slivers: (sides) => [
-        SliverPadding(
-          padding: sides.copyWith(bottom: 8),
-          sliver: SliverToBoxAdapter(
-            child: Heading(child: Text(name, style: text.headlineSmall)),
-          ),
+        PagePart(
+          sides: sides,
+          bottom: 8,
+          child: Heading(child: Text(name, style: text.headlineSmall)),
         ),
         SliverPadding(
           padding: sides,

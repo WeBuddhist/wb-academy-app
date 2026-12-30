@@ -8,7 +8,6 @@ import '../fake_accounts.dart';
 import '../fake_courses.dart' show currentCourse;
 import '../fake_lms.dart';
 import '../open_app.dart';
-import '../wait_for.dart';
 
 void main() {
   setUp(() async {
@@ -21,8 +20,7 @@ void main() {
   ) async {
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitUntil(tester, () => home.evaluate().isNotEmpty);
-    await letRequestsFinish(tester);
+    await waitForLearn(tester);
 
     // The tab, and the title of its page.
     expect(find.text('Learn'), findsNWidgets(2));
@@ -46,9 +44,7 @@ void main() {
   ) async {
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitUntil(tester, () => home.evaluate().isNotEmpty);
-    await letRequestsFinish(tester);
-    await tester.pumpAndSettle();
+    await waitForLearn(tester);
     final course = find.text(currentCourse);
     final place = tester.getTopLeft(course);
     await tester.drag(
@@ -69,9 +65,7 @@ void main() {
     addTearDown(tester.view.reset);
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitForHome(tester);
-    await tester.tap(tabs.first);
-    await tester.pumpAndSettle();
+    await waitForLearn(tester);
     await tester.drag(find.bySubtype<CustomScrollView>(), const Offset(0, -80));
     await tester.pumpAndSettle();
     final place = tester.getTopLeft(find.text(currentCourse));
@@ -94,9 +88,7 @@ void main() {
     addTearDown(tester.view.reset);
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitForHome(tester);
-    await tester.tap(tabs.first);
-    await tester.pumpAndSettle();
+    await waitForLearn(tester);
   }
 
   testWidgets('the bar floats, and the page beside it can be touched', (

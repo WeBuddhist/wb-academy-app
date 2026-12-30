@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../auth/auth_cubit.dart';
 import '../auth/auth_repository.dart';
 import '../core/brand.dart';
+import '../core/logo.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/ask.dart';
 import '../core/parts/licences_page.dart';
+import '../core/parts/page_body.dart';
 import '../core/parts/row_group.dart';
 import '../core/parts/tab_page.dart';
 import '../core/settings/choose_language.dart';
@@ -40,52 +42,50 @@ class ProfileScreen extends StatelessWidget {
     return TabPage(
       title: texts.coreMainscreenProfile,
       slivers: (sides) => [
-        SliverPadding(
-          padding: sides.copyWith(top: 16),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              children: [
-                _Who(learner),
-                const SizedBox(height: 16),
-                RowGroup(
-                  rows: [
-                    GroupRow(
-                      icon: AppIcon.language,
-                      title: texts.profileSettingsLanguageTitle,
-                      value: languageName(context, preferences.language),
-                      onTap: () => chooseLanguage(context),
+        PagePart(
+          sides: sides,
+          top: 16,
+          child: Column(
+            children: [
+              _Who(learner),
+              const SizedBox(height: 16),
+              RowGroup(
+                rows: [
+                  GroupRow(
+                    icon: AppIcon.language,
+                    title: texts.profileSettingsLanguageTitle,
+                    value: languageName(context, preferences.language),
+                    onTap: () => chooseLanguage(context),
+                  ),
+                  GroupRow(
+                    icon: AppIcon.theme,
+                    title: texts.profileSettingsThemeTitle,
+                    value: Text(themeName(preferences.theme, texts)),
+                    onTap: () => chooseTheme(context),
+                  ),
+                  GroupRow(
+                    icon: AppIcon.about,
+                    title: MaterialLocalizations.of(context).licensesPageTitle,
+                    onTap: () => showLicences(
+                      context,
+                      from: texts.coreMainscreenProfile,
                     ),
-                    GroupRow(
-                      icon: AppIcon.theme,
-                      title: texts.profileSettingsThemeTitle,
-                      value: Text(themeName(preferences.theme, texts)),
-                      onTap: () => chooseTheme(context),
-                    ),
-                    GroupRow(
-                      icon: AppIcon.about,
-                      title: MaterialLocalizations.of(context)
-                          .licensesPageTitle,
-                      onTap: () => showLicences(
-                        context,
-                        from: texts.coreMainscreenProfile,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                RowGroup(
-                  rows: [
-                    GroupRow(
-                      icon: AppIcon.logOut,
-                      title: texts.coreAlertLogout,
-                      leadsOn: false,
-                      risky: true,
-                      onTap: () => _logOut(context),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              RowGroup(
+                rows: [
+                  GroupRow(
+                    icon: AppIcon.logOut,
+                    title: texts.coreAlertLogout,
+                    leadsOn: false,
+                    risky: true,
+                    onTap: () => _logOut(context),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ],
@@ -176,13 +176,7 @@ class _Banner extends StatelessWidget {
           end: -32,
           top: -24,
           width: 200,
-          child: Opacity(
-            opacity: 0.22,
-            child: Image(
-              image: AssetImage('assets/images/logo.png'),
-              excludeFromSemantics: true,
-            ),
-          ),
+          child: Logo.faint(0.22),
         ),
       ],
     ),

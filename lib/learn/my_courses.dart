@@ -1,48 +1,5 @@
-/// A course the learner joined.
-class Course {
-  const Course({
-    required this.id,
-    required this.name,
-    required this.picture,
-    required this.starts,
-    required this.startsInWords,
-    required this.ends,
-  });
-
-  /// Returns null if [json] isn't a course that the app can show. [server] is
-  /// where it comes from.
-  static Course? fromJson(Object? json, {required Uri server}) {
-    if (json case {'id': final String id, 'name': final String name}) {
-      final picture = _text(json['course_image']);
-      return Course(
-        id: id,
-        name: name.trim(),
-        picture: picture == null || Uri.tryParse(picture) == null
-            ? null
-            : server.resolve(picture),
-        // Without a start, the server still sends one, far in the future.
-        starts: json['start_type'] == 'empty' ? null : _date(json['start']),
-        startsInWords: json['start_type'] == 'string'
-            ? _text(json['start_display'])
-            : null,
-        ends: _date(json['end']),
-      );
-    }
-    return null;
-  }
-
-  final String id;
-  final String name;
-  final Uri? picture;
-
-  /// Null if staff haven't said when.
-  final DateTime? starts;
-
-  /// What staff want to say instead of the date, such as "Spring". [starts] can
-  /// then be far in the future too.
-  final String? startsInWords;
-  final DateTime? ends;
-}
+import '../core/course.dart';
+import '../core/server/read_json.dart';
 
 /// Something the learner has to hand in, and hasn't yet.
 class Assignment {
@@ -82,7 +39,7 @@ class CurrentCourse {
       total: total,
       started: status is Map,
       lastUnit: status is Map
-          ? _text(status['last_visited_unit_display_name'])
+          ? textFrom(status['last_visited_unit_display_name'])
           : null,
       assignments: _unfinished(json['course_assignments']),
     );
@@ -136,7 +93,7 @@ class CurrentCourse {
               'date': final String date,
               'complete': != true,
             })
-              if (_date(date) case final due?)
+              if (dateFrom(date) case final due?)
                 Assignment(name: name.trim(), due: due),
   ];
 }
@@ -166,9 +123,3 @@ class MyCourses {
 
   bool get isEmpty => current == null && others.isEmpty;
 }
-
-DateTime? _date(Object? json) =>
-    json is String ? DateTime.tryParse(json)?.toLocal() : null;
-
-String? _text(Object? json) =>
-    json is String && json.trim().isNotEmpty ? json.trim() : null;

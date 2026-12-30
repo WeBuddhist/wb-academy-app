@@ -113,7 +113,7 @@ void main() {
   ) async {
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
     expect(accounts.languages.map((asked) => asked.$2).toSet(), {'en'});
     accounts.languages.clear();
 

@@ -35,7 +35,7 @@ void main() {
   Future<void> openSignedIn(WidgetTester tester) async {
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
   }
 
   Future<void> reopen(WidgetTester tester) => openApp(tester, 'staging');
@@ -46,7 +46,7 @@ void main() {
     await openSignedIn(tester);
     await reopen(tester);
 
-    await waitForHome(tester);
+    await openProfile(tester);
     expect(accounts.tokenRequests, hasLength(1));
     expect(accounts.visits, 2);
   });
@@ -56,7 +56,7 @@ void main() {
     lms.online = false;
     await reopen(tester);
 
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   testWidgets('an expired sign-in is renewed unnoticed, again and again', (
@@ -66,7 +66,7 @@ void main() {
     for (var visit = 2; visit <= 3; visit++) {
       accounts.expireToken();
       await reopen(tester);
-      await waitForHome(tester);
+      await openProfile(tester);
       expect(accounts.visits, visit);
       expect(accounts.courses.asked, visit);
     }
@@ -105,7 +105,7 @@ void main() {
 
     await signIn(tester);
 
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   for (final (status, body) in [
@@ -122,13 +122,13 @@ void main() {
         ..expireToken()
         ..tokenAnswer = (status: status, body: body);
       await reopen(tester);
-      await waitForHome(tester);
+      await openProfile(tester);
       expect(accounts.tokenRequests.length, oneRenewalPerRequest);
       expect(find.text(tashi), findsOneWidget);
 
       accounts.tokenAnswer = null;
       await reopen(tester);
-      await waitForHome(tester);
+      await openProfile(tester);
       expect(accounts.visits, 2);
     });
   }
@@ -139,7 +139,7 @@ void main() {
     await openSignedIn(tester);
     accounts.allowsLearner = false;
     await reopen(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
     expect(accounts.tokenRequests.length, oneRenewalPerRequest);
   });
 
@@ -228,7 +228,7 @@ void main() {
       ..expireToken()
       ..holdsTokens = Completer();
     await reopen(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
     expect(accounts.tokenRequests, hasLength(2));
 
     await logOut(tester);

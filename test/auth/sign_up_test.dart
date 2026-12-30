@@ -84,8 +84,7 @@ void main() {
     await fillIn(tester);
     await send(tester);
 
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
     // Questions without an answer are left out.
     expect(accounts.signUps.single, {
       'name': 'Pema Lhamo',
@@ -157,8 +156,7 @@ void main() {
 
     await fillIn(tester);
     await send(tester);
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
   });
 
   testWidgets('a mistake is gone once the visitor corrects it', (tester) async {
@@ -242,8 +240,7 @@ void main() {
     await tap(tester, 'Hide optional fields');
     expect(find.text('Gender'), findsNothing);
     await send(tester);
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
     final sent = accounts.signUps.single;
     expect(sent['gender'], 'f');
     expect(sent['mailing_address'], 'Dharamshala');
@@ -295,8 +292,7 @@ void main() {
     );
     await send(tester);
 
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
   });
 
   testWidgets('the form is the one the server describes', (tester) async {
@@ -349,8 +345,7 @@ void main() {
     await tester.enterText(field('Password'), 'quiet mountain');
     await send(tester);
 
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
     final sent = accounts.signUps.single;
     expect(
       (sent['country'], sent['rules'], sent['town']),
@@ -379,8 +374,7 @@ void main() {
     );
     await send(tester);
 
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
     expect(accounts.signUps.single['honor_code'], 'true');
   });
 
@@ -458,8 +452,7 @@ void main() {
     lms.online = true;
     accounts.hadTooMany = false;
     await send(tester);
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
   });
 
   for (final (status, body, message) in [
@@ -499,8 +492,7 @@ void main() {
     accounts.tokenAnswer = null;
     await tester.enterText(field('Password'), 'quiet mountain');
     await tap(tester, 'Sign in', of: MainButton);
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
     expect(accounts.signUps, hasLength(1));
   });
 
@@ -510,8 +502,7 @@ void main() {
     await send(tester);
     await tester.tap(find.byType(MainButton), warnIfMissed: false);
 
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
     expect(accounts.signUps, hasLength(1));
   });
 
@@ -560,8 +551,7 @@ void main() {
       username: 'pema@example.org',
       password: 'quiet mountain',
     );
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
   });
 
   testWidgets('sign in and create account lead to each other', (tester) async {
@@ -571,7 +561,7 @@ void main() {
     await tap(tester, 'Sign in');
     await tester.pumpAndSettle();
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   testWidgets('a visitor can read the privacy policy first', (tester) async {

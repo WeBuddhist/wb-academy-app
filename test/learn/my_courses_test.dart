@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/core/parts/boxes.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
+import 'package:wb_academy/core/pictures/course_picture.dart';
 import 'package:wb_academy/learn/course_card.dart';
-import 'package:wb_academy/learn/course_picture.dart';
 
 import '../auth/sign_in_steps.dart';
 import '../both_phones.dart';
@@ -40,8 +40,7 @@ void main() {
   /// Signs in and waits for the learner's courses.
   Future<void> openLearn(WidgetTester tester) async {
     await arrive(tester);
-    await letRequestsFinish(tester);
-    await tester.pumpAndSettle();
+    await waitForLearn(tester);
   }
 
   group('the current course', () {
@@ -90,7 +89,7 @@ void main() {
 
       course['end'] = '2024-03-05T12:00:00Z';
       await openApp(tester, 'staging');
-      await letRequestsFinish(tester);
+      await waitForLearn(tester);
       expect(find.text('Course Ended Mar 5, 2024'), findsOneWidget);
     });
 

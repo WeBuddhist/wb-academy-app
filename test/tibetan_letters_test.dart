@@ -5,8 +5,6 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wb_academy/core/parts/boxes.dart';
-import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/parts/next_page.dart';
 
 import 'auth/sign_in_steps.dart';
@@ -16,7 +14,6 @@ import 'fake_courses.dart';
 import 'fake_lms.dart';
 import 'open_app.dart';
 import 'real_fonts.dart';
-import 'wait_for.dart';
 
 /// Letters stacked high and low, too many for a field on a phone.
 const _long =
@@ -71,13 +68,8 @@ void main() {
       (others.first['course']! as Map)['name'] = _long;
       useTallScreen(tester);
       await openSignInScreen(tester, language: language);
-      await tester.enterText(find.byType(TextBox).first, 'tashi');
-      await tester.enterText(find.byType(TextBox).last, 'correct horse');
-      await tester.ensureVisible(find.byType(MainButton));
-      await tester.tap(find.byType(MainButton));
-      await waitUntil(tester, () => home.evaluate().isNotEmpty);
-      await letRequestsFinish(tester);
-      await tester.pumpAndSettle();
+      await signIn(tester);
+      await waitForLearn(tester);
 
       final names = find.text(_long, skipOffstage: false);
       expect(names, findsNWidgets(2));
@@ -119,11 +111,8 @@ void main() {
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await openSignInScreen(tester, language: 'bo');
-      await tester.enterText(find.byType(TextBox).first, 'tashi');
-      await tester.enterText(find.byType(TextBox).last, 'correct horse');
-      await tester.ensureVisible(find.byType(MainButton));
-      await tester.tap(find.byType(MainButton));
-      await waitForHome(tester);
+      await signIn(tester);
+      await openProfile(tester);
 
       Future<void> expectWhole(double top, double bottom) async {
         final rows = await _rowsWithInk(

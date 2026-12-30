@@ -52,7 +52,7 @@ void main() {
     await tester.tap(find.widgetWithText(MainButton, 'Sign in'));
     await tester.pumpAndSettle();
     await signIn(tester, username: 'tashi@example.org');
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   testWidgets('what the learner typed is only kept if it is an email', (

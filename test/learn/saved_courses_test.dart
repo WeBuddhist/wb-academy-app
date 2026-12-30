@@ -36,8 +36,7 @@ void main() {
     useTallScreen(tester);
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitUntil(tester, () => home.evaluate().isNotEmpty);
-    await finish(tester);
+    await waitForLearn(tester);
     expect(find.text(currentCourse), findsOneWidget);
   }
 
@@ -56,8 +55,7 @@ void main() {
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
     await signIn(tester);
-    await waitUntil(tester, () => home.evaluate().isNotEmpty);
-    await finish(tester);
+    await waitForLearn(tester);
   }
 
   /// Whether anything on the phone still mentions the learner's course.
@@ -98,7 +96,7 @@ void main() {
     lms.online = false;
     imageCache.clear();
     await openApp(tester, 'staging');
-    await finish(tester);
+    await waitForLearn(tester);
 
     expect(find.text(currentCourse), findsOneWidget);
     expect(find.text('1 of 37 assignments completed'), findsOneWidget);
@@ -136,7 +134,7 @@ void main() {
 
     imageCache.clear();
     await openApp(tester, 'staging');
-    await finish(tester);
+    await waitForLearn(tester);
 
     expect(find.text(currentCourse), findsOneWidget);
     expect(courses.picturesAsked, hasLength(asked));
@@ -153,7 +151,7 @@ void main() {
     courses.holdsPictures = Completer();
     imageCache.clear();
     await openApp(tester, 'staging');
-    await finish(tester);
+    await waitForLearn(tester);
     expect(pictureWidths(), [36, 36, 36, 36]);
     expect(courses.picturesAsked, hasLength(asked + 4));
 
@@ -162,7 +160,7 @@ void main() {
     await finish(tester);
     imageCache.clear();
     await openApp(tester, 'staging');
-    await finish(tester);
+    await waitForLearn(tester);
     expect(courses.picturesAsked, hasLength(asked + 4));
   });
 
@@ -176,7 +174,7 @@ void main() {
     lms.online = false;
     imageCache.clear();
     await openApp(tester, 'staging');
-    await finish(tester);
+    await waitForLearn(tester);
     expect(pictureWidths(), [36, 36, 36, 36]);
   });
 
@@ -203,7 +201,7 @@ void main() {
     for (var visit = 1; visit <= 2; visit++) {
       imageCache.clear();
       await openApp(tester, 'staging');
-      await finish(tester);
+      await waitForLearn(tester);
       expect(pictureWidths(), [36, 36, 36, 36]);
       expect(pages, 4 * visit);
     }
@@ -223,12 +221,12 @@ void main() {
         ..close();
     };
     await openApp(tester, 'staging');
-    await finish(tester);
+    await waitForLearn(tester);
     expect(find.text('Something went wrong'), findsOneWidget);
 
     lms.online = false;
     await openApp(tester, 'staging');
-    await finish(tester);
+    await waitForLearn(tester);
     expect(find.text(currentCourse), findsOneWidget);
   });
 
@@ -332,7 +330,7 @@ void main() {
     }
 
     await openApp(tester, 'staging');
-    await finish(tester);
+    await waitForLearn(tester);
     expect(find.text(currentCourse), findsOneWidget);
 
     // Logging out clears it away, and the app begins a new one.
@@ -340,7 +338,7 @@ void main() {
     await signInAgain(tester);
     lms.online = false;
     await openApp(tester, 'staging');
-    await finish(tester);
+    await waitForLearn(tester);
     expect(find.text(currentCourse), findsOneWidget);
   });
 }

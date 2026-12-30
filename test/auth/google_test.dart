@@ -55,7 +55,7 @@ void main() {
     await openSignInScreen(tester);
     await continueWithGoogle(tester);
 
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   testWidgets('and on an iPhone, where Google knows the app by its own ID', (
@@ -68,7 +68,7 @@ void main() {
     await openSignInScreen(tester);
     await continueWithGoogle(tester);
 
-    await waitForHome(tester);
+    await openProfile(tester);
     expect(google.app?.clientId, staging.googleIPhoneId);
     // Google refuses the website's ID here if it is from another project.
     expect(google.app?.serverClientId, isNull);
@@ -101,8 +101,7 @@ void main() {
     await tester.enterText(field('Public Username'), 'pema');
     await createAccount(tester);
 
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
     expect(accounts.signUps.single, {
       'name': 'Pema Lhamo',
       'username': 'pema',
@@ -120,7 +119,7 @@ void main() {
     expect(accounts.tokenRequests, isEmpty);
     expect(find.text('Something went wrong'), findsNothing);
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   testWidgets('says so when Google fails', (tester) async {
@@ -180,7 +179,7 @@ void main() {
 
     accounts.disabled.clear();
     await continueWithGoogle(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   testWidgets('leaving while the server thinks signs nobody in', (
@@ -247,7 +246,7 @@ void main() {
         'tashi@example.org';
     await openSignInScreen(tester);
     await continueWithGoogle(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
 
     expect(google.kept, isEmpty);
   });
@@ -276,7 +275,7 @@ void main() {
     await openSignInScreen(tester);
     await continueWithGoogle(tester);
 
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   testWidgets('the sign-up screen offers it too', (tester) async {
@@ -293,7 +292,7 @@ void main() {
 
     await continueWithGoogle(tester);
 
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   testWidgets('a sign-up that Google no longer confirms can start again', (
@@ -329,8 +328,7 @@ void main() {
 
     accounts.tokenAnswer = null;
     await continueWithGoogle(tester);
-    await waitForHome(tester, name: 'Pema Lhamo');
-    await letRequestsFinish(tester);
+    await openProfile(tester, name: 'Pema Lhamo');
   });
 
   testWidgets('a version that Google does not know offers no Google', (

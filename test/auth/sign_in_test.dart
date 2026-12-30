@@ -33,8 +33,7 @@ void main() {
     await openSignInScreen(tester);
     await signIn(tester, username: ' tashi@example.org ');
 
-    await waitForHome(tester);
-    await tester.pumpAndSettle();
+    await openProfile(tester);
 
     expect(find.text('Password'), findsNothing);
     expect(accounts.tokenRequests.single['username'], 'tashi@example.org');
@@ -50,7 +49,7 @@ void main() {
     expect(find.text('tashi'), findsOneWidget);
 
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   testWidgets('and says so in the language of the learner', (tester) async {
@@ -103,7 +102,7 @@ void main() {
 
     lms.online = true;
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
   });
 
   testWidgets('a server that never answers gives up in the end', (
@@ -148,7 +147,7 @@ void main() {
     await signIn(tester);
     await tester.tap(find.byType(MainButton), warnIfMissed: false);
 
-    await waitForHome(tester);
+    await openProfile(tester);
     expect(accounts.tokenRequests, hasLength(1));
   });
 
@@ -245,7 +244,7 @@ void main() {
     }
 
     accounts.holdsTokens!.complete();
-    await waitForHome(tester);
+    await openProfile(tester);
     expect(accounts.tokenRequests, hasLength(1));
   }, variant: bothPhones);
 
@@ -278,7 +277,7 @@ void main() {
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
 
     late.complete();
     await waitUntil(tester, () => accounts.revoked.isNotEmpty);
@@ -288,15 +287,13 @@ void main() {
     // Their courses are still on the phone.
     lms.online = false;
     await openApp(tester, 'staging');
-    await letRequestsFinish(tester);
-    await tester.tap(tabs.first);
-    await tester.pumpAndSettle();
+    await waitForLearn(tester);
     expect(find.text(currentCourse), findsOneWidget);
 
     lms.online = true;
     accounts.expireToken();
     await openApp(tester, 'staging');
-    await waitForHome(tester);
+    await openProfile(tester);
     expect(accounts.tokenRequests.last['refresh_token'], 'refresh-2');
   });
 
@@ -335,7 +332,7 @@ void main() {
       await check();
 
       await signIn(tester);
-      await waitForHome(tester);
+      await openProfile(tester);
       await check();
 
       await tap(find.text('Log out', skipOffstage: false));

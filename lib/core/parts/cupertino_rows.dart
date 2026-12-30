@@ -90,61 +90,102 @@ class CupertinoRow extends StatelessWidget {
       ),
       null => null,
     };
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        selected: chosen,
-        child: KeyboardPress(
-          onPress: onTap,
-          // As the block's own, which would cut off square ones.
-          shape: const RoundedSuperellipseBorder(
-            borderRadius: Brand.cardCorners,
-          ),
-          child: CupertinoListTile(
-            padding: const EdgeInsets.symmetric(
-              horizontal: _side,
-              vertical: space / 2,
-            ),
-            leadingSize: _iconSize,
-            leadingToTitle: _iconToTitle,
-            leading: switch (icon) {
-              final icon? => Icon(icon.of(context), color: colors.secondary),
-              null => null,
-            },
-            title: risky
-                ? WholeText(
-                    style: style.copyWith(color: colors.error),
-                    align: TextAlign.center,
-                    child: title,
-                  )
-                : WholeText(style: style, child: title),
-            subtitle: beside ? null : value,
-            additionalInfo: beside && value != null
-                ? ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.widthOf(context) * 0.45,
-                    ),
-                    child: value,
-                  )
-                : null,
-            trailing: switch (trailing) {
-              final trailing? => Icon(
-                trailing.of(context),
-                size: trailing == AppIcon.leadsOn ? 17 : 24,
-                color: trailing == AppIcon.leadsOn
-                    ? colors.outline
-                    : colors.secondary,
-              ),
-              null => null,
-            },
-            backgroundColorActivated: colors.surfaceDim,
-            // Stays coloured until what it opened is closed.
-            onTap: onTap,
-          ),
+    return RowButton(
+      onPress: onTap,
+      chosen: chosen,
+      // As the block's own.
+      corners: Brand.cardCorners,
+      child: CupertinoListTile(
+        padding: const EdgeInsets.symmetric(
+          horizontal: _side,
+          vertical: space / 2,
         ),
+        leadingSize: _iconSize,
+        leadingToTitle: _iconToTitle,
+        leading: switch (icon) {
+          final icon? => Icon(icon.of(context), color: colors.secondary),
+          null => null,
+        },
+        title: risky
+            ? WholeText(
+                style: style.copyWith(color: colors.error),
+                align: TextAlign.center,
+                child: title,
+              )
+            : WholeText(style: style, child: title),
+        subtitle: beside ? null : value,
+        additionalInfo: beside && value != null
+            ? ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.widthOf(context) * 0.45,
+                ),
+                child: value,
+              )
+            : null,
+        trailing: switch (trailing) {
+          AppIcon.leadsOn => const LeadsOn(),
+          final trailing? => Icon(
+            trailing.of(context),
+            size: 24,
+            color: colors.secondary,
+          ),
+          null => null,
+        },
+        backgroundColorActivated: colors.surfaceDim,
+        // Stays coloured until what it opened is closed.
+        onTap: onTap,
       ),
     );
   }
+}
+
+/// Makes a row a button for a screen reader and a keyboard too. Cupertino's own
+/// rows are only for fingers.
+class RowButton extends StatelessWidget {
+  const RowButton({
+    required this.onPress,
+    required this.corners,
+    required this.child,
+    this.chosen,
+    super.key,
+  });
+
+  final VoidCallback onPress;
+
+  /// Of what the row is in. Another shape would be cut off.
+  final BorderRadius corners;
+  final Widget child;
+
+  /// Whether this is the choice made, for a row that is a choice.
+  final bool? chosen;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      selected: chosen,
+      child: KeyboardPress(
+        onPress: onPress,
+        shape: RoundedSuperellipseBorder(borderRadius: corners),
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// The small arrow at the end of a row that leads to another page.
+class LeadsOn extends StatelessWidget {
+  const LeadsOn({this.color, super.key});
+
+  /// Pale, if none is given.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    AppIcon.leadsOn.of(context),
+    size: 17,
+    color: color ?? Theme.of(context).colorScheme.outline,
+  );
 }
 
 /// Shows all of a text. In Cupertino's own rows it ends with "…" after one line.

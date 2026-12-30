@@ -2,16 +2,17 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/brand.dart';
+import '../core/course.dart';
 import '../core/motion.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/buttons.dart';
 import '../core/parts/keyboard_press.dart';
 import '../core/parts/notice_row.dart';
 import '../core/parts/wait.dart';
+import '../core/pictures/course_picture.dart';
 import '../core/theme.dart';
 import '../course/course_screen.dart';
 import '../l10n/texts.dart';
-import 'course_picture.dart';
 import 'my_courses.dart';
 
 /// The course the learner is busy with: how far they are, what is due, and a

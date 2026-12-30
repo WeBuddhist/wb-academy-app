@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/brand.dart';
+import '../core/logo.dart';
 import '../core/parts/buttons.dart';
 
 /// The layout of every screen for someone who isn't signed in: [top], a back
@@ -97,13 +98,7 @@ class _Backdrop extends StatelessWidget {
             top: 48,
             right: -120,
             width: 360,
-            child: Opacity(
-              opacity: 0.12,
-              child: Image(
-                image: AssetImage('assets/images/logo.png'),
-                excludeFromSemantics: true,
-              ),
-            ),
+            child: Logo.faint(0.12),
           ),
           child,
         ],

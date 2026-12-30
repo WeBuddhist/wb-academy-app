@@ -49,7 +49,7 @@ void main() {
     await openSignInScreen(tester);
     await continueWithApple(tester);
 
-    await waitForHome(tester);
+    await openProfile(tester);
   }, variant: iPhone);
 
   testWidgets('someone new only fills in what Apple left out', (tester) async {

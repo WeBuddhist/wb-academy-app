@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/brand.dart';
+import '../core/course.dart';
 import '../core/motion.dart';
 import '../core/parts/keyboard_press.dart';
+import '../core/pictures/course_picture.dart';
 import '../core/theme.dart';
 import '../course/course_screen.dart';
-import 'course_picture.dart';
-import 'my_courses.dart';
 
 /// A course among others: its picture and its name.
 class CourseCard extends StatelessWidget {

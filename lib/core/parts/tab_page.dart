@@ -4,8 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'bar_text.dart';
 import 'heading.dart';
 import 'look.dart';
-import 'page_behind_tabs.dart';
-import 'page_sides.dart';
+import 'page_body.dart';
 
 /// The layout of the page of each tab: its [title], and below it what [slivers]
 /// makes with the space to leave on both sides.
@@ -32,73 +31,60 @@ class TabPage extends StatelessWidget {
       usesCupertino(context) ? _cupertino(context) : _material(context);
 
   /// The page goes on behind the bars, which show it a little.
-  Widget _cupertino(BuildContext context) => CupertinoPageScaffold(
-    child: LayoutBuilder(
-      builder: (context, screen) {
-        final edges = MediaQuery.paddingOf(context);
-        final sides = pageSides(screen.maxWidth, edges);
-        final styles = CupertinoTheme.of(context).textTheme;
-        return PageBehindTabs(
-          physics: _physics,
-          slivers: [
-            CupertinoSliverNavigationBar(
-              largeTitle: Padding(
-                // The bar has the first 16 already.
-                padding: EdgeInsets.only(left: sides.left - edges.left - 16),
-                child: Heading(
-                  child: BarText(title, style: styles.navLargeTitleTextStyle),
-                ),
+  Widget _cupertino(BuildContext context) {
+    final styles = CupertinoTheme.of(context).textTheme;
+    // The bar leaves this much itself.
+    final byBar = 16 + MediaQuery.paddingOf(context).left;
+    return CupertinoPageScaffold(
+      child: PageBody(
+        physics: _physics,
+        slivers: (sides) => [
+          CupertinoSliverNavigationBar(
+            largeTitle: Padding(
+              padding: EdgeInsets.only(left: sides.left - byBar),
+              child: Heading(
+                child: BarText(title, style: styles.navLargeTitleTextStyle),
               ),
-              middle: Heading(
-                child: BarText(title, style: styles.navTitleTextStyle),
-              ),
-              alwaysShowMiddle: false,
-              // Each tab has a bar, and only one could move to the next page.
-              transitionBetweenRoutes: false,
             ),
-            if (onRefresh case final refresh?)
-              CupertinoSliverRefreshControl(onRefresh: refresh),
-            ...slivers(sides),
-            SliverPadding(padding: EdgeInsets.only(top: 24 + edges.bottom)),
-          ],
-        );
-      },
-    ),
-  );
+            middle: Heading(
+              child: BarText(title, style: styles.navTitleTextStyle),
+            ),
+            alwaysShowMiddle: false,
+            // Each tab has a bar, and only one could move to the next page.
+            transitionBetweenRoutes: false,
+          ),
+          if (onRefresh case final refresh?)
+            CupertinoSliverRefreshControl(onRefresh: refresh),
+          ...slivers(sides),
+        ],
+      ),
+    );
+  }
 
   /// The page goes on behind the tabs.
-  Widget _material(BuildContext context) => SafeArea(
-    bottom: false,
-    child: LayoutBuilder(
-      builder: (context, screen) {
-        final sides = pageSides(screen.maxWidth, EdgeInsets.zero);
-        final page = PageBehindTabs(
-          physics: _physics,
-          slivers: [
-            SliverPadding(
-              padding: sides.copyWith(top: 24),
-              sliver: SliverToBoxAdapter(
-                child: Heading(
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-                ),
-              ),
+  Widget _material(BuildContext context) {
+    final page = PageBody(
+      physics: _physics,
+      slivers: (sides) => [
+        PagePart(
+          sides: sides,
+          top: 24,
+          child: Heading(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.headlineLarge,
             ),
-            ...slivers(sides),
-            SliverPadding(
-              padding: EdgeInsets.only(
-                top: 24 + MediaQuery.paddingOf(context).bottom,
-              ),
-            ),
-          ],
-        );
-        return switch (onRefresh) {
-          final refresh? => RefreshIndicator(onRefresh: refresh, child: page),
-          null => page,
-        };
+          ),
+        ),
+        ...slivers(sides),
+      ],
+    );
+    return SafeArea(
+      bottom: false,
+      child: switch (onRefresh) {
+        final refresh? => RefreshIndicator(onRefresh: refresh, child: page),
+        null => page,
       },
-    ),
-  );
+    );
+  }
 }

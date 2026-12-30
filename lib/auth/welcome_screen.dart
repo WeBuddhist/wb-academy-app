@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/logo.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/buttons.dart';
 import '../core/parts/heading.dart';
@@ -64,11 +65,7 @@ class WelcomeScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Image.asset(
-                'assets/images/logo.png',
-                height: 64,
-                excludeFromSemantics: true,
-              ),
+              const Logo(height: 64),
               const SizedBox(width: 16),
               Expanded(child: Text(settings.appName, style: text.titleMedium)),
             ],

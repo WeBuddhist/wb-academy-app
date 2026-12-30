@@ -39,9 +39,7 @@ void main() {
     addTearDown(tester.view.reset);
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitForHome(tester);
-    await tester.tap(tabs.first);
-    await tester.pumpAndSettle();
+    await waitForLearn(tester);
   }
 
   Future<void> tap(WidgetTester tester, Finder finder) async {

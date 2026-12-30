@@ -33,26 +33,38 @@ Future<void> openSignInScreen(WidgetTester tester, {String? language}) async {
   await tester.pumpAndSettle();
 }
 
-/// Fills in the sign-in screen and sends it.
+/// Fills in the sign-in screen, in any language, and sends it.
 Future<void> signIn(
   WidgetTester tester, {
   String username = 'tashi',
   String password = 'correct horse',
 }) async {
-  await tester.enterText(field('Email or username'), username);
-  await tester.enterText(field('Password'), password);
-  await tester.ensureVisible(find.widgetWithText(MainButton, 'Sign in'));
-  await tester.tap(find.widgetWithText(MainButton, 'Sign in'));
+  final send = find.byType(MainButton);
+  final texts = Texts.of(tester.element(send));
+  await tester.enterText(
+    field(texts.authorizationSignInEmailOrUsername),
+    username,
+  );
+  await tester.enterText(field(texts.authorizationSignInPassword), password);
+  await tester.ensureVisible(send);
+  await tester.tap(send);
   await tester.pump();
 }
 
-/// Waits until [name] is signed in and the app has nothing left to ask. Then
-/// opens the Profile tab, which says who it is.
-Future<void> waitForHome(WidgetTester tester, {String name = tashi}) async {
+/// Waits until someone is signed in and the app has nothing left to ask. It is
+/// then on the Learn tab.
+Future<void> waitForLearn(WidgetTester tester) async {
   await waitUntil(tester, () => home.evaluate().isNotEmpty);
+  expect(home, findsOneWidget);
   await letRequestsFinish(tester);
   // On an iPhone, the page before is still sliding away.
   await tester.pumpAndSettle();
+}
+
+/// Waits as [waitForLearn] does. Then opens the Profile tab, which says that it
+/// is [name] who is signed in.
+Future<void> openProfile(WidgetTester tester, {String name = tashi}) async {
+  await waitForLearn(tester);
   await tester.tap(tabs.last);
   await tester.pumpAndSettle();
   // On a small phone with large text, it is further down the page.

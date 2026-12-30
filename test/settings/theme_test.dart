@@ -33,7 +33,7 @@ void main() {
     setPhone(tester, Brightness.dark);
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
     expect(shown(tester), Brightness.dark);
 
     setPhone(tester, Brightness.light);
@@ -44,14 +44,13 @@ void main() {
   testWidgets('a learner chooses, and the app remembers it', (tester) async {
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
 
     await chooseTheme(tester, 'Dark');
     expect(shown(tester), Brightness.dark);
 
     await openApp(tester, 'staging');
-    await waitForHome(tester);
-    await tester.pumpAndSettle();
+    await openProfile(tester);
     expect(shown(tester), Brightness.dark);
 
     await chooseTheme(tester, 'Same as phone');
@@ -61,7 +60,7 @@ void main() {
   testWidgets('choosing a theme keeps the language', (tester) async {
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
     await tester.tap(find.text('Language'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tiếng Việt'));

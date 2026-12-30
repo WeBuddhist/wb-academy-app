@@ -28,14 +28,14 @@ void main() {
     (await FakeLms.start()).answer = accounts.answer;
   });
 
-  Future<void> openProfile(WidgetTester tester) async {
+  Future<void> signInOnTallScreen(WidgetTester tester) async {
     useTallScreen(tester);
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitForHome(tester);
   }
 
   Future<void> openThemes(WidgetTester tester) async {
+    await signInOnTallScreen(tester);
     await openProfile(tester);
     await tester.tap(find.text('Theme'));
     await tester.pumpAndSettle();
@@ -90,9 +90,8 @@ void main() {
       ],
       'future_assignments': <Object?>[],
     };
-    await openProfile(tester);
-    await tester.tap(tabs.first);
-    await tester.pumpAndSettle();
+    await signInOnTallScreen(tester);
+    await waitForLearn(tester);
     expect(find.text('Homework'), findsOneWidget);
     expect(find.byType(CupertinoListTile), findsOneWidget);
     expectNothingFromAndroid(hasCourses: true);
@@ -123,9 +122,8 @@ void main() {
   }, variant: onIPhone);
 
   testWidgets('the way back says where it leads', (tester) async {
-    await openProfile(tester);
-    await tester.tap(tabs.first);
-    await tester.pumpAndSettle();
+    await signInOnTallScreen(tester);
+    await waitForLearn(tester);
     await tester.tap(find.text(currentCourse));
     await tester.pumpAndSettle();
     expectNothingFromAndroid();
@@ -147,6 +145,7 @@ void main() {
   }, variant: onIPhone);
 
   testWidgets('the licences are a list, and each opens', (tester) async {
+    await signInOnTallScreen(tester);
     await openProfile(tester);
     await tester.tap(find.text('Licenses'));
     await waitFor(tester, 'DM Sans');
@@ -176,6 +175,7 @@ void main() {
   }, variant: onIPhone);
 
   testWidgets('a sheet shows every choice in the largest text', (tester) async {
+    await signInOnTallScreen(tester);
     await openProfile(tester);
     tester.view.physicalSize = const Size(402, 874);
     tester.view.devicePixelRatio = 1;
@@ -207,6 +207,7 @@ void main() {
   testWidgets('VoiceOver says what a row is set to, and which choice is made', (
     tester,
   ) async {
+    await signInOnTallScreen(tester);
     await openProfile(tester);
     expect(
       tester.getSemantics(find.text('Theme')),

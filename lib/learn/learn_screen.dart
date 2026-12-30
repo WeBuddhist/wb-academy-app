@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
+import '../core/course.dart';
 import '../core/motion.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/buttons.dart';
 import '../core/parts/heading.dart';
+import '../core/parts/page_body.dart';
 import '../core/parts/tab_page.dart';
 import '../core/parts/wait.dart';
 import '../core/problem.dart';
@@ -16,7 +18,6 @@ import '../l10n/texts.dart';
 import 'course_card.dart';
 import 'current_course_card.dart';
 import 'learn_cubit.dart';
-import 'my_courses.dart';
 
 /// The Learn tab: the learner's courses.
 class LearnScreen extends StatefulWidget {
@@ -54,42 +55,43 @@ class _LearnScreenState extends State<LearnScreen> {
     return TabPage(
       title: texts.dashboardLearnTitle,
       onRefresh: context.read<LearnCubit>().refresh,
-      slivers: (sides) {
-        Widget part(double top, Widget child) => SliverPadding(
-          padding: sides.copyWith(top: top),
-          sliver: SliverToBoxAdapter(child: child),
-        );
-        return [
-          if (problem != null) part(16, _Trouble(problem, busy: busy)),
-          if (courses == null && problem == null)
-            part(16, const CurrentCourseOutline()),
-          if (courses != null && courses.isEmpty)
-            SliverPadding(
-              padding: sides,
-              sliver: const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(child: _NoCourses()),
+      slivers: (sides) => [
+        if (problem != null)
+          PagePart(
+            sides: sides,
+            top: 16,
+            child: _Trouble(problem, busy: busy),
+          ),
+        if (courses == null && problem == null)
+          PagePart(sides: sides, top: 16, child: const CurrentCourseOutline()),
+        if (courses != null && courses.isEmpty)
+          SliverPadding(
+            padding: sides,
+            sliver: const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: _NoCourses()),
+            ),
+          ),
+        if (courses?.current case final current?)
+          PagePart(
+            sides: sides,
+            top: 16,
+            child: CurrentCourseCard(current, key: ValueKey(current.course.id)),
+          ),
+        if (courses != null && courses.others.isNotEmpty) ...[
+          PagePart(
+            sides: sides,
+            top: 32,
+            child: Heading.ofPart(
+              child: Text(
+                texts.dashboardHeaderCourses,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-          if (courses?.current case final current?)
-            part(
-              16,
-              CurrentCourseCard(current, key: ValueKey(current.course.id)),
-            ),
-          if (courses != null && courses.others.isNotEmpty) ...[
-            part(
-              32,
-              Heading.ofPart(
-                child: Text(
-                  texts.dashboardHeaderCourses,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(child: _Others(courses.others, sides: sides)),
-          ],
-        ];
-      },
+          ),
+          SliverToBoxAdapter(child: _Others(courses.others, sides: sides)),
+        ],
+      ],
     );
   }
 }

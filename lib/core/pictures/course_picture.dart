@@ -1,10 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/motion.dart';
-import '../core/pictures/picture_store.dart';
-import '../core/pictures/server_picture.dart';
-import 'my_courses.dart';
+import '../course.dart';
+import '../logo.dart';
+import '../motion.dart';
+import 'picture_store.dart';
+import 'server_picture.dart';
 
 /// The picture of [course], or a faint logo until there is one.
 class CoursePicture extends StatelessWidget {
@@ -29,13 +30,7 @@ class CoursePicture extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceDim,
         child: const Padding(
           padding: EdgeInsets.all(16),
-          child: Opacity(
-            opacity: 0.4,
-            child: Image(
-              image: AssetImage('assets/images/logo.png'),
-              excludeFromSemantics: true,
-            ),
-          ),
+          child: Logo.faint(0.4),
         ),
       ),
     );

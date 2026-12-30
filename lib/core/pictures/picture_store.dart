@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../server/patient_client.dart';
+
 /// Pictures from the server. Each stays on the phone for when there is no
 /// internet, until the phone needs the space.
 class PictureStore {
@@ -14,9 +16,7 @@ class PictureStore {
   /// asked for again. Until the new one is there, the old one shows.
   static const _fresh = Duration(days: 7);
 
-  static const _patience = Duration(seconds: 30);
-
-  final _client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+  final _client = PatientClient();
 
   /// Changes when the pictures are cleared.
   Object _cleared = Object();
@@ -60,31 +60,19 @@ class PictureStore {
     return picture;
   }
 
-  Future<Uint8List> _download(Uri address) async {
-    HttpClientRequest? request;
-
-    Future<Uint8List> exchange() async {
-      final sent = request = await _client.getUrl(address);
-      final response = await sent.close();
-      if (response.statusCode != HttpStatus.ok) {
-        await response.drain<void>();
-        throw HttpException('${response.statusCode}', uri: address);
-      }
-      // Such as the sign-in page of a hotel's Wi-Fi.
-      if (response.headers.contentType?.primaryType == 'text') {
-        await response.drain<void>();
-        throw HttpException('Not a picture', uri: address);
-      }
-      return consolidateHttpClientResponseBytes(response);
-    }
-
-    try {
-      return await exchange().timeout(_patience);
-    } on TimeoutException {
-      request?.abort();
-      rethrow;
-    }
-  }
+  Future<Uint8List> _download(Uri address) => _client.send(
+    'GET',
+    address,
+    read: (answer) async {
+      final isPicture =
+          answer.statusCode == HttpStatus.ok &&
+          // Text is something else, such as the sign-in page of a hotel's Wi-Fi.
+          answer.headers.contentType?.primaryType != 'text';
+      if (isPicture) return consolidateHttpClientResponseBytes(answer);
+      await answer.drain<void>();
+      throw HttpException('No picture (${answer.statusCode})', uri: address);
+    },
+  );
 
   Future<void> _keep(
     File file,

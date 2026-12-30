@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../../l10n/texts.dart';
 import '../problem.dart';
+import 'patient_client.dart';
 
 /// Why the server's answer can't be used.
 enum ServerFailure implements Problem {
@@ -47,14 +48,12 @@ class ServerAnswer {
 class ServerConnection {
   ServerConnection(this.server, {required this.language});
 
-  static const _patience = Duration(seconds: 30);
-
   final Uri server;
 
   /// Says which language the server should answer in, such as `zh-HK`.
   final String Function() language;
 
-  final _client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+  final _client = PatientClient();
 
   /// Throws [ServerFailure.offline] if no complete answer comes.
   Future<ServerAnswer> send(
@@ -63,37 +62,28 @@ class ServerConnection {
     Map<String, String> headers = const {},
     Map<String, String>? form,
   }) async {
-    HttpClientRequest? request;
-
-    Future<ServerAnswer> exchange() async {
-      final sent = request = await _client.openUrl(
+    try {
+      return await _client.send(
         method,
         server.resolve(path),
+        prepare: (request) {
+          request.headers.set(HttpHeaders.acceptLanguageHeader, language());
+          headers.forEach(request.headers.set);
+          if (form == null) return;
+          final body = utf8.encode(Uri(queryParameters: form).query);
+          request.headers.contentType = ContentType(
+            'application',
+            'x-www-form-urlencoded',
+            charset: 'utf-8',
+          );
+          // Without its length, Open edX sees an empty form.
+          request.contentLength = body.length;
+          request.add(body);
+        },
+        read: (answer) async =>
+            ServerAnswer(answer.statusCode, await utf8.decodeStream(answer)),
       );
-      sent.headers.set(HttpHeaders.acceptLanguageHeader, language());
-      headers.forEach(sent.headers.set);
-      if (form != null) {
-        final body = utf8.encode(Uri(queryParameters: form).query);
-        sent.headers.contentType = ContentType(
-          'application',
-          'x-www-form-urlencoded',
-          charset: 'utf-8',
-        );
-        // Without its length, Open edX sees an empty form.
-        sent.contentLength = body.length;
-        sent.add(body);
-      }
-      final response = await sent.close();
-      return ServerAnswer(
-        response.statusCode,
-        await utf8.decodeStream(response),
-      );
-    }
-
-    try {
-      return await exchange().timeout(_patience);
     } on TimeoutException {
-      request?.abort();
       throw ServerFailure.offline;
     } on IOException {
       throw ServerFailure.offline;

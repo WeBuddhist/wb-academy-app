@@ -18,7 +18,7 @@ void main() {
     lms.answer = FakeAccounts().answer;
     await openSignInScreen(tester);
     await signIn(tester);
-    await waitForHome(tester);
+    await openProfile(tester);
 
     await tester.tap(find.text('Licenses'));
     await waitFor(tester, 'Open edX translations');
