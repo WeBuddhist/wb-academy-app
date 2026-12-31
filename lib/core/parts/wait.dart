@@ -33,14 +33,17 @@ class OutlineBlock extends StatelessWidget {
   final BorderRadius corners;
 
   @override
-  Widget build(BuildContext context) => FractionallySizedBox(
+  Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
-    widthFactor: width,
-    child: Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceDim,
-        borderRadius: corners,
+    heightFactor: 1,
+    child: FractionallySizedBox(
+      widthFactor: width,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceDim,
+          borderRadius: corners,
+        ),
       ),
     ),
   );
