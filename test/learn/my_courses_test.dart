@@ -487,6 +487,39 @@ void main() {
     expect(find.text(offline), findsNothing);
   });
 
+  group('an answer that comes slowly', () {
+    /// Lets the first half come after 50 seconds, and waits for as long again.
+    Future<void> receiveHalf(WidgetTester tester) async {
+      final starts = courses.holds = Completer();
+      courses.holdsRest = Completer();
+      await arrive(tester);
+      await waitUntil(tester, () => courses.asked == 1);
+      await tester.pump(const Duration(seconds: 50));
+      starts.complete();
+      await waitUntil(tester, () => courses.isHalfSent);
+      await letRequestsFinish(tester);
+      await tester.pump(const Duration(seconds: 50));
+      await tester.pump();
+      expect(find.text(offline), findsNothing);
+    }
+
+    testWidgets('is worth the wait', (tester) async {
+      await receiveHalf(tester);
+      courses.holdsRest!.complete();
+      await waitFor(tester, 'Resume Course');
+      await letRequestsFinish(tester);
+      expect(find.text(offline), findsNothing);
+    });
+
+    testWidgets('can also stop halfway', (tester) async {
+      await receiveHalf(tester);
+      await tester.pump(const Duration(seconds: 10));
+      await waitFor(tester, offline);
+      await tester.pumpAndSettle();
+      expect(find.text('Try Again'), findsOneWidget);
+    });
+  });
+
   testWidgets('a learner can try again after a mistake on the server', (
     tester,
   ) async {

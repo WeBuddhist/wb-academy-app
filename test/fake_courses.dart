@@ -106,6 +106,12 @@ class FakeCourses {
   /// Holds back the answer until it completes.
   Completer<void>? holds;
 
+  /// Holds back only the second half of the answer until it completes.
+  Completer<void>? holdsRest;
+
+  /// Whether the first half of an answer is on its way.
+  bool isHalfSent = false;
+
   /// Holds back the pictures until it completes.
   Completer<void>? holdsPictures;
 
@@ -153,25 +159,31 @@ class FakeCourses {
       request.response.statusCode = HttpStatus.notFound;
       return;
     }
-    request.response.write(
-      jsonEncode({
-        'configs': {'iap_configs': <String, Object?>{}},
-        'user_timezone': 'Asia/Kolkata',
-        'enrollments': {
-          'next': page < pages
-              ? '${request.requestedUri.replace(queryParameters: {...asks, 'page': '${page + 1}'})}'
-              : null,
-          'previous': null,
-          'count': joined.length,
-          'num_pages': pages,
-          'current_page': page,
-          'start': (page - 1) * size,
-          'results': joined.skip((page - 1) * size).take(size).toList(),
-        },
-        // Left out if there is none, and among all the courses.
-        if (!wantsAll) 'primary': ?current,
-      }),
-    );
+    final text = jsonEncode({
+      'configs': {'iap_configs': <String, Object?>{}},
+      'user_timezone': 'Asia/Kolkata',
+      'enrollments': {
+        'next': page < pages
+            ? '${request.requestedUri.replace(queryParameters: {...asks, 'page': '${page + 1}'})}'
+            : null,
+        'previous': null,
+        'count': joined.length,
+        'num_pages': pages,
+        'current_page': page,
+        'start': (page - 1) * size,
+        'results': joined.skip((page - 1) * size).take(size).toList(),
+      },
+      // Left out if there is none, and among all the courses.
+      if (!wantsAll) 'primary': ?current,
+    });
+    final half = text.length ~/ 2;
+    request.response.write(text.substring(0, half));
+    if (holdsRest != null) {
+      await request.response.flush();
+      isHalfSent = true;
+      await FakeLms.holdBack(holdsRest);
+    }
+    request.response.write(text.substring(half));
   }
 
   /// What the server says of [joined] in a list. It leaves out what only the

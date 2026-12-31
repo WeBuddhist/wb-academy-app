@@ -8,7 +8,7 @@ import 'patient_client.dart';
 
 /// Why the server's answer can't be used.
 enum ServerFailure implements Problem {
-  /// The server couldn't be reached, or took too long.
+  /// The server couldn't be reached, or was silent for too long.
   offline,
 
   /// The learner's sign-in has ended.
@@ -66,7 +66,7 @@ class ServerConnection {
     Map<String, String>? form,
   }) async {
     try {
-      return await _client.send(
+      final (:status, headers: _, :bytes) = await _client.send(
         method,
         server.resolve(path),
         prepare: (request) {
@@ -83,9 +83,8 @@ class ServerConnection {
           request.contentLength = body.length;
           request.add(body);
         },
-        read: (answer) async =>
-            ServerAnswer(answer.statusCode, await utf8.decodeStream(answer)),
       );
+      return ServerAnswer(status, utf8.decode(bytes));
     } on TimeoutException {
       throw ServerFailure.offline;
     } on IOException {

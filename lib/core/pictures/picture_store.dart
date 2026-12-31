@@ -60,19 +60,15 @@ class PictureStore {
     return picture;
   }
 
-  Future<Uint8List> _download(Uri address) => _client.send(
-    'GET',
-    address,
-    read: (answer) async {
-      final isPicture =
-          answer.statusCode == HttpStatus.ok &&
-          // Text is something else, such as the sign-in page of a hotel's Wi-Fi.
-          answer.headers.contentType?.primaryType != 'text';
-      if (isPicture) return consolidateHttpClientResponseBytes(answer);
-      await answer.drain<void>();
-      throw HttpException('No picture (${answer.statusCode})', uri: address);
-    },
-  );
+  Future<Uint8List> _download(Uri address) async {
+    final (:status, :headers, :bytes) = await _client.send('GET', address);
+    final isPicture =
+        status == HttpStatus.ok &&
+        // Text is something else, such as the sign-in page of a hotel's Wi-Fi.
+        headers.contentType?.primaryType != 'text';
+    if (!isPicture) throw HttpException('No picture ($status)', uri: address);
+    return bytes;
+  }
 
   Future<void> _keep(
     File file,
