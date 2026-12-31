@@ -84,7 +84,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 47. As a learner, I want to answer problems and see the result, so that I can check my understanding. (U3)
 48. As a learner, I want to complete a written assignment and attach a file, so that I don't need a computer. (U4)
 49. As a learner, I want drag-and-drop, survey and library lessons to work, so that I can finish the whole course in the app. (U5)
-50. As a learner, I want word cloud, external tool and peer instruction lessons to work on either platform, so that my phone doesn't decide what I can do. (U6)
+50. As a learner, I want a rare kind of lesson, such as a word cloud, an external tool or peer instruction, to open in my browser on either platform, so that my phone doesn't decide what I can do. (U6)
 51. As a learner, I want a clear message and a browser link when a lesson can't be shown, so that I'm not stuck. (U7)
 52. As a learner, I want to move between lessons, see my position and go on to the next section, so that I can study without going back to the outline. (U8)
 53. As a learner, I want a lesson marked complete as soon as I finish it, so that I trust my progress. (U9)
@@ -226,13 +226,22 @@ Learners sign in once after updating, download their videos again, and carry on.
 - A web session can also be lost while a lesson is open. The app signs in again without reloading, and the failed request is repeated, so a typed answer isn't lost. The open page keeps its own `csrftoken` cookie: if that changes, the server refuses everything the page sends.
 - Completion is detected from the answers to the requests the page itself makes, following the server's own rules (table below). It is credited to the lesson that made the request, not to whichever lesson is on screen, and only once.
 - What the learner completes shows at once on every page of the course, whatever the server answers meanwhile. The numbers of completed units and assignments are the server's, so they follow when the learner comes back from the lesson. If something is still locked, the app asks at once, because it may open now. A completion that arrives after the learner left the lesson makes the course, the Learn tab and the page with all courses ask again.
-- A lesson's page loads only when the learner opens it. The page counts itself as viewed after a few seconds, even off screen, so loading the next one early would mark it complete unseen. For the same reason, the page sends nothing new once the learner leaves it. What is on its way to the server then still counts: the page stops when the answer is there, or after 20 seconds.
+- A lesson's page loads only when the learner opens it. The page counts itself as viewed after a few seconds, even off screen, so loading the next one early would mark it complete unseen. For the same reason, the page sends nothing new once the learner leaves it, except what they wrote. What is on its way to the server then still counts: the page stops when the answer is there, or after 20 seconds.
 - A Multilingual Text lesson is one lesson. Its translations, which the server lists as children, are not shown as separate lessons.
-- A unit that holds only a library is shown as the lessons inside that library.
+- A unit that holds only a library is shown as the lessons inside that library. A problem bank, the newer kind, stays one lesson: the server lists all its questions, also those that the learner didn't get. For the same reason, the server never counts a bank as complete if it keeps some questions back, and so the app doesn't either.
+- Text, Multilingual Text, problems, written assignments, drag and drop, polls, surveys and libraries open in the app. Hardly any course uses another kind, and those open in the browser.
 - What the app can't show yet, or won't, has a page that says so, with a button that opens it in the browser. A discussion is one until step 5. An exam with a time limit always is, as one lesson for the whole **Subsection**.
 - A link in a lesson opens in the browser, also one to our own site. Only a link to another place on the same page stays there.
 - A lesson is dark if the app is, not only if the phone is. Open edX's pages have no dark colours, so the app turns theirs around, as the native iPhone app does.
 - Lessons need internet. Without it, the page says so.
+- An answer to a problem, a poll or a survey, marks for another learner, and a file that isn't uploaded yet are lost if the learner leaves before they submit them. So the app asks first: "Leave without submitting?". It doesn't ask about what is on its way to the server.
+- A written assignment saves its text by itself, and the page finishes that after the learner has left. If the server didn't take the text, such as without internet, the app asks about that too.
+- The app can't notice an answer that is given by pressing on a picture, or in a small program of the course's own, so it doesn't ask about those. An iPhone with iOS 16 stops a page as soon as the learner leaves it, so what they wrote in the last few seconds can be lost there.
+- If an answer doesn't reach the server, the app says so, because Open edX's pages say nothing. The answer stays on the page, to submit again.
+- The server works out a grade before it opens what the grade unlocks. So the app asks once more after 10 seconds, and "Next section" keeps asking until then. A better second answer can open something too, though the lesson counts as completed only once.
+- A learner can add files to a written assignment. An iPhone offers its photos, camera and files, and an Android phone its files.
+- "Prev" and "Next" make room for the keyboard while the learner types.
+- A recording on a page plays at the first tap, also on an iPhone, and only one plays at a time. The text has the size that the learner chose on their phone.
 - Lessons use the official Flutter web view with a small native part of ours, as decided after [Trial A](trials/lessons.md).
 
 | Lesson | The server counts it as complete when |
@@ -347,7 +356,7 @@ A fake can't prove that a real lesson page or video works. Before each test buil
 
 ### Tested on its own
 
-The small script that detects completion runs inside a web page, so it has its own tests. `make pull_translations` isn't part of the app, so it is tested against a small made-up translations repository. The server client has a small test of its own too: when several requests need a new token at once, they share one renewal. On a screen they only meet by chance.
+The script of ours in a lesson page runs inside a web page, so it has its own tests. `make pull_translations` isn't part of the app, so it is tested against a small made-up translations repository. The server client has a small test of its own too: when several requests need a new token at once, they share one renewal. On a screen they only meet by chance.
 
 ### Prior art
 

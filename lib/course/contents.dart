@@ -130,6 +130,19 @@ class Contents {
     return next;
   }
 
+  /// Whether there is something that the learner must first open by completing
+  /// something else.
+  bool get isAnyLocked => subsections.any((it) => it.subsection.isLocked);
+
+  /// Whether that is so of the subsection called [id].
+  bool isLocked(String id) => subsection(id)?.subsection.isLocked ?? false;
+
+  /// Whether the block called [id] gives points for an answer.
+  bool givesPoints(String id) => places.any(
+    (place) =>
+        place.unit.everything.any((it) => it.id == id && it._givesPoints),
+  );
+
   /// The place of the block called [id], or null if it is no longer there.
   Place? whereIs(String id) =>
       places.where((place) => place.unit.has(id)).firstOrNull?.at(id);
@@ -301,13 +314,13 @@ class Block {
   bool has(String id) => everything.any((it) => it.id == id);
 
   /// The lessons in a unit. If there is only a library, they are what is in it.
+  ///
+  /// A problem bank stays one lesson. The server lists all its questions, also
+  /// those that this learner didn't get. Only its page shows the right ones.
   List<Block> get _lessons => switch (parts) {
-    [final only] when only._isLibrary => only._lessons,
+    [final only] when only.type == 'library_content' => only._lessons,
     _ => parts,
   };
-
-  /// Gives each learner some of its [parts].
-  bool get _isLibrary => type == 'library_content' || type == 'itembank';
 
   bool get isVideo => type == 'video';
   bool get hasVideo => everything.any((it) => it.isVideo);
@@ -364,8 +377,20 @@ class Lesson {
     : this(exam, unit: exam, number: 1, count: 1);
 
   /// Those that the app shows as the server's web page. It tells the learner
-  /// about the others that it can't show them yet.
-  static const _pages = {'html', 'multilingual_text'};
+  /// about the others that it can't show them.
+  static const _pages = {
+    'html',
+    'multilingual_text',
+    'problem',
+    'openassessment',
+    'drag-and-drop-v2',
+    'poll',
+    'survey',
+    // All that these give the learner is on one page. A library that is alone in
+    // its unit isn't a lesson itself.
+    'library_content',
+    'itembank',
+  };
 
   final Block _block;
 

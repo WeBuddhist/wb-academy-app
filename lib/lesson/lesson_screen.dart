@@ -59,12 +59,35 @@ class _LessonScreenState extends State<LessonScreen> {
   /// Whether the app is finding out if the next subsection is open.
   bool _isFindingOut = false;
 
+  /// Whether the learner filled in something here that would be lost if they
+  /// left.
+  bool _hasUnsent = false;
+
   void _show(Lesson lesson) {
     setState(() {
       _blockId = lesson.id;
       _hasMoved = true;
+      _hasUnsent = false;
     });
     announce(context, _inWords(lesson));
+  }
+
+  /// Does [leave], unless the learner would rather stay and submit their answer.
+  Future<void> _tryToLeave(VoidCallback leave) async {
+    if (await _mayLeave() && mounted) leave();
+  }
+
+  /// Asks the learner, if there is something to lose.
+  Future<bool> _mayLeave() async {
+    if (!_hasUnsent) return true;
+    final texts = Texts.of(context);
+    return ask(
+      context,
+      title: texts.courseCoursewareLeaveTitle,
+      question: texts.profileUnsavedDataAlertText,
+      yes: texts.coreAlertLeave,
+      no: texts.courseCoursewareStay,
+    );
   }
 
   /// Which lesson it is, for a screen reader.
@@ -129,14 +152,18 @@ class _LessonScreenState extends State<LessonScreen> {
   /// why.
   Future<void> _goTo(String id) async {
     final cubit = context.read<CourseCubit>();
-    PlacedSubsection? find() => cubit.state.answer!.contents.subsection(id);
-    if (find()?.subsection.isLocked ?? false) {
+    Contents contents() => cubit.state.answer!.contents;
+    if (contents().isLocked(id)) {
+      // They were asked about that already.
+      final hadUnsent = _hasUnsent;
       setState(() => _isFindingOut = true);
-      await cubit.findOutWhatIsOpen();
+      await cubit.findOutIfOpen(id);
       if (!mounted) return;
       setState(() => _isFindingOut = false);
+      // The page is still there, so they can give an answer meanwhile.
+      if (!hadUnsent && !await _mayLeave() || !mounted) return;
     }
-    final subsection = find()?.subsection;
+    final subsection = contents().subsection(id)?.subsection;
     if (subsection == null) return;
     if (subsection.lessons.firstOrNull case final lesson?
         when !subsection.isLocked) {
@@ -169,7 +196,7 @@ class _LessonScreenState extends State<LessonScreen> {
       );
     }
     final lesson = place.lesson;
-    return FilledPage(
+    final page = FilledPage(
       from: widget.from,
       title: lesson.unit.name,
       isTitleLive: _hasMoved,
@@ -189,21 +216,33 @@ class _LessonScreenState extends State<LessonScreen> {
           key: ValueKey(lesson.id),
           browserPage: lesson.browserPage,
           onComplete: (id) => _complete(cubit, id),
+          onUnsent: (isUnsent) {
+            if (mounted && isUnsent != _hasUnsent) {
+              setState(() => _hasUnsent = isUnsent);
+            }
+          },
         ),
         null => _NotShown(lesson),
       },
       bottom: _Buttons(
         isFindingOut: _isFindingOut,
         onPrevious: switch (place.previous) {
-          final previous? => () => _show(previous),
+          final previous? => () => _tryToLeave(() => _show(previous)),
           null => null,
         },
         onNext: switch (place.next) {
-          final next? => () => _show(next),
+          final next? => () => _tryToLeave(() => _show(next)),
           null => null,
         },
-        onFinish: () => _finish(place),
+        onFinish: () => _tryToLeave(() => _finish(place)),
       ),
+    );
+    return PopScope(
+      canPop: !_hasUnsent,
+      onPopInvokedWithResult: (hasLeft, _) {
+        if (!hasLeft) _tryToLeave(() => Navigator.pop(context));
+      },
+      child: page,
     );
   }
 }

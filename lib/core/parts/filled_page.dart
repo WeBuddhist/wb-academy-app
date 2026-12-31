@@ -6,8 +6,8 @@ import 'bar_page.dart';
 import 'bar_text.dart';
 
 /// The layout of a page with something that scrolls by itself, such as a web
-/// page. It has all the space between [top] and [bottom]. The bar leads back to
-/// [from].
+/// page. It has all the space between [top] and [bottom], and that of [bottom]
+/// too while someone types. The bar leads back to [from].
 class FilledPage extends StatelessWidget {
   const FilledPage({
     required this.from,
@@ -64,7 +64,9 @@ class FilledPage extends StatelessWidget {
         children: [
           if (top case final top?) _beside(top),
           Expanded(child: body),
-          _beside(bottom),
+          // The keyboard leaves little space. This is outside the page, which
+          // no longer says what covers it.
+          if (MediaQuery.viewInsetsOf(context).bottom == 0) _beside(bottom),
         ],
       ),
     ),

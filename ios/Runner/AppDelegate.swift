@@ -65,6 +65,11 @@ class WebPagesPlugin: NSObject, FlutterPlugin {
     else { return false }
     webView.configuration.userContentController.addUserScript(
       WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+    if #available(iOS 17.0, *) {
+      // A page that the learner left still sends what they did. Otherwise the
+      // iPhone stops it at once, as it does before iOS 17.
+      webView.configuration.preferences.inactiveSchedulingPolicy = .none
+    }
     return true
   }
 

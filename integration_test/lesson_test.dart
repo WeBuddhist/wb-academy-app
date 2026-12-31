@@ -20,16 +20,19 @@ import 'phone_steps.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('a learner reads lessons, also when a sign-in is lost', (
-    tester,
+  /// Opens the course on this phone, with a unit for each of [lessons]: "One",
+  /// "Two" and "Three".
+  Future<(FakeAccounts, LessonPages)> openCourseWith(
+    WidgetTester tester,
+    List<FakeBlock> lessons,
   ) async {
     final accounts = FakeAccounts();
     accounts.contents
       ..sections = [
         FakeBlock.section('Week 1', [
           FakeBlock.subsection('Getting started', [
-            for (final name in ['One', 'Two', 'Three'])
-              FakeBlock.unit(name, [FakeBlock.text()]),
+            for (final (i, lesson) in lessons.indexed)
+              FakeBlock.unit(['One', 'Two', 'Three'][i], [lesson]),
           ]),
         ]),
       ]
@@ -47,6 +50,15 @@ void main() {
     await waitOnPhone(tester, find.text(currentCourse));
     await tester.tap(find.text(currentCourse));
     await waitOnPhone(tester, find.text('Start Course'));
+    return (accounts, pages);
+  }
+
+  testWidgets('a learner reads lessons, also when a sign-in is lost', (
+    tester,
+  ) async {
+    final (accounts, pages) = await openCourseWith(tester, [
+      for (var i = 0; i < 3; i++) FakeBlock.text(),
+    ]);
 
     // The app hears a page that is quicker than any real one.
     await tester.tap(find.text('Start Course'));
@@ -110,5 +122,80 @@ void main() {
     await tester.pumpAndSettle();
     await logOutOnPhone(tester);
     expect(await WebViewCookieManager().clearCookies(), isFalse);
+  });
+
+  testWidgets('a learner answers lessons, also when an answer gets lost', (
+    tester,
+  ) async {
+    final (_, pages) = await openCourseWith(tester, [
+      FakeBlock.problem(),
+      FakeBlock.other('openassessment'),
+      FakeBlock.other('poll'),
+    ]);
+    pages.reads = false;
+    const leaving = 'Leave without submitting?';
+
+    // Until the answer is submitted, the app asks whoever leaves.
+    await tester.tap(find.text('Start Course'));
+    await waitOnPhone(tester, onLesson('One'));
+    await waitOnPhoneUntil(tester, () => showsPage);
+    pages.next = Does.answer;
+    await waitOnPhoneUntil(tester, () => pages.next == null);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text(leaving), findsOneWidget);
+    await tester.tap(find.text('Stay'));
+    await tester.pumpAndSettle();
+
+    // The page itself says nothing when that goes wrong.
+    pages
+      ..failsToGrade = true
+      ..next = Does.submit;
+    await waitOnPhone(
+      tester,
+      find.textContaining('Something went wrong'),
+      because: pages.asked,
+    );
+    await closeMessage(tester);
+    expect(completedMark, findsNothing);
+    pages
+      ..failsToGrade = false
+      ..next = Does.submit;
+    await waitOnPhone(tester, completedMark, because: pages.asked);
+    // On Android, the message is over it for a moment.
+    final next = find.text('Next').hitTestable();
+    await waitOnPhone(tester, next);
+    await tester.tap(next);
+    await waitOnPhone(tester, onLesson('Two'));
+    expect(find.text(leaving), findsNothing);
+
+    // What the learner wrote is saved, though the page is out of sight.
+    await waitOnPhoneUntil(tester, () => showsPage);
+    pages.next = Does.write;
+    await waitOnPhoneUntil(tester, () => pages.next == null);
+    expect(pages.asked, isNot(contains('POST save_submission 200')));
+    await tester.tap(find.text('Next'));
+    await waitOnPhone(tester, onLesson('Three'));
+    await waitOnPhoneUntil(
+      tester,
+      () => pages.asked.contains('POST save_submission 200'),
+    );
+    expect(pages.asked, contains('POST save_submission 200'));
+
+    // A window of the page is one of the app.
+    await waitOnPhoneUntil(tester, () => showsPage);
+    pages.next = Does.voteAgain;
+    await waitOnPhone(
+      tester,
+      find.text('You have already voted in this poll.'),
+    );
+    await closeMessage(tester);
+
+    for (var page = 0; page < 2; page++) {
+      await tester.tap(find.byType(GoBack));
+      await tester.pumpAndSettle();
+    }
+    await logOutOnPhone(tester);
   });
 }

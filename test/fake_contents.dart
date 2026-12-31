@@ -61,10 +61,25 @@ class FakeBlock {
       kind = null,
       due = null;
 
-  /// Gives each learner some of its [parts].
-  FakeBlock.bank(this.parts)
+  /// Any other, by the server's word for its kind.
+  FakeBlock.other(this.type, {this.done = false})
+    : name = type,
+      parts = const [],
+      kind = null,
+      due = null;
+
+  /// Gives each learner some lessons. [parts] are those that this one got.
+  FakeBlock.library(this.parts)
     : type = 'library_content',
       name = 'Questions',
+      done = null,
+      kind = null,
+      due = null;
+
+  /// Gives each learner some of its [parts]. The server lists them all.
+  FakeBlock.bank(this.parts)
+    : type = 'itembank',
+      name = 'Problem bank',
       done = null,
       kind = null,
       due = null;
@@ -118,6 +133,9 @@ class FakeBlock {
 
   Iterable<FakeBlock> of(String type) => all.where((it) => it.type == type);
 
+  bool get _hasScore =>
+      const {'problem', 'openassessment', 'drag-and-drop-v2'}.contains(type);
+
   /// As the server counts for the progress page.
   bool get isComplete => switch (type) {
     'discussion' => true,
@@ -130,7 +148,7 @@ class FakeBlock {
   bool get isHandedIn => parts.isNotEmpty
       ? parts.every((it) => it.isHandedIn)
       : switch (type) {
-          'problem' => done!,
+          _ when _hasScore => done!,
           'chapter' || 'sequential' || 'vertical' => false,
           _ => true,
         };
@@ -294,7 +312,7 @@ class FakeContents {
         'graded': inKind != null,
         'format': inKind,
         'due': block.due,
-        'has_score': block.type == 'problem',
+        'has_score': block._hasScore,
         'special_exam_info': block.isTimed
             ? {'short_description': 'Timed Exam'}
             : null,

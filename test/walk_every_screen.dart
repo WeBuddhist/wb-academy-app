@@ -262,6 +262,10 @@ Future<void> _walk(
   FakeWebView.current.loads = (_) => Loads.lesson;
   await tapAndWait(tester, find.text(texts.coreViewSnackbarTryAgainBtn));
   await check();
+  FakeWebView.current.fillIn();
+  await tap(find.text(texts.courseCoursewareNext));
+  await tap(find.text(texts.courseCoursewareStay));
+  FakeWebView.current.fillIn(isUnsent: false);
   FakeWebView.current.complete(accounts.contents.idOf(accounts.contents.last!));
   await tap(find.text(texts.courseCoursewareNext));
   await tap(find.text(texts.courseCoursewareNext));

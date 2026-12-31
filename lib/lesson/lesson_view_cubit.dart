@@ -37,7 +37,11 @@ class LessonViewCubit extends Cubit<LessonViewState> {
     this._session,
     this._address, {
     required this._onComplete,
+    required this._onUnsent,
     required this._onLink,
+    required this._onFailure,
+    required this._tell,
+    required this._ask,
   }) : super(const LessonViewState(busy: true));
 
   /// Says that a page that we stopped ourselves didn't load, on an iPhone.
@@ -54,8 +58,22 @@ class LessonViewCubit extends Cubit<LessonViewState> {
   /// Called with the id of each block that the learner completes on the page.
   final void Function(String block) _onComplete;
 
+  /// Called when the learner fills in something that would be lost if they left,
+  /// and with false when nothing is.
+  final void Function(bool isUnsent) _onUnsent;
+
   /// Called when the learner presses a link to another page.
   final void Function(Uri address) _onLink;
+
+  /// Called when the server didn't take something that the learner sent. It is
+  /// still on the page.
+  final void Function(Problem problem) _onFailure;
+
+  /// Shows what the page has to say.
+  final Future<void> Function(String message) _tell;
+
+  /// Shows what the page asks. Answers whether the learner agrees.
+  final Future<bool> Function(String question) _ask;
 
   late final view = _pages.newView();
 
@@ -68,15 +86,24 @@ class LessonViewCubit extends Cubit<LessonViewState> {
   /// helps once or not at all.
   bool _hasRenewed = false;
   bool _isDark = false;
+  double _textScale = 1;
 
-  /// Shows the page in the colours of the app, now and later.
-  void look({required Color background, required bool isDark}) {
+  /// Shows the page as the app looks, now and later.
+  void look({
+    required Color background,
+    required bool isDark,
+    required double textScale,
+  }) {
     _isDark = isDark;
+    _textScale = textScale;
     unawaited(view.setBackgroundColor(background));
-    if (state.isShown) unawaited(_paint());
+    if (state.isShown) unawaited(_dress());
   }
 
-  Future<void> _paint() => _run('wbLesson.setDark($_isDark)');
+  Future<void> _dress() async {
+    await _run('wbLesson.setDark($_isDark)');
+    if (_pages.needTextSize) await _run('wbLesson.setTextSize($_textScale)');
+  }
 
   Future<void> _run(String script) async {
     try {
@@ -106,6 +133,8 @@ class LessonViewCubit extends Cubit<LessonViewState> {
     if (state.isShown) {
       await _run('wbLesson.leave()');
       await _left.future.timeout(_patience, onTimeout: () {});
+      // The page would ask whether the learner wants to leave it.
+      await _run('window.onbeforeunload = null');
     }
     await view.loadRequest(Uri.parse('about:blank'));
   }
@@ -138,6 +167,8 @@ class LessonViewCubit extends Cubit<LessonViewState> {
       'WbLesson',
       onMessageReceived: (message) => _hear(jsonDecode(message.message)),
     );
+    await view.setOnJavaScriptAlertDialog((it) => _tell(it.message));
+    await view.setOnJavaScriptConfirmDialog((it) => _ask(it.message));
     final isEarly = await _pages.addScript(view, script);
     // The script ignores being added twice.
     Future<void> addLate(String _) async {
@@ -186,8 +217,14 @@ class LessonViewCubit extends Cubit<LessonViewState> {
         if (!_left.isCompleted) _left.complete();
       case _ when isClosed:
         break;
+      case {'type': 'unsent', 'isUnsent': final bool isUnsent}:
+        _onUnsent(isUnsent);
+      case {'type': 'failed', 'isOffline': final bool isOffline}:
+        _onFailure(isOffline ? ServerFailure.offline : ServerFailure.other);
       case {'type': 'page', 'isLesson': true}:
         _hasRenewed = false;
+        // It can also be the page once more, with nothing filled in.
+        _onUnsent(false);
         unawaited(_show());
       case {'type': 'page'}:
         unawaited(_try(_signInAgainAndLoad));
@@ -195,7 +232,7 @@ class LessonViewCubit extends Cubit<LessonViewState> {
   }
 
   Future<void> _show() async {
-    await _paint();
+    await _dress();
     if (!isClosed) emit(const LessonViewState(isShown: true));
   }
 

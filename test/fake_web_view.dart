@@ -96,6 +96,21 @@ class FakeWebView extends WebViewPlatform {
       ) ==
       NavigationDecision.navigate;
 
+  /// The learner fills in something on the page, or empties it again.
+  void fillIn({bool isUnsent = true}) =>
+      say({'type': 'unsent', 'isUnsent': isUnsent});
+
+  /// The page says [message], such as why a vote doesn't count. Done when it can
+  /// go on.
+  Future<void> alert(String message) =>
+      _page!.alert!(JavaScriptAlertDialogRequest(message: message, url: ''));
+
+  /// The page opens a window that asks [question]. Answers whether the learner
+  /// agrees.
+  Future<bool> confirm(String question) => _page!.confirm!(
+    JavaScriptConfirmDialogRequest(message: question, url: ''),
+  );
+
   /// An iPhone takes the memory of a page away, such as while someone uses
   /// other apps.
   void crash() => _page!.navigation!.fail!(
@@ -175,6 +190,18 @@ class _Controller extends PlatformWebViewController {
   final FakeWebView _fake;
   void Function(JavaScriptMessage)? hear;
   _NavigationDelegate? navigation;
+  Future<void> Function(JavaScriptAlertDialogRequest)? alert;
+  Future<bool> Function(JavaScriptConfirmDialogRequest)? confirm;
+
+  @override
+  Future<void> setOnJavaScriptAlertDialog(
+    Future<void> Function(JavaScriptAlertDialogRequest) onAlert,
+  ) async => alert = onAlert;
+
+  @override
+  Future<void> setOnJavaScriptConfirmDialog(
+    Future<bool> Function(JavaScriptConfirmDialogRequest) onConfirm,
+  ) async => confirm = onConfirm;
 
   @override
   Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async =>

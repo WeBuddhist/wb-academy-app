@@ -64,7 +64,7 @@ We try the official Flutter web view first. It has no built-in way to add our co
 
 Without the script in time, some completions were missed, so we chose our own addition. The community package was compared on paper only, because its stable version doesn't seem to build with our Android tools.
 
-The answers, and the parts that step 3 can bring back: [Trial A](trials/lessons.md).
+The answers: [Trial A](trials/lessons.md).
 
 **Trial B: video.** On the same phones:
 - MP4, HLS and YouTube play, with transcripts, speed, quality and full screen.

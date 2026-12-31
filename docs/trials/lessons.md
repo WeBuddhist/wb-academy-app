@@ -24,12 +24,9 @@ Android 17 emulator and iPhone 18 Pro simulator (iOS 27.3), with `webview_flutte
 | Do links stay out of the lesson? | Yes, on both. Opening them in the browser is not built yet |
 | Do Tibetan and dark mode look right? | Yes, on both. Older Android phones are not tried yet |
 
-Known limits, for step 3 of the plan:
+A known limit:
 
-- A written assignment worth no points looks complete to the app, but never is on the server.
 - If the sign-in is damaged, not just lost, while a written assignment is open, the page can't load the section it asks for. Trying again should work, because the server also removes the damaged sign-in. We know this from the code and haven't tried it. It should be very rare.
-- A graded written assignment reports itself again each time it is opened, so step 3 must not count it again.
-- A link to another page of our own site is stopped too. We still have to decide where it should open.
 
 ### Against staging, 25 December 2026
 
@@ -45,35 +42,29 @@ iPhone 17 simulator (iOS 27.3) and Android 17 emulator, with a learner account m
 
 **A blank page, not explained yet.** On the iPhone simulator, the first lesson after installing stayed blank for over 15 seconds, although the page had arrived. The first time, it still counted as complete. This happened on the first two starts of a new simulator, and not in the nine fresh starts after that. Watch for it on real phones. If it happens there, step 3 must not show or count a lesson before the page is drawn.
 
-### Against staging, on real phones
+### The app itself against staging, 31 December 2026
 
-Not done. Step 3 has to answer these, with the real lesson page. Simulators can't answer for real phones, and the test account had no course with the other kinds of lesson. Use a new learner account for each phone: a finished text lesson doesn't report itself again, so an account that has done the lessons can't test them.
+The finished lesson page of step 3, with a learner account, on the iPhone Air simulator (iOS 27.3) and the Android 17 emulator. Fingers were real touches where it matters: typing, dragging and choosing files.
 
-| Lesson | Works | Completes once, and the server agrees | Sign-in lost while it is open |
-|---|---|---|---|
-| Text | | | not needed |
-| Multilingual Text | | | not needed |
-| Problem | | | |
-| Written assignment with a file | | | |
-| Drag and drop, with and without a Submit button | | | |
-| Survey or poll | | | |
-| Library, any kind inside it | | | not needed |
+| Lesson | Works | Completes once, and the server agrees |
+|---|---|---|
+| Problem with three questions | Yes, on both | Yes, also when partly right |
+| Drag and drop | Yes, on both | Yes, at the first item that is dropped |
+| Drag and drop with a Submit button | Yes, on both | Yes, at Submit |
+| Poll, survey | Yes, on both | Yes |
+| Written assignment with a file, marked by staff | Yes, on both, with a photo on the iPhone | Yes, once it has its final grade |
+| Written assignment, marked by another learner | Yes. Tried on the iPhone | Yes, once the other learner marked it |
+| Written assignment, marked by the learner | Yes. Tried on Android | Yes, at once |
+| Problem bank that gives two of its three questions | Yes. Answered on Android, only opened on the iPhone | No. The server waits for the third one, which the learner never gets |
+| A subsection that opens at a certain score | Yes, on both | A wrong answer leaves it locked, and a better one opens it within some seconds |
 
-Also note how Tibetan and dark mode look on real lessons, and the oldest Android phone tried.
+Found there, and mended in the app:
 
-## What step 3 can bring back
+- On Android, holding an item for longer before dragging it began the phone's own dragging, and nothing was dropped.
+- On Android, the keyboard could hide the field that the learner types into.
+- On an iPhone, the button to choose files made the page wider than the screen.
+- Without internet, a written assignment couldn't save its text, and leaving it lost that without a question. So did leaving with a file that was chosen but not uploaded.
 
-To copy a file or a folder from the tag, for example:
+### On real phones
 
-```bash
-git checkout trials -- assets/trial/lesson_page.js
-```
-
-- `assets/trial/lesson_page.js`, the script inside a lesson page that notices when it is complete. It needs an entry in `pubspec.yaml`. The trial's entry leaves production out, so don't copy it as it is
-- `test/trial/lesson_page_test.mjs`, the script's test. It needs Node and a line in the `Makefile`
-- `lib/trial/web_session.dart` and `lesson_screen.dart`, which sign the page in, again if needed. They use `trial.dart`, and `newWebSession()` in `trial_server.dart`, which asks the server for the web session. The app itself has nothing for that yet
-- Their native parts: `LessonPagePlugin.kt`, its line in `AppActivity.kt` and `androidx.webkit` in `android/app/build.gradle.kts`, and `LessonPagePlugin` in `ios/Runner/AppDelegate.swift`
-- For files in written assignments, `lib/trial/choose_files.dart`, and the camera and microphone texts in `ios/Runner/Info.plist`
-- The web view and file packages in `pubspec.yaml`
-
-The trial's pretend server had answers written by hand, and that hid a sign-in bug. Use answers recorded from staging and cleaned up, as the spec asks.
+Not done. Simulators can't answer for real phones. Use a new lesson for each phone: a finished one doesn't report itself again. Still to see: the camera, a sign-in that is lost while a written assignment or drag and drop is open, and the oldest Android phone that the app supports.

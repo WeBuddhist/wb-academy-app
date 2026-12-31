@@ -1,11 +1,28 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import '../test/fake_accounts.dart';
 import '../test/fake_contents.dart';
 
+/// What the learner does on a page. Each is a function in the page itself.
+enum Does {
+  /// Fills in an answer.
+  answer,
+
+  /// Submits it.
+  submit,
+
+  /// Writes an essay, which the page saves by itself after a moment. Until then
+  /// it asks whoever leaves if they are sure.
+  write,
+
+  /// Votes for a second time, which the page refuses in a window.
+  voteAgain,
+}
+
 /// The website of a pretend Open edX, for a phone's real web view: a small page
-/// for each text, which talks to the server the way Open edX's own do.
+/// for each lesson, which talks to the server the way Open edX's own do.
 ///
 /// It is as strict as the real one about who is signed in.
 class LessonPages {
@@ -21,6 +38,12 @@ class LessonPages {
 
   /// Whether the learner reads what is open. Pages that load say it at once.
   bool reads = true;
+
+  /// What the learner does next on the page that is open.
+  Does? next;
+
+  /// Whether the server fails to grade an answer.
+  bool failsToGrade = false;
 
   /// Holds back what the server says to a learner who read something.
   Completer<void>? holds;
@@ -47,11 +70,28 @@ class LessonPages {
           isHolding = false;
         }
         response.statusCode = _isSignedIn(request) ? 200 : 403;
-        response.write('{"result": "ok"}');
+        response.write(
+          handler == 'save_submission'
+              ? '{"success": true}'
+              : '{"result": "ok"}',
+        );
         asked.add('POST $handler ${response.statusCode}');
-        if (_isSignedIn(request)) _accounts.contents.complete(_block(id));
-      case ['learner-reads']:
-        response.write(reads);
+        if (_isSignedIn(request) && handler == 'publish_completion') {
+          _accounts.contents.complete(_block(id));
+        }
+      case ['courses', _, 'xblock', final id, 'handler', _, 'problem_check']:
+        final status = switch (_isSignedIn(request)) {
+          false => 403,
+          true when failsToGrade => 500,
+          true => 200,
+        };
+        response.statusCode = status;
+        response.write('{"success": "correct"}');
+        asked.add('POST problem_check $status');
+        if (status == 200) _accounts.contents.complete(_block(id));
+      case ['learner']:
+        response.write(jsonEncode({'reads': reads, 'does': next?.name}));
+        next = null;
       default:
         return false;
     }
@@ -80,14 +120,39 @@ class LessonPages {
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-  // Sooner than a real page would, to catch a script that arrives too late.
-  (async function read() {
-    if (await (await fetch('/learner-reads')).text() !== 'true') {
-      return setTimeout(read, 200);
-    }
+  function send(handler, onload) {
     const request = new XMLHttpRequest();
-    request.open('POST', '/courses/course-v1:Demo/xblock/$id/handler/publish_completion');
+    request.open('POST', '/courses/course-v1:Demo/xblock/$id/handler/' + handler);
+    request.onload = () => request.status === 200 && onload?.();
     request.send('{}');
+  }
+  const acts = {
+    answer() {
+      const field = document.querySelector('input');
+      field.value = '42';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    submit() {
+      // As Open edX does, this shows the problem anew.
+      const field = document.querySelector('input');
+      send('xmodule_handler/problem_check', () => (field.defaultValue = field.value));
+    },
+    write() {
+      window.onbeforeunload = () => 'It is not saved yet.';
+      setTimeout(() => send('save_submission', () => (window.onbeforeunload = null)), 2000);
+    },
+    voteAgain: () => alert('You have already voted in this poll.'),
+  };
+  // Sooner than a real page would, to catch a script that arrives too late.
+  let hasRead = false;
+  (async function learn() {
+    const { reads, does } = await (await fetch('/learner')).json();
+    if (reads && !hasRead) {
+      hasRead = true;
+      send('publish_completion');
+    }
+    if (does) acts[does]();
+    setTimeout(learn, 200);
   })();
 </script>
 </head>
@@ -95,6 +160,10 @@ class LessonPages {
 <section id="course-content">
   <h2>སྨོན་ལམ།</h2>
   <p>བདེ་གཤེགས་སྙིང་པོས་འགྲོ་ཀུན་ཡོངས་ལ་ཁྱབ། May all beings be well.</p>
+  <div data-usage-id="$id">
+    <div class="problems-wrapper"><input type="text" value=""></div>
+    <div class="step--response"><textarea></textarea></div>
+  </div>
 </section>
 </body>
 </html>''';

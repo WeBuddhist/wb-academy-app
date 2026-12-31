@@ -16,6 +16,14 @@ class CourseCubit extends AnswerCubit<CourseStanding> {
   /// Whether the results are still to come. They take longer than the contents.
   bool get isWaitingForResults => state.busy && state.answer?.results == null;
 
+  /// How long the server can take to open what an answer unlocks. It works out
+  /// the grade first.
+  static const _timeToOpen = Duration(seconds: 10);
+  static const _untilNextTry = Duration(seconds: 2);
+
+  /// Runs while the server may still be doing that.
+  Timer? _opening;
+
   /// The blocks that the learner completed while the course is open. What the
   /// server answers can be from before that.
   final _completed = <String>{};
@@ -52,21 +60,45 @@ class CourseCubit extends AnswerCubit<CourseStanding> {
     await comeBack();
   }
 
-  /// Done when the app knows what is open by now, or that it can't find out.
-  /// What the learner completed can have opened something, here or on the
-  /// website.
-  Future<void> findOutWhatIsOpen() => _comingBack ?? comeBack();
+  /// Done when the app knows whether the locked [subsection] is open by now, or
+  /// that it can't find out. What the learner completed can have opened it, here
+  /// or on the website.
+  Future<void> findOutIfOpen(String subsection) async {
+    await (_comingBack ?? comeBack());
+    while (_opening != null &&
+        (state.answer?.contents.isLocked(subsection) ?? false)) {
+      await Future<void>.delayed(_untilNextTry);
+      if (isClosed) return;
+      await (_comingBack ?? comeBack());
+    }
+  }
+
+  /// Asks once more when the server has had the time to open something.
+  void _waitForOpening() {
+    _opening?.cancel();
+    _opening = Timer(_timeToOpen, () {
+      _opening = null;
+      if (state.answer?.contents.isAnyLocked ?? false) unawaited(comeBack());
+    });
+  }
 
   /// The learner completed the block called [id], and the server knows it. The
   /// course says so at once. Only the server counts the [Results].
   ///
-  /// It can come after the learner left the lesson, or the course.
+  /// It can come after the learner left the lesson, or the course. It comes again
+  /// for each new answer, and when they open an assignment that has its grade.
   void complete(String id) {
-    if (!_completed.add(id)) return;
-    if (!_isInLesson) _lateCompletions.add();
+    final isFirst = _completed.add(id);
+    if (isFirst && !_isInLesson) _lateCompletions.add();
     if (isClosed) return;
     final standing = state.answer;
     if (standing == null) return;
+    final contents = standing.contents;
+    // A better answer can open something too.
+    if (contents.isAnyLocked && (isFirst || contents.givesPoints(id))) {
+      _waitForOpening();
+    }
+    if (!isFirst) return;
     emit(
       AnswerState(
         answer: standing.withCompleted(id),
@@ -76,9 +108,13 @@ class CourseCubit extends AnswerCubit<CourseStanding> {
     );
     // One of them may open now. Otherwise the server can wait until the learner
     // comes back from the lesson.
-    final isAnyLocked = standing.contents.subsections.any(
-      (it) => it.subsection.isLocked,
-    );
-    if (isAnyLocked || !_isInLesson) unawaited(comeBack());
+    if (contents.isAnyLocked || !_isInLesson) unawaited(comeBack());
+  }
+
+  @override
+  Future<void> close() {
+    _opening?.cancel();
+    _opening = null;
+    return super.close();
   }
 }

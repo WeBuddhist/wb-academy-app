@@ -7,18 +7,19 @@ import 'keyboard_press.dart';
 import 'look.dart';
 
 /// Asks [question] before doing something someone could regret. Answers whether
-/// they chose [yes].
+/// they chose [yes]. The other answer is "Cancel", unless there is a [no].
 Future<bool> ask(
   BuildContext context, {
   required String title,
   required String question,
   required String yes,
+  String? no,
 }) async =>
     await _openWindow(
       context,
       title: title,
       message: question,
-      answers: {false: Texts.of(context).coreAlertCancel, true: yes},
+      answers: {false: no ?? Texts.of(context).coreAlertCancel, true: yes},
       risky: true,
     ) ??
     false;
@@ -89,18 +90,19 @@ Future<T?> _openWindow<T extends Object>(
   );
 }
 
-/// Tells someone that what they wanted didn't work.
-void tell(BuildContext context, String problem) {
+/// Tells someone something, such as that what they wanted didn't work. Done when
+/// they have read it or, on Android, at once.
+Future<void> tell(BuildContext context, String message) async {
   if (!usesCupertino(context)) {
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(problem)));
+        .showSnackBar(SnackBar(content: Text(message)));
     return;
   }
   final textTheme = Theme.of(context).textTheme;
-  showCupertinoDialog<void>(
+  await showCupertinoDialog<void>(
     context: context,
     builder: (context) => CupertinoAlertDialog(
-      content: Text(problem, style: textTheme.bodyLarge),
+      content: Text(message, style: textTheme.bodyLarge),
       actions: [
         _Answer(
           MaterialLocalizations.of(context).okButtonLabel,

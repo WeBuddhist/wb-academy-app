@@ -68,7 +68,7 @@ What the Flutter app must do before it replaces the native apps. Launch needs ev
 | U3 | Answer problems and see the result | Both | 3 | ☐ | ☐ |
 | U4 | Complete written assignments, including attaching a file | Both | 3 | ☐ | ☐ |
 | U5 | Use drag-and-drop, survey and library lessons | Both | 3 | ☐ | ☐ |
-| U6 | Use word cloud and external tool (LTI) lessons (Android today), and peer instruction lessons (iOS today) | Partly | 3 | ☐ | ☐ |
+| U6 | Open a rare kind of lesson, such as a word cloud, an external tool (LTI) or peer instruction, in the browser | Partly | 3 | ☐ | ☐ |
 | U7 | See a clear message and a browser link for a lesson the app can't show | Both | 3 | ☐ | ☐ |
 | U8 | Move between lessons, see their position, and go on to the next section | Both | 3 | ☐ | ☐ |
 | U9 | See a lesson marked complete right away, without reloading | Both | 3 | ☐ | ☐ |

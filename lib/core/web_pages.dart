@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -24,13 +27,42 @@ class WebPages {
     }
   }
 
-  /// Makes a web view in which videos play in their place.
-  WebViewController newView() => WebViewController.fromPlatformCreationParams(
-    WebViewPlatform.instance is WebKitWebViewPlatform
-        // An iPhone otherwise plays every one in full screen.
-        ? WebKitWebViewControllerCreationParams(allowsInlineMediaPlayback: true)
-        : const PlatformWebViewControllerCreationParams(),
-  );
+  /// Whether pages only follow the text size of the phone if the app says so.
+  /// Android's do it by themselves.
+  bool get needTextSize => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Makes a web view in which videos play in their place, and pages can ask for
+  /// files.
+  WebViewController newView() {
+    final view = WebViewController.fromPlatformCreationParams(
+      WebViewPlatform.instance is WebKitWebViewPlatform
+          // An iPhone otherwise plays every one in full screen.
+          ? WebKitWebViewControllerCreationParams(
+              allowsInlineMediaPlayback: true,
+            )
+          : const PlatformWebViewControllerCreationParams(),
+    );
+    // An iPhone's lets the learner choose files by itself.
+    if (view.platform case final AndroidWebViewController android) {
+      unawaited(android.setOnShowFileSelector(_chooseFiles));
+    }
+    return view;
+  }
+
+  /// Lets the learner choose files for a page. Answers with their addresses, or
+  /// with none if the learner changed their mind.
+  Future<List<String>> _chooseFiles(FileSelectorParams wanted) async {
+    try {
+      return await _native.invokeListMethod<String>('chooseFiles', {
+            'types': wanted.acceptTypes,
+            'several': wanted.mode == FileSelectorMode.openMultiple,
+          }) ??
+          const [];
+    } on PlatformException {
+      // Without an answer, the page's button would never work again.
+      return const [];
+    }
+  }
 
   /// Has each page that [view] opens run [script] before its own ones. Answers
   /// false if the web view is too old for that, which only Android's can be.

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../core/open_page.dart';
+import '../core/parts/ask.dart';
 import '../core/parts/buttons.dart';
 import '../core/parts/wait.dart';
 import '../core/problem_card.dart';
@@ -19,6 +20,7 @@ class LessonView extends StatelessWidget {
     this.address, {
     required this.browserPage,
     required this.onComplete,
+    required this.onUnsent,
     super.key,
   });
 
@@ -31,6 +33,10 @@ class LessonView extends StatelessWidget {
   /// still come shortly after they left.
   final void Function(String block) onComplete;
 
+  /// Called when the learner fills in something that would be lost if they left,
+  /// and with false when nothing is.
+  final void Function(bool isUnsent) onUnsent;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => LessonViewCubit(
@@ -38,12 +44,32 @@ class LessonView extends StatelessWidget {
       context.read<ServerClient>().webSession,
       address,
       onComplete: onComplete,
+      onUnsent: onUnsent,
       onLink: (address) {
         if (context.mounted) openPage(context, address);
       },
+      onFailure: (problem) {
+        if (context.mounted) tell(context, problem.explain(Texts.of(context)));
+      },
+      tell: (message) async {
+        if (context.mounted) await tell(context, message);
+      },
+      ask: (question) async => context.mounted && await _ask(context, question),
     )..open(),
     child: _Page(browserPage),
   );
+
+  /// Asks what the page asks. Answers whether the learner agrees.
+  static Future<bool> _ask(BuildContext context, String question) async =>
+      await offer(
+        context,
+        message: question,
+        answers: {
+          true: MaterialLocalizations.of(context).okButtonLabel,
+          false: Texts.of(context).coreAlertCancel,
+        },
+      ) ??
+      false;
 }
 
 class _Page extends StatefulWidget {
@@ -63,6 +89,7 @@ class _PageState extends State<_Page> {
     context.read<LessonViewCubit>().look(
       background: colorScheme.surface,
       isDark: brightness == Brightness.dark,
+      textScale: MediaQuery.textScalerOf(context).scale(16) / 16,
     );
   }
 

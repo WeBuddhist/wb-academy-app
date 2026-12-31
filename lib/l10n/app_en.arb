@@ -112,6 +112,7 @@
   },
   "coreAccessibilityShowPassword": "Show password",
   "coreAlertCancel": "Cancel",
+  "coreAlertLeave": "Leave",
   "coreAlertLogout": "Log out",
   "coreCoursewareNextSection": "Next section",
   "@coreCoursewareNextSection": {
@@ -370,6 +371,10 @@
     "description": "The button at the end of a subsection, in place of \"Next\"."
   },
   "courseCoursewareGoodWork": "Good job!",
+  "courseCoursewareLeaveTitle": "Leave without submitting?",
+  "@courseCoursewareLeaveTitle": {
+    "description": "Asks a learner who leaves a problem or a poll after they filled something in. Below it: \"Changes you have made will be discarded.\""
+  },
   "courseCoursewareLessonPosition": "{number} of {total}",
   "@courseCoursewareLessonPosition": {
     "description": "Says which lesson of a unit this is, such as \"2 of 5\".",
@@ -389,6 +394,10 @@
   "courseCoursewarePrevious": "Prev",
   "@courseCoursewarePrevious": {
     "description": "The button that leads to the previous lesson. Short, because it is beside \"Next\"."
+  },
+  "courseCoursewareStay": "Stay",
+  "@courseCoursewareStay": {
+    "description": "The answer to \"Leave without submitting?\" that keeps the learner in the lesson. The other one is \"Leave\"."
   },
   "courseCoursewareSubsectionReached": "You've reached the end of “{subsectionName}”. Some of it isn't completed yet.",
   "@courseCoursewareSubsectionReached": {
@@ -521,5 +530,6 @@
   "profileSettingsThemeTitle": "Theme",
   "@profileSettingsThemeTitle": {
     "description": "Names the setting for light or dark colours."
-  }
+  },
+  "profileUnsavedDataAlertText": "Changes you have made will be discarded."
 }

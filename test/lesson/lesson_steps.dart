@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wb_academy/core/parts/wait.dart';
 import 'package:wb_academy/core/problem_card.dart';
@@ -34,8 +35,13 @@ bool get showsPage {
 Future<void> press(WidgetTester tester, String button) =>
     tapAndWait(tester, find.text(button).hitTestable());
 
-/// The learner reads the text of [block] to its end.
-Future<void> read(
+/// The learner reads that something didn't work. An iPhone says it in a window.
+Future<void> closeMessage(WidgetTester tester) async {
+  if (defaultTargetPlatform == TargetPlatform.iOS) await press(tester, 'OK');
+}
+
+/// The learner completes [block], such as by reading it to its end.
+Future<void> completeLesson(
   WidgetTester tester,
   FakeAccounts accounts,
   FakeBlock block,

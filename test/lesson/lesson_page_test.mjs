@@ -18,7 +18,13 @@ const address = (block, handler) =>
  * A lesson page with the script in it. `answer` plays the server: it gets each
  * request that arrives, and returns the status and body to answer with.
  */
-function openPage({ answer = () => [200, '{}'], frame = false, isLesson = true } = {}) {
+function openPage({
+  answer = () => [200, '{}'],
+  frame = false,
+  isLesson = true,
+  fields = [],
+  isWriting = false,
+} = {}) {
   const arrived = [];
   const messages = [];
 
@@ -61,7 +67,7 @@ function openPage({ answer = () => [200, '{}'], frame = false, isLesson = true }
   }
 
   const timers = [];
-  const page = {
+  const page = Object.assign(new EventTarget(), {
     XMLHttpRequest,
     console,
     setTimeout: (run) => timers.push(run),
@@ -69,12 +75,16 @@ function openPage({ answer = () => [200, '{}'], frame = false, isLesson = true }
     document: Object.assign(new EventTarget(), {
       readyState: 'loading',
       getElementById: (id) => (id === 'course-content' && isLesson ? {} : null),
+      querySelector: (parts) =>
+        isWriting && parts === '.step--response textarea' ? {} : null,
+      querySelectorAll: (parts) => (parts === 'input, select, textarea' ? fields : []),
+      documentElement: { style: {} },
       adoptedStyleSheets: [],
     }),
     CSSStyleSheet: class {
       replaceSync() {}
     },
-  };
+  });
   page.window = page;
   page.parent = frame ? {} : page;
   vm.createContext(page);
@@ -89,6 +99,16 @@ function openPage({ answer = () => [200, '{}'], frame = false, isLesson = true }
     signedInAgain: () => page.wbLesson.signedInAgain(),
     runTimers: () => timers.splice(0).forEach((run) => run()),
     completed: () => messages.filter((message) => message.type === 'completed'),
+
+    /** The learner changes a field, as `change` does it. */
+    fill(change) {
+      change();
+      page.document.dispatchEvent(new Event('input'));
+    },
+
+    /** Whether the page last said that something on it isn't submitted. */
+    hasUnsent: () =>
+      messages.filter((message) => message.type === 'unsent').at(-1)?.isUnsent ?? false,
 
     /** Sends a request as the page's own code would, and records what it hears. */
     request(url, { body = '{}', headers = {}, async = true } = {}) {
@@ -106,6 +126,28 @@ function openPage({ answer = () => [200, '{}'], frame = false, isLesson = true }
       request.send(body);
       return heard;
     },
+  };
+}
+
+/**
+ * A field of a page, in the part of it called `within`. A new one has what the
+ * server knows as its default.
+ */
+function field({ within = '.problems-wrapper', block = text, submit = 'True', ...rest } = {}) {
+  const wrapper = {
+    dataset: { usageId: block },
+    querySelector: () => (submit ? { dataset: { shouldEnableSubmitButton: submit } } : null),
+  };
+  return {
+    type: 'text',
+    tagName: 'INPUT',
+    value: '',
+    defaultValue: '',
+    disabled: false,
+    style: {},
+    closest: (parts) =>
+      parts === '[data-usage-id]' || parts.split(', ').includes(within) ? wrapper : null,
+    ...rest,
   };
 }
 
@@ -135,9 +177,13 @@ test('a problem counts when the server graded it, right or wrong', async () => {
 });
 
 test('a written assignment counts when its grade is final', async () => {
-  const graded = '<li class="step--grade is--complete is--showing">';
+  const points = '<span class="grade__value__earned">2</span>';
+  const graded = `<li class="step--grade is--complete is--showing">${points}`;
   assert.equal(await completes('render_grade', graded), true);
   assert.equal(await completes('render_grade', '<li class="step--grade">'), false);
+  // The server never counts one that is worth no points.
+  const noPoints = '<li class="step--grade is--complete is--showing">Your Grade';
+  assert.equal(await completes('render_grade', noPoints), false);
   // Finishing only the writing step isn't finishing the assignment.
   assert.equal(await completes('render_submission', graded), false);
 });
@@ -309,9 +355,268 @@ test('a page with nothing to send can go at once', () => {
   assert.deepEqual(page.messages, [{ type: 'left' }]);
 });
 
+test('a page that the learner leaves still saves what they wrote', async () => {
+  const page = openPage({ isWriting: true, answer: () => [200, '{"success": true}'] });
+  page.page.onbeforeunload = () => {};
+  page.page.wbLesson.leave();
+  assert.deepEqual(page.messages, []);
+
+  // A written assignment does this by itself after a few seconds.
+  page.page.onbeforeunload = null;
+  page.request(address(text, 'save_submission'));
+  await settle();
+  assert.equal(page.arrived.length, 1);
+  assert.deepEqual(page.messages, [{ type: 'left' }]);
+});
+
+test('what they wrote is not saved while the server does not have it', async () => {
+  let isOffline = true;
+  const page = openPage({
+    isWriting: true,
+    answer: () => (isOffline ? [0, ''] : [200, '{"success": true}']),
+  });
+  page.request(address(text, 'save_submission'));
+  await settle();
+  assert.equal(page.hasUnsent(), true);
+
+  // The page tries again every few seconds, also once the learner has left it.
+  page.page.wbLesson.leave();
+  assert.deepEqual(page.messages.filter((it) => it.type === 'left'), []);
+  isOffline = false;
+  page.request(address(text, 'save_submission'));
+  await settle();
+  assert.equal(page.hasUnsent(), false);
+  assert.equal(page.messages.at(-1).type, 'left');
+});
+
+test('handing in what they wrote saves it too', async () => {
+  const page = openPage({
+    isWriting: true,
+    answer: ({ url }) => (url.endsWith('/submit') ? [200, '[true, 7, 1]'] : [500, '']),
+  });
+  page.request(address(text, 'save_submission'));
+  await settle();
+  page.request(address(text, 'submit'));
+  await settle();
+  assert.equal(page.hasUnsent(), false);
+});
+
+test('marks that the learner gives up do not keep the page', () => {
+  const page = openPage();
+  page.page.onbeforeunload = () => {};
+  page.page.wbLesson.leave();
+  assert.deepEqual(page.messages, [{ type: 'left' }]);
+});
+
+test('a page that the learner leaves is silent', () => {
+  const page = openPage();
+  const sound = { paused: false, pause() { this.paused = true; } };
+  page.page.document.querySelectorAll = () => [sound];
+  page.page.wbLesson.leave();
+  assert.equal(sound.paused, true);
+});
+
+test('the app hears when an answer is not submitted yet', () => {
+  const answer = field();
+  const page = openPage({ fields: [answer] });
+  page.fill(() => (answer.value = '42'));
+  page.fill(() => (answer.value = '421'));
+  assert.deepEqual(page.messages, [{ type: 'unsent', isUnsent: true }]);
+
+  page.fill(() => (answer.value = ''));
+  assert.equal(page.hasUnsent(), false);
+});
+
+test('every kind of field counts as an answer', () => {
+  const option = (defaultSelected) => ({ defaultSelected });
+  for (const [answer, change] of [
+    [field({ type: 'radio', checked: false, defaultChecked: false }), { checked: true }],
+    [field({ type: 'checkbox', checked: true, defaultChecked: true }), { checked: false }],
+    [field({ tagName: 'TEXTAREA', defaultValue: '\n  ', value: '\n  ' }), { value: 'Good' }],
+    [
+      field({ tagName: 'SELECT', selectedIndex: 0, options: [option(false), option(false)] }),
+      { selectedIndex: 1 },
+    ],
+    [
+      field({ tagName: 'SELECT', selectedIndex: 1, options: [option(false), option(true)] }),
+      { selectedIndex: 0 },
+    ],
+  ]) {
+    const page = openPage({ fields: [answer] });
+    page.fill(() => {});
+    assert.equal(page.hasUnsent(), false, answer.type);
+    page.fill(() => Object.assign(answer, change));
+    assert.equal(page.hasUnsent(), true, `${answer.tagName} ${answer.type}`);
+  }
+});
+
+test('what cannot be lost is not an unsubmitted answer', () => {
+  for (const [why, answer] of [
+    ['no attempts are left', field({ submit: 'False' })],
+    ['the vote is final', field({ within: '.poll-block', submit: null, disabled: true })],
+    ['only a script uses it', field({ style: { display: 'none' } })],
+    ['it saves itself', field({ within: '.step--response', submit: null })],
+  ]) {
+    const page = openPage({ fields: [answer] });
+    page.fill(() => (answer.value = '42'));
+    assert.equal(page.hasUnsent(), false, why);
+  }
+});
+
+test('marking another learner is not lost either', () => {
+  const mark = field({ within: '.step--peer-assessment', submit: null });
+  const page = openPage({ fields: [mark] });
+  page.fill(() => (mark.value = 'Well said'));
+  assert.equal(page.hasUnsent(), true);
+});
+
+test('a file that is not uploaded yet would be lost', () => {
+  const file = field({ type: 'file', within: "input[type='file']", submit: null });
+  const page = openPage({ fields: [file] });
+  page.fill(() => (file.value = 'C:\\fakepath\\lotus.png'));
+  assert.equal(page.hasUnsent(), true);
+});
+
+test('an answer on its way is not lost, unless it does not arrive', async () => {
+  for (const handler of ['xmodule_handler/problem_check', 'vote', 'peer_assess']) {
+    const answer = field();
+    const page = openPage({ fields: [answer], answer: () => [0, ''] });
+    page.fill(() => (answer.value = '42'));
+    page.request(address(text, handler));
+    assert.equal(page.hasUnsent(), false, handler);
+    await settle();
+    assert.equal(page.hasUnsent(), true, handler);
+  }
+});
+
+test('what the learner types while it is being saved is not saved', async () => {
+  const answer = field();
+  const page = openPage({ fields: [answer], answer: () => [200, '{"success": true}'] });
+  page.fill(() => (answer.value = '4'));
+  page.request(address(text, 'xmodule_handler/problem_save'));
+  page.fill(() => (answer.value = '42'));
+  await settle();
+  assert.equal(page.hasUnsent(), true);
+});
+
+test('an answer is submitted once the server has graded it', async () => {
+  const answer = field();
+  const page = openPage({ fields: [answer], answer: () => [200, '{"success": "correct"}'] });
+  page.fill(() => (answer.value = '42'));
+  page.request(address(text, 'xmodule_handler/problem_check'));
+  // The page then shows the problem again, with the answer that the server has.
+  answer.defaultValue = '42';
+  await settle();
+  assert.equal(page.hasUnsent(), false);
+});
+
+test('a saved answer is not lost, though the page stays as it was', async () => {
+  for (const handler of ['xmodule_handler/problem_save', 'vote']) {
+    const saved = field({ type: 'radio', checked: false, defaultChecked: false });
+    const other = field({ block: 'another' });
+    const page = openPage({ fields: [saved, other], answer: () => [200, '{"success": true}'] });
+    page.fill(() => (saved.checked = true));
+    page.request(address(text, handler));
+    await settle();
+    assert.equal(page.hasUnsent(), false, handler);
+
+    page.fill(() => (other.value = '42'));
+    page.request(address(text, handler));
+    await settle();
+    assert.equal(page.hasUnsent(), true, handler);
+  }
+});
+
+test('a refused answer is still not submitted', async () => {
+  const answer = field();
+  const page = openPage({
+    fields: [answer],
+    answer: () => [200, '{"success": "You must wait 20 seconds."}'],
+  });
+  page.fill(() => (answer.value = '42'));
+  page.request(address(text, 'xmodule_handler/problem_check'));
+  await settle();
+  assert.equal(page.hasUnsent(), true);
+});
+
+test('the app hears when an answer did not reach the server', async () => {
+  for (const [status, isOffline] of [[0, true], [500, false]]) {
+    for (const handler of [
+      'xmodule_handler/problem_check',
+      'vote',
+      'drop_item',
+      'do_attempt',
+    ]) {
+      const page = openPage({ answer: () => [status, ''] });
+      page.request(address(text, handler));
+      await settle();
+      assert.deepEqual(page.messages, [{ type: 'failed', isOffline }], handler);
+    }
+  }
+});
+
+test('it hears nothing about what the learner did not do, or what the page says', async () => {
+  const page = openPage({ answer: () => [0, ''] });
+  for (const handler of ['publish_completion', 'render_grade']) {
+    page.request(address(text, handler));
+  }
+  await settle();
+  assert.deepEqual(page.messages, []);
+});
+
+test('a learner can vote again after a vote was lost', async () => {
+  const submit = { disabled: true };
+  const page = openPage({ answer: () => [0, ''] });
+  page.page.document.querySelectorAll = (parts) =>
+    parts === '.poll-block button.submit' ? [submit] : [];
+  page.request(address(text, 'vote'));
+  await settle();
+  assert.equal(submit.disabled, false);
+});
+
+test('sound begins at the first tap', () => {
+  const page = openPage({ frame: true });
+  const sound = { preload: 'none', readyState: 0 };
+  const touch = Object.assign(new Event('pointerdown'), {});
+  Object.defineProperty(touch, 'target', { value: { closest: () => sound } });
+  page.page.document.dispatchEvent(touch);
+  assert.equal(sound.preload, 'metadata');
+});
+
+test('only one recording plays at a time', () => {
+  const page = openPage();
+  const recording = () => ({ paused: false, pause() { this.paused = true; } });
+  const [first, second] = [recording(), recording()];
+  page.page.document.querySelectorAll = () => [first, second];
+  const play = new Event('play');
+  Object.defineProperty(play, 'target', { value: second });
+  page.page.document.dispatchEvent(play);
+  assert.deepEqual([first.paused, second.paused], [true, false]);
+});
+
+test('the keyboard does not hide what the learner types into', () => {
+  const { page } = openPage();
+  const shown = [];
+  const active = (parts) => ({
+    matches: (wanted) => wanted.split(', ').includes(parts),
+    scrollIntoView: () => shown.push(parts),
+  });
+  for (const parts of ['textarea', 'body']) {
+    page.document.activeElement = active(parts);
+    page.dispatchEvent(new Event('resize'));
+  }
+  assert.deepEqual(shown, ['textarea']);
+});
+
+test('the text has the size that the app asks for', () => {
+  const { page } = openPage();
+  page.wbLesson.setTextSize(1.3);
+  assert.equal(page.document.documentElement.style.webkitTextSizeAdjust, '130%');
+});
+
 test('the page is dark only while the app is', () => {
   const { page } = openPage();
-  const [dark] = page.document.adoptedStyleSheets;
+  const dark = page.document.adoptedStyleSheets.at(-1);
   assert.equal(dark.disabled, true);
   page.wbLesson.setDark(true);
   assert.equal(dark.disabled, false);

@@ -290,7 +290,7 @@ void main() {
     await openUnitIn(tester, 'Getting started', 'Talk about it');
     expect(completedMark, findsNothing);
     await press(tester, 'Prev');
-    await read(tester, accounts, second);
+    await completeLesson(tester, accounts, second);
     await press(tester, 'Next');
     expect(onLesson('Talk about it'), findsOneWidget);
     expect(completedMark, findsOneWidget);
@@ -314,7 +314,7 @@ void main() {
     contents.sections.last.parts.single.parts.single.parts
       ..clear()
       ..add(
-        FakeBlock.bank([
+        FakeBlock.library([
           FakeBlock.text(name: 'From the library'),
           FakeBlock.text(),
           FakeBlock.text(),

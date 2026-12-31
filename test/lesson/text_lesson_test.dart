@@ -73,7 +73,7 @@ void main() {
     expect(find.text('1 of 1'), findsNothing);
 
     // The page says it of the whole, and of the text in one language.
-    await read(tester, accounts, translated);
+    await completeLesson(tester, accounts, translated);
     web().complete(contents.idOf(translated.parts.first));
     await tester.pumpAndSettle();
     expect(completedMark, findsOneWidget);
@@ -282,7 +282,7 @@ void main() {
 
       // The server takes its time to say so.
       contents.troubleWith = 'course_info';
-      await read(tester, accounts, verses);
+      await completeLesson(tester, accounts, verses);
       expect(completedMark, findsOneWidget);
       final isTold = defaultTargetPlatform == TargetPlatform.iOS;
       expect(announced(tester), [if (isTold) 'Completed']);
@@ -303,7 +303,7 @@ void main() {
       tester,
     ) async {
       await openVerses(tester);
-      await read(tester, accounts, verses);
+      await completeLesson(tester, accounts, verses);
       await tapAndWait(tester, find.byType(GoBack));
       expect(
         find.text('You have completed 50% of the course progress'),
@@ -408,10 +408,10 @@ void main() {
         ]),
       );
       await openVerses(tester);
-      await read(tester, accounts, verses);
+      await completeLesson(tester, accounts, verses);
       await letRequestsFinish(tester);
       final before = contents.asked.length;
-      await read(tester, accounts, verses);
+      await completeLesson(tester, accounts, verses);
       await letRequestsFinish(tester);
       expect(contents.asked, hasLength(before));
     });
@@ -428,7 +428,7 @@ void main() {
       final last = contents.sections.first.parts.first.parts.last.parts.single;
       contents.holdsContents = Completer();
       locked.isLocked = false;
-      await read(tester, accounts, last);
+      await completeLesson(tester, accounts, last);
       await press(tester, 'Finish');
       final before = contents.asked.length;
       await tapWhileHeldBack(tester, find.text('Next section'));
@@ -455,7 +455,7 @@ void main() {
       await press(tester, 'Next');
       final last = contents.sections.first.parts.first.parts.last.parts.single;
       locked.isLocked = false;
-      await read(tester, accounts, last);
+      await completeLesson(tester, accounts, last);
       await letRequestsFinish(tester);
       await press(tester, 'Finish');
       await press(tester, 'Next section');
@@ -465,7 +465,7 @@ void main() {
 
     testWidgets('the Learn tab asks how far the learner is', (tester) async {
       await openVerses(tester);
-      await read(tester, accounts, verses);
+      await completeLesson(tester, accounts, verses);
       await tapAndWait(tester, find.byType(GoBack));
       accounts.courses.current!['course_progress'] = {
         'assignments_completed': 2,

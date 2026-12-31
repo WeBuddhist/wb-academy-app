@@ -12,8 +12,10 @@ import 'auth/sign_in_steps.dart';
 import 'both_phones.dart';
 import 'course/course_steps.dart' show choose, openContent;
 import 'fake_accounts.dart';
+import 'fake_contents.dart';
 import 'fake_courses.dart';
 import 'fake_lms.dart';
+import 'fake_web_view.dart';
 import 'open_app.dart';
 import 'real_fonts.dart';
 import 'wait_for.dart';
@@ -101,6 +103,8 @@ void main() {
   }, variant: onIPhone);
 
   testWidgets('nor have the contents of a course', (tester) async {
+    final homework = accounts.contents.sections.first.parts.last;
+    homework.parts.single.parts.add(FakeBlock.discussion());
     await openContent(tester);
     for (final list in ['All', 'Videos', 'Assignments']) {
       await choose(tester, list);
@@ -109,10 +113,17 @@ void main() {
     await choose(tester, 'First homework');
     expectNothingFromAndroid();
 
-    // A lesson, what stands in for one, and the end of a subsection.
+    // A lesson, the question about an answer in it, what stands in for a lesson,
+    // and the end of a subsection.
     await tapAndWait(tester, find.text('Questions'));
     expect(find.byType(LessonView), findsOneWidget);
     expectNothingFromAndroid();
+    FakeWebView.current.fillIn();
+    await tester.pumpAndSettle();
+    await tapAndWait(tester, find.text('Next'));
+    expect(find.text('Stay'), findsOneWidget);
+    expectNothingFromAndroid();
+    await tapAndWait(tester, find.text('Leave'));
     await tapAndWait(tester, find.text('Next'));
     expect(find.text('Open in browser'), findsOneWidget);
     expectNothingFromAndroid();
