@@ -20,7 +20,7 @@ import 'pages_asking.dart';
 /// is separate: on an iPhone it outlives the app.
 Directory useNewPhone() {
   final files = Directory.systemTemp.createTempSync('wb_academy');
-  addTearDown(() => files.deleteSync(recursive: true));
+  addTearDown(() => _delete(files));
   PagesAsking.startOver();
   FlutterSecureStorage.setMockInitialValues({});
   SharedPreferencesAsyncPlatform.instance =
@@ -35,6 +35,19 @@ Directory useNewPhone() {
     ..clearLiveImages();
   rootBundle.clear();
   return files;
+}
+
+/// The app may still be saving a picture when a test ends, and a folder that
+/// gets a new file while it is being deleted can't go. So this tries again.
+void _delete(Directory files) {
+  for (var triesLeft = 20; ; triesLeft--) {
+    try {
+      return files.deleteSync(recursive: true);
+    } on FileSystemException {
+      if (triesLeft == 0) rethrow;
+      sleep(const Duration(milliseconds: 10));
+    }
+  }
 }
 
 /// Makes the screen as wide as on an ordinary phone, and so high that all the
