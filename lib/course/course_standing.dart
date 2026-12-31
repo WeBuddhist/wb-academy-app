@@ -2,9 +2,10 @@ import '../core/progress.dart';
 import 'contents.dart';
 import 'results.dart';
 
-/// What course home and the Content tab are about.
-class CourseHome {
-  const CourseHome({
+/// What is in a course, and where the learner stands in it. Every page about the
+/// course begins with this.
+class CourseStanding {
+  const CourseStanding({
     required this.contents,
     required this.lastDone,
     required this.results,

@@ -12,21 +12,22 @@ import '../core/theme.dart';
 import '../l10n/texts.dart';
 import 'content_list.dart';
 import 'contents.dart';
-import 'course_home.dart';
+import 'course_standing.dart';
 import 'course_tab.dart';
+import 'progress_in_words.dart';
 import 'results.dart';
 
 /// How much of the course the learner has completed, and what comes next.
 class CompletionCard extends StatelessWidget {
   const CompletionCard(
-    this.home, {
+    this.standing, {
     required this.isWaiting,
     required this.onOpen,
     required this.onOpenList,
     super.key,
   });
 
-  final CourseHome home;
+  final CourseStanding standing;
 
   /// Whether the number that the website has is still to come.
   final bool isWaiting;
@@ -43,12 +44,12 @@ class CompletionCard extends StatelessWidget {
       children: [
         if (isWaiting)
           const _ResultsOutline()
-        else if (home.unitsDone case final done?) ...[
+        else if (standing.unitsDone case final done?) ...[
           ProgressBar(done),
           Text(texts.courseCourseCarouselProgressCompletion(done.percent)),
         ] else
           Text(texts.courseErrorCoursewareUnavailable),
-        if (home.nextUnit case final next?)
+        if (standing.nextUnit case final next?)
           _NextRow(
             icon: AppIcon.subsection,
             name: next.subsection.name,
@@ -90,13 +91,7 @@ class VideosCard extends StatelessWidget {
       onLink: () => onOpenList(ContentList.videos),
       children: [
         ProgressBar(done),
-        Text(
-          texts.courseCourseProgressCompleted(done.done, done.total),
-          semanticsLabel: texts.courseAccessibilityVideoProgressSection(
-            done.done,
-            done.total,
-          ),
-        ),
+        videosInWords(texts, done),
         if (contents.nextVideo case final next?) ...[
           _Label(texts.courseCourseCarouselNextVideo),
           _NextRow(
@@ -176,11 +171,7 @@ class AssignmentsCard extends StatelessWidget {
         icon: isLate ? AppIcon.late : AppIcon.assignment,
         urgent: isLate,
         name: next.subsection.name,
-        note: switch (due) {
-          null => next.section.name,
-          _ when isLate => dayInWords(context, due),
-          _ => dueInWords(context, due, now),
-        },
+        note: due == null ? next.section.name : dueInWords(context, due, now),
         onTap: () => onOpen(next),
       ),
     ];
@@ -190,13 +181,13 @@ class AssignmentsCard extends StatelessWidget {
 /// What the learner's grade is, and what it needs to be.
 class GradesCard extends StatelessWidget {
   const GradesCard(
-    this.home, {
+    this.standing, {
     required this.isWaiting,
     required this.onOpenTab,
     super.key,
   });
 
-  final CourseHome home;
+  final CourseStanding standing;
 
   /// Whether the grades are still to come.
   final bool isWaiting;
@@ -206,7 +197,7 @@ class GradesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final title = texts.courseCourseCarouselGrades;
-    final grades = home.results?.grades;
+    final grades = standing.results?.grades;
     if (grades == null) {
       return _HomeCard(
         title: title,
@@ -220,7 +211,7 @@ class GradesCard extends StatelessWidget {
     }
     final Grades(:percent, :neededPercent, :kinds) = grades;
     // The grades say nothing of assignments that open later.
-    if (kinds.isEmpty && home.contents.assignmentsDone == null) {
+    if (kinds.isEmpty && standing.contents.assignmentsDone == null) {
       return _HomeCard(
         title: title,
         children: [
@@ -246,7 +237,7 @@ class GradesCard extends StatelessWidget {
             ),
           ),
         for (final kind in kinds.keys)
-          if (home.handedIn(kind) case final done?) _Kind(kind, done),
+          if (standing.handedIn(kind) case final done?) _Kind(kind, done),
       ],
     );
   }
@@ -399,22 +390,14 @@ class _Kind extends StatelessWidget {
   final Progress progress;
 
   @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final Progress(:done, :total) = progress;
-    return MergeSemantics(
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        spacing: 12,
-        children: [
-          Text(name, style: Theme.of(context).textTheme.titleSmall!.forNames),
-          Text(
-            texts.courseCourseProgressCompleted(done, total),
-            semanticsLabel: texts
-                .courseAccessibilityCarouselAssignmentsCompleted(done, total),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 12,
+      children: [
+        Text(name, style: Theme.of(context).textTheme.titleSmall!.forNames),
+        assignmentsInWords(Texts.of(context), progress),
+      ],
+    ),
+  );
 }

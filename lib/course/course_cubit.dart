@@ -1,9 +1,9 @@
 import '../core/server/answer_cubit.dart';
-import 'course_home.dart';
+import 'course_standing.dart';
 import 'course_repository.dart';
 
 /// What is in a course, and how far the learner is, for its page.
-class CourseCubit extends AnswerCubit<CourseHome> {
+class CourseCubit extends AnswerCubit<CourseStanding> {
   CourseCubit(this._repository);
 
   final CourseRepository _repository;
@@ -12,8 +12,8 @@ class CourseCubit extends AnswerCubit<CourseHome> {
   bool get isWaitingForResults => state.busy && state.answer?.results == null;
 
   @override
-  Future<CourseHome?> kept() => _repository.kept();
+  Future<CourseStanding?> kept() => _repository.kept();
 
   @override
-  Stream<CourseHome> newest() => _repository.newest();
+  Stream<CourseStanding> newest() => _repository.newest();
 }

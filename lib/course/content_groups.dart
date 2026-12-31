@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/parts/buttons.dart';
@@ -8,6 +9,7 @@ import '../core/progress.dart';
 import '../core/progress_bar.dart';
 import '../core/theme.dart';
 import '../l10n/texts.dart';
+import 'content_cubit.dart';
 
 /// A list on the Content tab: how far the learner is, and below it its [groups],
 /// of which those that are completed can be hidden.
@@ -16,8 +18,6 @@ class ContentGroups extends StatelessWidget {
     required this.done,
     required this.doneInWords,
     required this.groups,
-    required this.showsCompleted,
-    required this.onShowCompleted,
     required this.sides,
     this.next,
     this.nothingLeft,
@@ -29,8 +29,6 @@ class ContentGroups extends StatelessWidget {
   final Text Function(Progress done) doneInWords;
 
   final List<ContentGroup> groups;
-  final bool showsCompleted;
-  final ValueChanged<bool> onShowCompleted;
 
   /// The space to leave on both sides, from the page.
   final EdgeInsets sides;
@@ -44,6 +42,8 @@ class ContentGroups extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
+    final cubit = context.watch<ContentCubit>();
+    final showsCompleted = cubit.state.showsCompleted;
     final shown = [
       for (final group in groups)
         if (showsCompleted || !group.isDone) group,
@@ -66,7 +66,8 @@ class ContentGroups extends StatelessWidget {
                   if (done case final done?) doneInWords(done),
                   if (groups.any((it) => it.isDone))
                     LinkButton(
-                      onPressed: () => onShowCompleted(!showsCompleted),
+                      onPressed: () =>
+                          cubit.showCompleted(shows: !showsCompleted),
                       child: Text(
                         showsCompleted
                             ? texts.courseCourseProgressHideCompleted

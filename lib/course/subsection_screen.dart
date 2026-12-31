@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/course.dart';
 import '../core/notice_box.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/buttons.dart';
@@ -17,17 +16,16 @@ import 'content_groups.dart';
 import 'content_row.dart';
 import 'contents.dart';
 import 'course_cubit.dart';
-import 'course_home.dart';
+import 'course_standing.dart';
 
 /// Opens the unit at [place] or, if it is locked, the page that says why. [from]
 /// is the name of the page before.
 Future<void> openUnit(
   BuildContext context,
   Place place, {
-  required Course course,
   required String from,
 }) => place.subsection.isLocked
-    ? openSubsection(context, place.subsection.id, course: course, from: from)
+    ? openSubsection(context, place.subsection.id, from: from)
     : Navigator.of(context).push(LessonScreen.route(place, from: from));
 
 /// Opens the page of the subsection called [id]. [from] is the name of the page
@@ -35,36 +33,27 @@ Future<void> openUnit(
 Future<void> openSubsection(
   BuildContext context,
   String id, {
-  required Course course,
   required String from,
-}) => Navigator.of(context).push(
-  SubsectionScreen.route(
-    context.read<CourseCubit>(),
-    id,
-    course: course,
-    from: from,
-  ),
-);
+}) => Navigator.of(context)
+    .push(SubsectionScreen.route(context.read<CourseCubit>(), id, from: from));
 
 /// The units of a subsection, or why the learner can't open them yet.
 class SubsectionScreen extends StatelessWidget {
-  const SubsectionScreen._(this.id, {required this.course, required this.from});
+  const SubsectionScreen._(this.id, {required this.from});
 
   /// [cubit] is that of the course, which stays open below this page.
   static Route<void> route(
     CourseCubit cubit,
     String id, {
-    required Course course,
     required String from,
   }) => MaterialPageRoute(
     builder: (_) => BlocProvider.value(
       value: cubit,
-      child: SubsectionScreen._(id, course: course, from: from),
+      child: SubsectionScreen._(id, from: from),
     ),
   );
 
   final String id;
-  final Course course;
 
   /// The name of the page before.
   final String from;
@@ -73,9 +62,9 @@ class SubsectionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final cubit = context.watch<CourseCubit>();
-    final home = cubit.state.answer;
+    final standing = cubit.state.answer;
     // Staff can take it away while it is open.
-    final found = home?.contents.subsection(id);
+    final found = standing?.contents.subsection(id);
     return NextPage(
       from: from,
       onRefresh: cubit.refresh,
@@ -88,7 +77,7 @@ class SubsectionScreen extends StatelessWidget {
           sides: sides,
           top: 0,
         ),
-        if (home != null && found != null)
+        if (standing != null && found != null)
           PagePart(
             sides: sides,
             top: 8,
@@ -98,9 +87,9 @@ class SubsectionScreen extends StatelessWidget {
               children: [
                 _title(context, found),
                 if (found.subsection.isLocked)
-                  _whyLocked(context, home, found.subsection)
+                  _whyLocked(context, standing, found.subsection)
                 else if (found.subsection.units.isNotEmpty)
-                  _units(context, home, found),
+                  _units(context, standing, found),
               ],
             ),
           ),
@@ -132,7 +121,7 @@ class SubsectionScreen extends StatelessWidget {
 
   Widget _whyLocked(
     BuildContext context,
-    CourseHome home,
+    CourseStanding standing,
     Subsection subsection,
   ) {
     final texts = Texts.of(context);
@@ -148,21 +137,21 @@ class SubsectionScreen extends StatelessWidget {
           icon: AppIcon.locked,
         ),
         // Staff can hide what is to be completed first.
-        if (first != null && home.contents.subsection(first.id) != null)
+        if (first != null && standing.contents.subsection(first.id) != null)
           MainButton(
-            onPressed: () => openSubsection(
-              context,
-              first.id,
-              course: course,
-              from: subsection.name,
-            ),
+            onPressed: () =>
+                openSubsection(context, first.id, from: subsection.name),
             child: Text(texts.courseLockedContentGoToPrerequisite),
           ),
       ],
     );
   }
 
-  Widget _units(BuildContext context, CourseHome home, PlacedSubsection found) {
+  Widget _units(
+    BuildContext context,
+    CourseStanding standing,
+    PlacedSubsection found,
+  ) {
     final (:section, :subsection) = found;
     return RowGroup(
       rows: [
@@ -176,11 +165,10 @@ class SubsectionScreen extends StatelessWidget {
               _ when unit.hasDiscussion => AppIcon.discussions,
               _ => AppIcon.text,
             },
-            isDone: home.isUnitDone(unit),
+            isDone: standing.isUnitDone(unit),
             onTap: () => openUnit(
               context,
               Place(section, subsection, unit),
-              course: course,
               from: subsection.name,
             ),
           ),

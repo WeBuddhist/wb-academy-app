@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/course_dates.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/row_group.dart';
 import '../core/theme.dart';
 import '../l10n/texts.dart';
-import 'contents.dart';
 
 /// Makes a row for something in a course, called [name]. Its [icon] gives way to
 /// a mark if it [isDone] or [isLocked]. [about] says what kind it is or where it
@@ -48,47 +46,6 @@ GroupRow contentRow(
             ),
             style: const TextStyle().forNames,
           ),
-    onTap: onTap,
-  );
-}
-
-/// Makes a [contentRow] for [subsection], which says when it is due unless there
-/// is nothing left to do in it. Nothing is due any more in a course that
-/// [hasEnded].
-GroupRow subsectionRow(
-  BuildContext context,
-  Subsection subsection, {
-  required String? about,
-  required bool isDone,
-  required bool hasEnded,
-  required Future<void> Function() onTap,
-}) {
-  final texts = Texts.of(context);
-  final now = DateTime.now();
-  final Subsection(:isLocked, :isAssignment) = subsection;
-  final hasNothingLeft =
-      isDone ||
-      (isAssignment ? subsection.nextToHandIn == null : subsection.isEmpty);
-  final due = hasNothingLeft || isLocked || hasEnded ? null : subsection.due;
-  final isLate = due?.isBefore(now) ?? false;
-  return contentRow(
-    context,
-    subsection.name,
-    icon: switch (null) {
-      _ when isLate => AppIcon.late,
-      _ when isAssignment => AppIcon.assignment,
-      _ => AppIcon.subsection,
-    },
-    isDone: isDone,
-    isLocked: isLocked,
-    about: about,
-    due: switch (due) {
-      null => null,
-      _ when isLate =>
-        '${texts.courseCourseDatesPastDue}: ${dayInWords(context, due)}',
-      _ => dueInWords(context, due, now),
-    },
-    isLate: isLate,
     onTap: onTap,
   );
 }

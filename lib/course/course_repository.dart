@@ -2,7 +2,7 @@ import '../core/course.dart';
 import '../core/server/read_json.dart';
 import '../core/server/server_client.dart';
 import 'contents.dart';
-import 'course_home.dart';
+import 'course_standing.dart';
 import 'results.dart';
 
 /// Knows what is in a [Course], and how far the learner called [username] is.
@@ -35,12 +35,12 @@ class CourseRepository {
   final String _resultsPath;
 
   /// What the server said last time, or null if there is nothing on the phone.
-  Future<CourseHome?> kept() async {
+  Future<CourseStanding?> kept() async {
     final contents = Contents.fromJson(await _server.kept(_contentsPath));
     final lastDone = _readLastDone(await _server.kept(_lastDonePath));
     // Without the second, the app would tell someone to start who has begun.
     if (contents == null || lastDone == null) return null;
-    return CourseHome(
+    return CourseStanding(
       contents: contents,
       lastDone: lastDone.id,
       results: await _keptResults(),
@@ -52,7 +52,7 @@ class CourseRepository {
   /// longer for those.
   ///
   /// Throws a `Problem` if it doesn't work.
-  Stream<CourseHome> newest() async* {
+  Stream<CourseStanding> newest() async* {
     // All at once. If one goes wrong, nobody waits for the others.
     final askedContents = _server.getAndKeep(
       _contentsPath,
@@ -64,8 +64,11 @@ class CourseRepository {
     final before = await _keptResults();
     final contents = await askedContents;
     final lastDone = (await askedLastDone).id;
-    CourseHome withResults(Results? results) =>
-        CourseHome(contents: contents, lastDone: lastDone, results: results);
+    CourseStanding withResults(Results? results) => CourseStanding(
+      contents: contents,
+      lastDone: lastDone,
+      results: results,
+    );
     yield withResults(before);
     yield withResults(await askedResults);
   }

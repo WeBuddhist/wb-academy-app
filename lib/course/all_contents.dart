@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/course.dart';
@@ -8,34 +9,24 @@ import '../core/parts/row_group.dart';
 import '../core/progress_bar.dart';
 import '../core/theme.dart';
 import '../l10n/texts.dart';
+import 'content_cubit.dart';
 import 'content_groups.dart';
-import 'content_row.dart';
 import 'contents.dart';
-import 'course_home.dart';
+import 'course_standing.dart';
+import 'subsection_row.dart';
 import 'subsection_screen.dart';
 
 /// Every section of a course, with its subsections below it while it is open.
 class AllContents extends StatelessWidget {
   const AllContents(
     this.course,
-    this.home, {
-    required this.openOrClosed,
-    required this.onOpen,
-    required this.showsCompleted,
-    required this.onShowCompleted,
+    this.standing, {
     required this.sides,
     super.key,
   });
 
   final Course course;
-  final CourseHome home;
-
-  /// The sections that the learner opened or closed, by id, and whether each is
-  /// open now. The others are open until they are completed.
-  final Map<String, bool> openOrClosed;
-  final void Function(Section section, {required bool isOpen}) onOpen;
-  final bool showsCompleted;
-  final ValueChanged<bool> onShowCompleted;
+  final CourseStanding standing;
 
   /// The space to leave on both sides, from the page.
   final EdgeInsets sides;
@@ -43,7 +34,7 @@ class AllContents extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final CourseHome(:contents, :goOn) = home;
+    final CourseStanding(:contents, :goOn) = standing;
     if (contents.sections.isEmpty) {
       return NothingListed(
         texts.courseErrorCoursewareUnavailable,
@@ -51,7 +42,7 @@ class AllContents extends StatelessWidget {
       );
     }
     return ContentGroups(
-      done: home.sectionsDone,
+      done: standing.sectionsDone,
       doneInWords: (done) => Text(
         texts.courseCourseProgressSectionsCompleted(done.done, done.total),
         semanticsLabel: texts.courseAccessibilitySectionsCompleted(
@@ -62,30 +53,28 @@ class AllContents extends StatelessWidget {
       next: goOn == null
           ? null
           : GoOnButton(
-              started: home.hasBegun,
+              started: standing.hasBegun,
               unit: goOn.unit.name,
-              onPressed: () =>
-                  openUnit(context, goOn, course: course, from: course.name),
+              onPressed: () => openUnit(context, goOn, from: course.name),
             ),
       groups: [
         for (final section in contents.sections)
           (
             id: section.id,
-            isDone: home.isSectionDone(section),
+            isDone: standing.isSectionDone(section),
             child: _section(context, section),
           ),
       ],
-      showsCompleted: showsCompleted,
-      onShowCompleted: onShowCompleted,
       sides: sides,
     );
   }
 
   Widget _section(BuildContext context, Section section) {
     final texts = Texts.of(context);
-    final done = home.doneIn(section);
-    final isDone = home.isSectionDone(section);
-    final isOpen = openOrClosed[section.id] ?? !isDone;
+    final done = standing.doneIn(section);
+    final isDone = standing.isSectionDone(section);
+    final cubit = context.watch<ContentCubit>();
+    final isOpen = cubit.state.openOrClosed[section.id] ?? !isDone;
     return AnimatedSize(
       duration: motion(context, gentle),
       curve: Curves.easeOutCubic,
@@ -108,22 +97,16 @@ class AllContents extends StatelessWidget {
               ),
             },
             isOpen: isOpen,
-            onTap: () async => onOpen(section, isOpen: !isOpen),
+            onTap: () async => cubit.open(section, isOpen: !isOpen),
           ),
           if (isOpen)
             for (final subsection in section.subsections)
               subsectionRow(
                 context,
                 subsection,
+                course: course,
                 about: subsection.assignmentKind,
-                isDone: home.isSubsectionDone(subsection),
-                hasEnded: course.hasEndedAt(DateTime.now()),
-                onTap: () => openSubsection(
-                  context,
-                  subsection.id,
-                  course: course,
-                  from: course.name,
-                ),
+                isDone: standing.isSubsectionDone(subsection),
               ),
         ],
       ),

@@ -8,6 +8,7 @@ import '../l10n/texts.dart';
 import 'content_groups.dart';
 import 'content_row.dart';
 import 'contents.dart';
+import 'progress_in_words.dart';
 import 'subsection_screen.dart';
 
 /// The videos of a course, by section.
@@ -15,16 +16,12 @@ class VideosList extends StatelessWidget {
   const VideosList(
     this.course,
     this.contents, {
-    required this.showsCompleted,
-    required this.onShowCompleted,
     required this.sides,
     super.key,
   });
 
   final Course course;
   final Contents contents;
-  final bool showsCompleted;
-  final ValueChanged<bool> onShowCompleted;
 
   /// The space to leave on both sides, from the page.
   final EdgeInsets sides;
@@ -38,13 +35,7 @@ class VideosList extends StatelessWidget {
     }
     return ContentGroups(
       done: videosDone,
-      doneInWords: (done) => Text(
-        texts.courseCourseProgressCompleted(done.done, done.total),
-        semanticsLabel: texts.courseAccessibilityVideoProgressSection(
-          done.done,
-          done.total,
-        ),
-      ),
+      doneInWords: (done) => videosInWords(texts, done),
       nothingLeft: texts.courseCourseCarouselAllVideosCompleted,
       groups: [
         for (final section in sections)
@@ -53,8 +44,6 @@ class VideosList extends StatelessWidget {
               if (video.place.section == section) video,
           ]),
       ],
-      showsCompleted: showsCompleted,
-      onShowCompleted: onShowCompleted,
       sides: sides,
     );
   }
@@ -89,8 +78,7 @@ class VideosList extends StatelessWidget {
                 isDone: isComplete,
                 isLocked: place.subsection.isLocked,
                 about: place.subsection.name,
-                onTap: () =>
-                    openUnit(context, place, course: course, from: course.name),
+                onTap: () => openUnit(context, place, from: course.name),
               ),
           ],
         ),

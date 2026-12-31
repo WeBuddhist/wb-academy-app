@@ -26,8 +26,10 @@ String? courseDates(BuildContext context, Course course) {
 String dayInWords(BuildContext context, DateTime date) =>
     DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(date);
 
-/// How long there is from [now] until [due], in days as on a calendar.
+/// How long there is from [now] until [due], in days as on a calendar. Only the
+/// day if that is over.
 String dueInWords(BuildContext context, DateTime due, DateTime now) {
+  if (due.isBefore(now)) return dayInWords(context, due);
   final texts = Texts.of(context);
   // Days in UTC all have 24 hours.
   final days = DateTime.utc(

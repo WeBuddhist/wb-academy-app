@@ -14,7 +14,7 @@ import 'content_groups.dart';
 import 'content_list.dart';
 import 'contents.dart';
 import 'course_cubit.dart';
-import 'course_home.dart';
+import 'course_standing.dart';
 import 'course_tab.dart';
 import 'home_cards.dart';
 import 'subsection_screen.dart';
@@ -49,7 +49,7 @@ class HomeTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.watch<CourseCubit>();
     final state = cubit.state;
-    final home = state.answer;
+    final standing = state.answer;
     return SliverMainAxisGroup(
       slivers: [
         if (course.hasEndedAt(DateTime.now()))
@@ -63,27 +63,26 @@ class HomeTab extends StatelessWidget {
           ),
         ProblemOrOutline(
           state,
-          isUnsure: home == null,
+          isUnsure: standing == null,
           outline: const _HomeOutline(),
           onTryAgain: cubit.refresh,
           sides: sides,
           top: 16,
         ),
-        if (home != null)
-          ..._home(context, home, isWaiting: cubit.isWaitingForResults),
+        if (standing != null)
+          ..._home(context, standing, isWaiting: cubit.isWaitingForResults),
       ],
     );
   }
 
   List<Widget> _home(
     BuildContext context,
-    CourseHome home, {
+    CourseStanding standing, {
     required bool isWaiting,
   }) {
     final texts = Texts.of(context);
-    final CourseHome(:contents, :goOn) = home;
-    void open(Place place) =>
-        openUnit(context, place, course: course, from: course.name);
+    final CourseStanding(:contents, :goOn) = standing;
+    void open(Place place) => openUnit(context, place, from: course.name);
     if (contents.sections.isEmpty) {
       return [
         NothingListed(texts.courseErrorCoursewareUnavailable, sides: sides),
@@ -95,7 +94,7 @@ class HomeTab extends StatelessWidget {
           sides: sides,
           top: 16,
           child: GoOnButton(
-            started: home.hasBegun,
+            started: standing.hasBegun,
             unit: goOn.unit.name,
             onPressed: () => open(goOn),
           ),
@@ -109,7 +108,7 @@ class HomeTab extends StatelessWidget {
             onShow: onCard,
             cards: {
               texts.courseCourseContainerProgressTitle: CompletionCard(
-                home,
+                standing,
                 isWaiting: isWaiting,
                 onOpen: open,
                 onOpenList: onOpenList,
@@ -126,7 +125,7 @@ class HomeTab extends StatelessWidget {
                 onOpenList: onOpenList,
               ),
               texts.courseCourseCarouselGrades: GradesCard(
-                home,
+                standing,
                 isWaiting: isWaiting,
                 onOpenTab: onOpenTab,
               ),

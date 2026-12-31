@@ -254,7 +254,7 @@ void main() {
       r'|AlertDialog|showDialog|showModalBottomSheet|SnackBar|RefreshIndicator'
       r'|CircularProgressIndicator|ListTile|CheckboxListTile|TextField'
       r'|InputDecorat\w+|FilledButton|OutlinedButton|TextButton|IconButton'
-      r'|\w+Chip|showLicensePage)\b',
+      r'|\w+Chip|showLicensePage|TabBar|SegmentedButton)\b',
     );
     final wrong = [
       for (final file in Directory('lib').listSync(recursive: true))

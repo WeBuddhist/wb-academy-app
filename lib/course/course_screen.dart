@@ -11,6 +11,7 @@ import '../core/parts/tab_row.dart';
 import '../core/server/server_client.dart';
 import '../core/why_locked.dart';
 import '../l10n/texts.dart';
+import 'content_cubit.dart';
 import 'content_tab.dart';
 import 'course_cubit.dart';
 import 'course_header.dart';
@@ -27,16 +28,21 @@ class CourseScreen extends StatefulWidget {
   static Route<void> route(Course course, {required String from}) =>
       MaterialPageRoute(
         builder: (_) => course.lockAt(DateTime.now()) == null
-            ? BlocProvider(
-                create: (context) => CourseCubit(
-                  CourseRepository(
-                    context.read<ServerClient>(),
-                    course,
-                    username: (context.read<AuthCubit>().state as SignedIn)
-                        .learner
-                        .username,
+            ? MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                    create: (context) => CourseCubit(
+                      CourseRepository(
+                        context.read<ServerClient>(),
+                        course,
+                        username: (context.read<AuthCubit>().state as SignedIn)
+                            .learner
+                            .username,
+                      ),
+                    )..open(),
                   ),
-                )..open(),
+                  BlocProvider(create: (_) => ContentCubit()),
+                ],
                 child: CourseScreen._(course, from: from),
               )
             : _LockedCourseScreen(course, from: from),
@@ -54,9 +60,8 @@ class _CourseScreenState extends State<CourseScreen> {
   final _tab = GlobalKey();
   var _open = CourseTab.home;
 
-  // Both stay while the learner looks at another tab.
+  // Stays while the learner looks at another tab.
   var _card = 0;
-  final _choices = ContentChoices();
 
   void _show(CourseTab tab) {
     setState(() => _open = tab);
@@ -105,15 +110,11 @@ class _CourseScreenState extends State<CourseScreen> {
                 onCard: (card) => _card = card,
                 onOpenTab: _show,
                 onOpenList: (list) {
-                  _choices.list = list;
+                  context.read<ContentCubit>().choose(list);
                   _show(CourseTab.content);
                 },
               ),
-              CourseTab.content => ContentTab(
-                course,
-                choices: _choices,
-                sides: sides,
-              ),
+              CourseTab.content => ContentTab(course, sides: sides),
               // In English only. All of them are built before a learner gets this
               // app, see the plan.
               _ => PagePart(
