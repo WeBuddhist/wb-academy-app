@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
+import 'package:wb_academy/core/parts/wait.dart';
+import 'package:wb_academy/lesson/lesson_screen.dart';
 
 import '../both_phones.dart';
 import '../course/course_steps.dart';
@@ -148,6 +152,28 @@ void main() {
     });
   });
 
+  testWidgets("Android's screen reader says where the learner goes", (
+    tester,
+  ) async {
+    useTalkBack(tester);
+    await openCourse(tester);
+    await press(tester, 'Start Course');
+    SemanticsFinder saidOf(String words) => find.semantics.byPredicate(
+      (it) => it.label.contains(words) && it.flagsCollection.isLiveRegion,
+    );
+    // It reads a page that opens by itself.
+    expect(saidOf('The verses'), findsNothing);
+    expect(saidOf('Verse one'), findsNothing);
+
+    await press(tester, 'Next');
+    expect(saidOf('The verses'), findsOne);
+    expect(saidOf('Verse two'), findsOne);
+    expect(saidOf('2 of 2'), findsOne);
+
+    await press(tester, 'Next');
+    expect(saidOf('Talk about it'), findsOne);
+  });
+
   testWidgets('goes back past a locked subsection', (tester) async {
     locked.isLocked = true;
     await openUnitIn(tester, 'Looking back', 'One more verse');
@@ -193,6 +219,69 @@ void main() {
     await openCourse(tester);
     await press(tester, 'Start Course');
     expect(onLesson('The verses'), findsOneWidget);
+  });
+
+  group('to a subsection that was locked', () {
+    setUp(() {
+      locked.isLocked = true;
+      first.done = second.done = true;
+      contents.last = second;
+    });
+
+    /// Opens the last lesson before it, and the window at its end.
+    Future<void> openEnd(WidgetTester tester) async {
+      await openUnitIn(tester, 'Getting started', 'Talk about it');
+      await press(tester, 'Finish');
+    }
+
+    testWidgets('asks the server whether it still is', (tester) async {
+      await openEnd(tester);
+      // The learner completed the rest on the website.
+      locked.isLocked = false;
+      await press(tester, 'Next section');
+      expect(onLesson('Behind the lock'), findsOneWidget);
+    });
+
+    testWidgets('says that the app is busy meanwhile', (tester) async {
+      await openEnd(tester);
+      contents.holdsContents = Completer();
+      locked.isLocked = false;
+      await tapWhileHeldBack(tester, find.text('Next section'));
+      expect(onLesson('Talk about it'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(MainButton),
+          matching: find.byType(Wait),
+        ),
+        findsOneWidget,
+      );
+      contents.holdsContents!.complete();
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+      expect(onLesson('Behind the lock'), findsOneWidget);
+    });
+
+    testWidgets('stays with a learner who goes back meanwhile', (tester) async {
+      await openEnd(tester);
+      contents.holdsContents = Completer();
+      locked.isLocked = false;
+      await tapWhileHeldBack(tester, find.text('Next section'));
+      await tapWhileHeldBack(tester, find.byType(GoBack));
+      contents.holdsContents!.complete();
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(LessonScreen), findsNothing);
+      expect(find.text('Getting started').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('says what to complete first without an answer', (
+      tester,
+    ) async {
+      await openEnd(tester);
+      contents.troubleWith = 'course_info';
+      await press(tester, 'Next section');
+      expect(find.textContaining('You must complete'), findsOneWidget);
+    });
   });
 
   testWidgets('has no mark on a discussion before the learner did anything', (

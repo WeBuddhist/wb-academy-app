@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../motion.dart';
 import '../theme.dart';
+import 'bar_page.dart';
 import 'bar_text.dart';
-import 'buttons.dart';
 import 'look.dart';
 import 'page_body.dart';
 
@@ -98,48 +98,28 @@ class _NextPageState extends State<NextPage> {
 
   @override
   Widget build(BuildContext context) {
-    final back = GoBack(to: widget.from);
-    PageBody page({double top = 0}) => PageBody(
-      top: top,
-      onRefresh: widget.onRefresh,
-      slivers: widget.slivers,
+    final isCupertino = usesCupertino(context);
+    final page = NotificationListener(
+      onNotification: _onChange,
+      child: PageBody(
+        // An iPhone's page goes on behind the bar, which shows it a little.
+        top: isCupertino ? 8 : 0,
+        onRefresh: widget.onRefresh,
+        slivers: widget.slivers,
+      ),
     );
-    if (!usesCupertino(context)) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: back,
-          title: _title(context, null),
-          // Something stays below this one and keeps its colour, so it does too.
-          backgroundColor: widget.titleOnPage == null
-              ? null
-              : Theme.of(context).colorScheme.surface,
-          scrolledUnderElevation: widget.titleOnPage == null ? null : 0,
-        ),
-        // The page goes on behind the phone's own line at the bottom.
-        body: SafeArea(
-          bottom: false,
-          child: NotificationListener(onNotification: _onChange, child: page()),
-        ),
-      );
-    }
-    final style = CupertinoTheme.of(context).textTheme.navTitleTextStyle;
-    return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        padding: EdgeInsetsDirectional.zero,
-        leading: back,
-        middle: _title(context, style),
-        // The bars of the tabs don't move into the next one either.
-        transitionBetweenRoutes: false,
+    return BarPage(
+      from: widget.from,
+      title: _title(
+        context,
+        isCupertino
+            ? CupertinoTheme.of(context).textTheme.navTitleTextStyle
+            : null,
       ),
-      // The page goes on behind the bar, which shows it a little.
-      child: DefaultTextStyle(
-        // Android's page gives texts a style by itself.
-        style: Theme.of(context).textTheme.bodyMedium!,
-        child: NotificationListener(
-          onNotification: _onChange,
-          child: page(top: 8),
-        ),
-      ),
+      // Something stays below this one and keeps its colour, so it does too.
+      isBarPlain: widget.titleOnPage != null,
+      // The page goes on behind the phone's own line at the bottom.
+      body: isCupertino ? page : SafeArea(bottom: false, child: page),
     );
   }
 }

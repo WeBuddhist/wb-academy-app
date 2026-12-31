@@ -7,7 +7,7 @@
 //   to the server any more.
 // - Shows the page dark if the app is.
 //
-// The app's side is lib/lesson/lesson_page_cubit.dart. Tested by
+// The app's side is lib/lesson/lesson_view_cubit.dart. Tested by
 // test/lesson/lesson_page_test.mjs.
 (function () {
   if (window.wbLesson) return;

@@ -17,8 +17,8 @@ import '../course/contents.dart';
 import '../course/course_cubit.dart';
 import '../course/subsection_screen.dart';
 import '../l10n/texts.dart';
-import 'lesson_page.dart';
 import 'lesson_place.dart';
+import 'lesson_view.dart';
 
 /// One lesson at a time, and the way to the one before and the next.
 class LessonScreen extends StatefulWidget {
@@ -50,11 +50,20 @@ class LessonScreen extends StatefulWidget {
 enum _AfterEnd { nextSubsection, backToOutline }
 
 class _LessonScreenState extends State<LessonScreen> {
-  /// The id of the lesson that shows, or of something in it.
-  late String _shown = widget.first.id;
+  /// The block that the learner opened or went on to. Its lesson shows.
+  late String _blockId = widget.first.blockId;
+
+  /// Whether they went on from the lesson that they opened.
+  bool _hasMoved = false;
+
+  /// Whether the app is finding out if the next subsection is open.
+  bool _isFindingOut = false;
 
   void _show(Lesson lesson) {
-    setState(() => _shown = lesson.id);
+    setState(() {
+      _blockId = lesson.id;
+      _hasMoved = true;
+    });
     announce(context, _inWords(lesson));
   }
 
@@ -73,10 +82,7 @@ class _LessonScreenState extends State<LessonScreen> {
   void _complete(CourseCubit cubit, String id) {
     final before = _isDone(cubit);
     cubit.complete(id);
-    if (!mounted) {
-      // The course asked the server for its numbers too early then.
-      unawaited(cubit.comeBack());
-    } else if (!before && _isDone(cubit)) {
+    if (mounted && !before && _isDone(cubit)) {
       announce(
         context,
         Texts.of(context).courseCourseContainerProgressCompleted,
@@ -88,7 +94,7 @@ class _LessonScreenState extends State<LessonScreen> {
   bool _isDone(CourseCubit cubit) {
     final standing = cubit.state.answer;
     if (standing == null) return false;
-    final place = LessonPlace.find(standing.contents, _shown);
+    final place = LessonPlace.find(standing.contents, _blockId);
     return place != null && standing.isLessonDone(place.lesson);
   }
 
@@ -112,25 +118,33 @@ class _LessonScreenState extends State<LessonScreen> {
     if (!mounted) return;
     switch (answer) {
       case _AfterEnd.nextSubsection:
-        _goTo(nextSubsection!.id);
+        await _goTo(nextSubsection!.id);
       case _AfterEnd.backToOutline:
         Navigator.pop(context);
       case null:
     }
   }
 
-  void _goTo(String subsection) {
+  /// Opens the subsection called [id] or, if it is locked, the page that says
+  /// why.
+  Future<void> _goTo(String id) async {
     final cubit = context.read<CourseCubit>();
-    // It can have opened meanwhile.
-    final found = cubit.state.answer!.contents.subsection(subsection);
-    if (found == null) return;
-    if (found.subsection.lessons.firstOrNull case final lesson?
-        when !found.subsection.isLocked) {
+    PlacedSubsection? find() => cubit.state.answer!.contents.subsection(id);
+    if (find()?.subsection.isLocked ?? false) {
+      setState(() => _isFindingOut = true);
+      await cubit.findOutWhatIsOpen();
+      if (!mounted) return;
+      setState(() => _isFindingOut = false);
+    }
+    final subsection = find()?.subsection;
+    if (subsection == null) return;
+    if (subsection.lessons.firstOrNull case final lesson?
+        when !subsection.isLocked) {
       _show(lesson);
     } else {
       replaceScreen(
         context,
-        SubsectionScreen.route(cubit, subsection, from: widget.from),
+        SubsectionScreen.route(cubit, id, from: widget.from),
       );
     }
   }
@@ -139,7 +153,9 @@ class _LessonScreenState extends State<LessonScreen> {
   Widget build(BuildContext context) {
     final cubit = context.watch<CourseCubit>();
     final contents = cubit.state.answer?.contents;
-    final place = contents == null ? null : LessonPlace.find(contents, _shown);
+    final place = contents == null
+        ? null
+        : LessonPlace.find(contents, _blockId);
     if (place == null) {
       return NextPage(
         from: widget.from,
@@ -156,6 +172,7 @@ class _LessonScreenState extends State<LessonScreen> {
     return FilledPage(
       from: widget.from,
       title: lesson.unit.name,
+      isTitleLive: _hasMoved,
       mark: AnimatedSwitcher(
         duration: motion(context, gentle),
         // With nothing in it, it would take the whole bar from the name.
@@ -163,9 +180,11 @@ class _LessonScreenState extends State<LessonScreen> {
             ? const _CompletedMark()
             : const SizedBox.shrink(),
       ),
-      top: lesson.count > 1 ? _Position(lesson) : null,
+      top: lesson.count > 1
+          ? LiveRegion(isLive: _hasMoved, child: _Position(lesson))
+          : null,
       body: switch (lesson.page) {
-        final page? => LessonPage(
+        final page? => LessonView(
           page,
           key: ValueKey(lesson.id),
           browserPage: lesson.browserPage,
@@ -174,6 +193,7 @@ class _LessonScreenState extends State<LessonScreen> {
         null => _NotShown(lesson),
       },
       bottom: _Buttons(
+        isFindingOut: _isFindingOut,
         onPrevious: switch (place.previous) {
           final previous? => () => _show(previous),
           null => null,
@@ -193,10 +213,12 @@ class _CompletedMark extends StatelessWidget {
   const _CompletedMark();
 
   @override
-  Widget build(BuildContext context) => Icon(
-    AppIcon.done.of(context),
-    color: Theme.of(context).colorScheme.secondary,
-    semanticLabel: Texts.of(context).courseCourseContainerProgressCompleted,
+  Widget build(BuildContext context) => LiveRegion(
+    child: Icon(
+      AppIcon.done.of(context),
+      color: Theme.of(context).colorScheme.secondary,
+      semanticLabel: Texts.of(context).courseCourseContainerProgressCompleted,
+    ),
   );
 }
 
@@ -293,10 +315,15 @@ class _NotShown extends StatelessWidget {
 /// The way to the lesson before and the next.
 class _Buttons extends StatelessWidget {
   const _Buttons({
+    required this.isFindingOut,
     required this.onPrevious,
     required this.onNext,
     required this.onFinish,
   });
+
+  /// Whether the app is finding out what comes next. Nothing can be pressed
+  /// then.
+  final bool isFindingOut;
 
   /// Null at the beginning of the course.
   final VoidCallback? onPrevious;
@@ -316,13 +343,14 @@ class _Buttons extends StatelessWidget {
           if (onPrevious case final onPrevious?)
             Expanded(
               child: OtherButton(
-                onPressed: onPrevious,
+                onPressed: isFindingOut ? null : onPrevious,
                 child: Text(texts.courseCoursewarePrevious),
               ),
             ),
           Expanded(
             child: MainButton(
               onPressed: onNext ?? onFinish,
+              busy: isFindingOut,
               child: Text(
                 onNext == null
                     ? texts.courseCoursewareFinish

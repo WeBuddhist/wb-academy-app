@@ -1,5 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
 
 import '../auth/sign_in_steps.dart';
@@ -8,6 +10,7 @@ import '../course/course_steps.dart';
 import '../fake_accounts.dart';
 import '../fake_browser.dart';
 import '../fake_contents.dart';
+import '../fake_courses.dart';
 import '../fake_lms.dart';
 import '../fake_web_view.dart';
 import '../open_app.dart';
@@ -94,7 +97,20 @@ void main() {
     expect(web().opened.last, 'about:blank');
   });
 
-  testWidgets('is dark or light as the app is', (tester) async {
+  testWidgets('is dark if the app is, though the phone is not', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await openLearn(tester);
+    await openProfile(tester);
+    await choose(tester, 'Theme');
+    await choose(tester, 'Dark');
+    await tapAndWait(tester, find.text('Learn'));
+    await tapAndWait(tester, find.text(currentCourse));
+    await press(tester, 'Start Course');
+    expect(web().ran.last, 'wbLesson.setDark(true)');
+  });
+
+  testWidgets('is dark or light as the phone is', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await openVerses(tester);
@@ -259,7 +275,7 @@ void main() {
 
   group('once the learner has read it', () {
     testWidgets('says so at once, and so does the course', (tester) async {
-      useVoiceOver(tester);
+      useItsScreenReader(tester);
       await openVerses(tester);
       expect(completedMark, findsNothing);
       announced(tester);
@@ -268,7 +284,13 @@ void main() {
       contents.troubleWith = 'course_info';
       await read(tester, accounts, verses);
       expect(completedMark, findsOneWidget);
-      expect(announced(tester), ['Completed']);
+      final isTold = defaultTargetPlatform == TargetPlatform.iOS;
+      expect(announced(tester), [if (isTold) 'Completed']);
+      // Android's screen reader finds it by itself.
+      expect(
+        tester.getSemantics(completedMark),
+        isSemantics(label: 'Completed', isLiveRegion: !isTold),
+      );
 
       await tapAndWait(tester, find.byType(GoBack));
       await choose(tester, 'Content');
@@ -320,6 +342,45 @@ void main() {
         );
       });
 
+      testWidgets('it counts on the pages before the course too', (
+        tester,
+      ) async {
+        // The current course is among all of them.
+        await openLearn(tester);
+        await tapAndWait(tester, find.textContaining('View All Courses'));
+        await tapAndWait(tester, find.text(currentCourse).hitTestable());
+        await press(tester, 'Start Course');
+        for (var page = 0; page < 2; page++) {
+          await tapAndWait(tester, find.byType(GoBack));
+        }
+        accounts.courses.current!['course_progress'] = {
+          'assignments_completed': 21,
+          'total_assignments_count': 37,
+        };
+        const counted = '21 of 37 assignments completed';
+        web().completeLate(contents.idOf(verses));
+        await letRequestsFinish(tester);
+        await tester.pumpAndSettle();
+        // The card shows it in a picture.
+        expect(find.bySemanticsLabel(RegExp(counted)), findsOneWidget);
+        await tapAndWait(tester, find.byType(GoBack));
+        expect(find.text(counted).hitTestable(), findsOneWidget);
+      });
+
+      testWidgets('it counts on the Learn tab too', (tester) async {
+        await openVerses(tester);
+        await tapAndWait(tester, find.byType(GoBack));
+        await tapAndWait(tester, find.byType(GoBack));
+        accounts.courses.current!['course_progress'] = {
+          'assignments_completed': 21,
+          'total_assignments_count': 37,
+        };
+        web().completeLate(contents.idOf(verses));
+        await letRequestsFinish(tester);
+        await tester.pumpAndSettle();
+        expect(find.text('21 of 37 assignments completed'), findsOneWidget);
+      });
+
       testWidgets('its page does not wait for ever', (tester) async {
         await openVerses(tester);
         await press(tester, 'Next');
@@ -338,6 +399,46 @@ void main() {
       await choose(tester, 'Content');
       await choose(tester, 'Getting started');
       expect(doneMark('The verses'), findsOneWidget);
+    });
+
+    testWidgets('counts once, however often the page says so', (tester) async {
+      contents.sections.first.parts.add(
+        FakeBlock.subsection('Going further', isLocked: true, [
+          FakeBlock.unit('Behind the lock', [FakeBlock.text()]),
+        ]),
+      );
+      await openVerses(tester);
+      await read(tester, accounts, verses);
+      await letRequestsFinish(tester);
+      final before = contents.asked.length;
+      await read(tester, accounts, verses);
+      await letRequestsFinish(tester);
+      expect(contents.asked, hasLength(before));
+    });
+
+    testWidgets('what it unlocks opens, also before the app knows', (
+      tester,
+    ) async {
+      final locked = FakeBlock.subsection('Going further', isLocked: true, [
+        FakeBlock.unit('Behind the lock', [FakeBlock.text()]),
+      ]);
+      contents.sections.first.parts.add(locked);
+      await openVerses(tester);
+      await press(tester, 'Next');
+      final last = contents.sections.first.parts.first.parts.last.parts.single;
+      contents.holdsContents = Completer();
+      locked.isLocked = false;
+      await read(tester, accounts, last);
+      await press(tester, 'Finish');
+      final before = contents.asked.length;
+      await tapWhileHeldBack(tester, find.text('Next section'));
+      expect(onLesson('How to read'), findsOneWidget);
+      contents.holdsContents!.complete();
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+      expect(onLesson('Behind the lock'), findsOneWidget);
+      // It waited for the answer that was on its way.
+      expect(contents.asked, hasLength(before + 1));
     });
 
     testWidgets('what it unlocks opens', (tester) async {

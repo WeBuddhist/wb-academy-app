@@ -1,10 +1,9 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../announce.dart';
 import '../theme.dart';
+import 'bar_page.dart';
 import 'bar_text.dart';
-import 'buttons.dart';
-import 'look.dart';
 
 /// The layout of a page with something that scrolls by itself, such as a web
 /// page. It has all the space between [top] and [bottom]. The bar leads back to
@@ -15,6 +14,7 @@ class FilledPage extends StatelessWidget {
     required this.title,
     required this.body,
     required this.bottom,
+    this.isTitleLive = false,
     this.mark,
     this.top,
     super.key,
@@ -25,6 +25,9 @@ class FilledPage extends StatelessWidget {
 
   /// In the bar.
   final String title;
+
+  /// Whether the [title] is a [LiveRegion].
+  final bool isTitleLive;
 
   /// At the end of the bar, if there is one.
   final Widget? mark;
@@ -39,17 +42,23 @@ class FilledPage extends StatelessWidget {
       MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child);
 
   @override
-  Widget build(BuildContext context) {
-    final ThemeData(:textTheme) = Theme.of(context);
-    final back = GoBack(to: from);
-    final mark = switch (this.mark) {
+  Widget build(BuildContext context) => BarPage(
+    from: from,
+    title: LiveRegion(
+      isLive: isTitleLive,
+      child: BarTitle(
+        title,
+        style: Theme.of(context).textTheme.titleMedium!.forNames,
+      ),
+    ),
+    mark: switch (mark) {
       final mark? => Padding(
         padding: const EdgeInsetsDirectional.only(start: 8, end: 16),
         child: mark,
       ),
       null => null,
-    };
-    final page = SafeArea(
+    },
+    body: SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -58,25 +67,6 @@ class FilledPage extends StatelessWidget {
           _beside(bottom),
         ],
       ),
-    );
-    return usesCupertino(context)
-        ? CupertinoPageScaffold(
-            navigationBar: CupertinoNavigationBar(
-              padding: EdgeInsetsDirectional.zero,
-              leading: back,
-              middle: BarTitle(title),
-              trailing: mark,
-              transitionBetweenRoutes: false,
-            ),
-            child: DefaultTextStyle(style: textTheme.bodyMedium!, child: page),
-          )
-        : Scaffold(
-            appBar: AppBar(
-              leading: back,
-              title: BarTitle(title, style: textTheme.titleMedium!.forNames),
-              actions: [?mark],
-            ),
-            body: page,
-          );
-  }
+    ),
+  );
 }

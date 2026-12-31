@@ -244,10 +244,10 @@ class _FormState extends State<_Form> {
                 texts.authorizationSignUpAccountRefused(account.provider.title),
               ),
             const SizedBox(height: 12),
-            SendButton(
-              label: texts.authorizationSignUpCreateAccountBtn,
-              busy: state.busy,
+            MainButton(
               onPressed: enabled ? _create : null,
+              busy: state.busy,
+              child: Text(texts.authorizationSignUpCreateAccountBtn),
             ),
             const SizedBox(height: 12),
             Wrap(

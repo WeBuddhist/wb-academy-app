@@ -8,13 +8,14 @@ import '../core/parts/wait.dart';
 import '../core/problem_card.dart';
 import '../core/server/server_client.dart';
 import '../core/server/server_connection.dart';
+import '../core/web_pages.dart';
 import '../l10n/texts.dart';
-import 'lesson_page_cubit.dart';
+import 'lesson_view_cubit.dart';
 
 /// Shows a lesson as the web page at [address], which the server makes of it.
 /// Its links open in the browser.
-class LessonPage extends StatelessWidget {
-  const LessonPage(
+class LessonView extends StatelessWidget {
+  const LessonView(
     this.address, {
     required this.browserPage,
     required this.onComplete,
@@ -32,7 +33,8 @@ class LessonPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => LessonPageCubit(
+    create: (_) => LessonViewCubit(
+      context.read<WebPages>(),
       context.read<ServerClient>().webSession,
       address,
       onComplete: onComplete,
@@ -58,7 +60,7 @@ class _PageState extends State<_Page> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final ThemeData(:brightness, :colorScheme) = Theme.of(context);
-    context.read<LessonPageCubit>().look(
+    context.read<LessonViewCubit>().look(
       background: colorScheme.surface,
       isDark: brightness == Brightness.dark,
     );
@@ -66,8 +68,8 @@ class _PageState extends State<_Page> {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.watch<LessonPageCubit>();
-    final LessonPageState(:isShown, :busy, :problem) = cubit.state;
+    final cubit = context.watch<LessonViewCubit>();
+    final LessonViewState(:isShown, :busy, :problem) = cubit.state;
     return Stack(
       fit: StackFit.expand,
       children: [

@@ -86,10 +86,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             if (state.problem case final problem?)
               ProblemText(problem.explain(texts)),
             const SizedBox(height: 24),
-            SendButton(
-              label: texts.authorizationForgotRequest,
-              busy: state.busy,
+            MainButton(
               onPressed: _send,
+              busy: state.busy,
+              child: Text(texts.authorizationForgotRequest),
             ),
           ],
         ),

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/core/parts/app_icon.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/parts/next_page.dart';
-import 'package:wb_academy/lesson/lesson_page.dart';
+import 'package:wb_academy/lesson/lesson_view.dart';
 
 import 'auth/sign_in_steps.dart';
 import 'both_phones.dart';
@@ -111,7 +111,7 @@ void main() {
 
     // A lesson, what stands in for one, and the end of a subsection.
     await tapAndWait(tester, find.text('Questions'));
-    expect(find.byType(LessonPage), findsOneWidget);
+    expect(find.byType(LessonView), findsOneWidget);
     expectNothingFromAndroid();
     await tapAndWait(tester, find.text('Next'));
     expect(find.text('Open in browser'), findsOneWidget);

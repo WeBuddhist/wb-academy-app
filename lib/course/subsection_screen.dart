@@ -30,7 +30,7 @@ Future<void> openPlace(
   }
   final course = context.read<CourseCubit>();
   // Only the server counts what the learner completes there.
-  return course.comeBackFrom(
+  return course.comeBackFromLesson(
     Navigator.of(context).push(LessonScreen.route(course, place, from: from)),
   );
 }

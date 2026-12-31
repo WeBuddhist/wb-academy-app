@@ -45,6 +45,16 @@ Future<void> letRequestsFinish(WidgetTester tester) async {
   }
 }
 
+/// Presses [finder] while a test holds back the answer. A button that turns
+/// meanwhile never comes to rest, so this doesn't wait for that.
+Future<void> tapWhileHeldBack(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await letRequestsFinish(tester);
+  // For what closes, such as a window.
+  await tester.pump(const Duration(seconds: 1));
+}
+
 /// Presses [finder], which opens something that the app asks the server about, and
 /// waits until it is there.
 Future<void> tapAndWait(WidgetTester tester, Finder finder) async {

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wb_academy/core/parts/wait.dart';
 import 'package:wb_academy/core/problem_card.dart';
-import 'package:wb_academy/lesson/lesson_page.dart';
+import 'package:wb_academy/lesson/lesson_view.dart';
 import 'package:wb_academy/lesson/lesson_screen.dart';
 
 import '../fake_accounts.dart';
@@ -22,10 +22,10 @@ List<String> get openedPages => [
 /// Whether the page of a lesson is on the screen, and nothing on top of it.
 bool get showsPage {
   bool has(Type part) => find
-      .descendant(of: find.byType(LessonPage), matching: find.byType(part))
+      .descendant(of: find.byType(LessonView), matching: find.byType(part))
       .evaluate()
       .isNotEmpty;
-  return find.byType(LessonPage).evaluate().isNotEmpty &&
+  return find.byType(LessonView).evaluate().isNotEmpty &&
       !has(Outline) &&
       !has(ProblemCard);
 }

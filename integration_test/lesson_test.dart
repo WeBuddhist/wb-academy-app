@@ -61,9 +61,7 @@ void main() {
       ..asked.clear();
     await tester.tap(find.text('Next'));
     await waitOnPhone(tester, onLesson('Two'));
-    for (var i = 0; i < 100 && !showsPage; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await waitOnPhoneUntil(tester, () => showsPage);
     expect(showsPage, isTrue, reason: '${pages.asked}');
     expect(pages.asked, ['GET page 404', 'GET page 200']);
 
@@ -99,9 +97,7 @@ void main() {
     await waitOnPhone(tester, onLesson('Two'));
     await tester.tap(find.text('Next'));
     await waitOnPhone(tester, onLesson('Three'));
-    for (var i = 0; i < 100 && !pages.isHolding; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await waitOnPhoneUntil(tester, () => pages.isHolding);
     expect(completedMark, findsNothing);
     await tester.tap(find.byType(GoBack));
     await tester.pumpAndSettle();

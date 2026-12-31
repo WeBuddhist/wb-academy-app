@@ -215,7 +215,7 @@ class Subsection {
   /// The lessons in its units, in order. The app shows nothing of an exam with
   /// a time limit, so that counts as one.
   late final List<Lesson> lessons = switch (_timedExam) {
-    final exam? => [Lesson(exam, unit: exam, number: 1, count: 1)],
+    final exam? => [Lesson.wholeExam(exam)],
     null => [
       for (final unit in units)
         if (unit._lessons case final blocks)
@@ -342,8 +342,8 @@ class Place {
   /// The id of something in the unit, if this is where that is.
   final String? _part;
 
-  /// What to open here: the id of the unit, or of what this is the place of.
-  String get id => _part ?? unit.id;
+  /// The block to open here: the unit, or what this is the place of.
+  String get blockId => _part ?? unit.id;
 
   /// The place of the block called [part], which is in the unit.
   Place at(String part) => Place(section, subsection, unit, part);
@@ -359,13 +359,17 @@ class Lesson {
     required this.count,
   });
 
+  /// An exam with a time limit, which stands in for its units.
+  const Lesson.wholeExam(Block exam)
+    : this(exam, unit: exam, number: 1, count: 1);
+
   /// Those that the app shows as the server's web page. It tells the learner
   /// about the others that it can't show them yet.
   static const _pages = {'html', 'multilingual_text'};
 
   final Block _block;
 
-  /// The unit that it is in. An exam with a time limit stands in for its units.
+  /// The unit that it is in, or itself if it is a whole exam.
   final Block unit;
 
   /// Which one it is of the [count] lessons in the unit, from 1.

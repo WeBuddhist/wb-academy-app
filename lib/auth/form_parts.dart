@@ -3,12 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../core/announce.dart';
 import '../core/brand.dart';
 import '../core/logo.dart';
-import '../core/motion.dart';
 import '../core/parts/app_icon.dart';
 import '../core/parts/boxes.dart';
 import '../core/parts/buttons.dart';
 import '../core/parts/heading.dart';
-import '../core/parts/wait.dart';
 import '../l10n/texts.dart';
 
 /// The white card the website puts its forms in, with the logo at the top.
@@ -142,28 +140,4 @@ class _PasswordFieldState extends State<PasswordField> {
       ),
     );
   }
-}
-
-/// Sends a form. While the app is [busy] it can't be pressed again, nor without
-/// [onPressed].
-class SendButton extends StatelessWidget {
-  const SendButton({
-    required this.label,
-    required this.busy,
-    required this.onPressed,
-    super.key,
-  });
-
-  final String label;
-  final bool busy;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => MainButton(
-    onPressed: busy ? null : onPressed,
-    child: AnimatedSwitcher(
-      duration: motion(context, quick),
-      child: busy ? const Wait() : Text(label),
-    ),
-  );
 }

@@ -11,6 +11,7 @@ import '../core/parts/page_body.dart';
 import '../core/parts/wait.dart';
 import '../core/problem_or_outline.dart';
 import '../course/course_screen.dart';
+import '../course/late_completions.dart';
 import '../l10n/texts.dart';
 import 'all_courses_cubit.dart';
 import 'course_card.dart';
@@ -24,7 +25,8 @@ class AllCoursesScreen extends StatefulWidget {
 
   static Route<void> route(LearnRepository repository) => MaterialPageRoute(
     builder: (_) => BlocProvider(
-      create: (_) => AllCoursesCubit(repository)..open(),
+      create: (context) =>
+          AllCoursesCubit(repository, context.read<LateCompletions>())..open(),
       child: const AllCoursesScreen(),
     ),
   );

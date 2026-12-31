@@ -18,6 +18,7 @@ import 'course_cubit.dart';
 import 'course_header.dart';
 import 'course_repository.dart';
 import 'course_standing.dart';
+import 'late_completions.dart';
 import 'course_tab.dart';
 import 'home_tab.dart';
 import 'subsection_screen.dart';
@@ -45,6 +46,7 @@ class CourseScreen extends StatefulWidget {
                         .learner
                         .username,
                   ),
+                  context.read<LateCompletions>(),
                 )..open(),
               ),
               BlocProvider(create: (_) => ContentCubit()),

@@ -136,10 +136,10 @@ class _FormState extends State<_Form> {
         if (state.problem case final problem?)
           ProblemText(problem.explain(texts)),
         const SizedBox(height: 12),
-        SendButton(
-          label: texts.coreSignInLogInBtn,
-          busy: state.busy,
+        MainButton(
           onPressed: enabled ? _signIn : null,
+          busy: state.busy,
+          child: Text(texts.coreSignInLogInBtn),
         ),
         if (context.read<PhoneAccounts>().providers.isNotEmpty) ...[
           const OrDivider(),

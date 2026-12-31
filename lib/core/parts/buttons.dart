@@ -2,20 +2,35 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
+import '../motion.dart';
 import 'app_icon.dart';
 import 'bar_text.dart';
 import 'look.dart';
+import 'wait.dart';
 
 /// For the main thing to do on a page, in saffron. As wide as there is space.
 class MainButton extends StatelessWidget {
-  const MainButton({required this.onPressed, required this.child, super.key});
+  const MainButton({
+    required this.onPressed,
+    required this.child,
+    this.busy = false,
+    super.key,
+  });
 
   /// Null while it can't be pressed. So for every button here.
   final VoidCallback? onPressed;
   final Widget child;
 
+  /// Whether the app is doing it already. It can't be pressed again then.
+  final bool busy;
+
   @override
   Widget build(BuildContext context) {
+    final onPressed = busy ? null : this.onPressed;
+    final child = AnimatedSwitcher(
+      duration: motion(context, quick),
+      child: busy ? const Wait() : this.child,
+    );
     if (!usesCupertino(context)) {
       return FilledButton(onPressed: onPressed, child: child);
     }

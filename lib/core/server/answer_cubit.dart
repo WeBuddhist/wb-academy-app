@@ -20,7 +20,12 @@ class AnswerState<T extends Object> {
 
 /// Shows what the server answered last time, and asks for the newest.
 abstract class AnswerCubit<T extends Object> extends Cubit<AnswerState<T>> {
-  AnswerCubit() : super(const AnswerState());
+  /// Asks again each time [changes] says that the answer isn't right any more.
+  AnswerCubit({Stream<void>? changes}) : super(const AnswerState()) {
+    _changes = changes?.listen((_) => comeBack());
+  }
+
+  StreamSubscription<void>? _changes;
 
   /// Completes when the first answer to the latest [refresh] is here.
   Completer<void>? _first;
@@ -65,6 +70,12 @@ abstract class AnswerCubit<T extends Object> extends Cubit<AnswerState<T>> {
   Future<void> comeBackFrom(Future<void> page) async {
     await page;
     await comeBack();
+  }
+
+  @override
+  Future<void> close() {
+    unawaited(_changes?.cancel());
+    return super.close();
   }
 
   Future<void> _ask(Completer<void> first) async {

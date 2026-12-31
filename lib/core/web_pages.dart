@@ -24,8 +24,16 @@ class WebPages {
     }
   }
 
+  /// Makes a web view in which videos play in their place.
+  WebViewController newView() => WebViewController.fromPlatformCreationParams(
+    WebViewPlatform.instance is WebKitWebViewPlatform
+        // An iPhone otherwise plays every one in full screen.
+        ? WebKitWebViewControllerCreationParams(allowsInlineMediaPlayback: true)
+        : const PlatformWebViewControllerCreationParams(),
+  );
+
   /// Has each page that [view] opens run [script] before its own ones. Answers
-  /// false if the web view is too old for that.
+  /// false if the web view is too old for that, which only Android's can be.
   Future<bool> addScript(WebViewController view, String script) async =>
       await _native.invokeMethod<bool>('addScript', {
         'webView': switch (view.platform) {

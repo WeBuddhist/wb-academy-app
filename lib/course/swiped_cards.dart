@@ -115,13 +115,12 @@ class _SwipedCardsState extends State<SwipedCards> {
                 label: texts.courseAccessibilityCarouselPreviousSlideButton,
                 onPressed: _shown > 0 ? () => _show(_shown - 1) : null,
               ),
-              Semantics(
-                label: cards.keys.elementAt(_shown),
-                // Android's screen reader says it when it changes. See announce
-                // for an iPhone's.
-                liveRegion:
-                    _hasMoved && !MediaQuery.supportsAnnounceOf(context),
-                child: _Dots(count: cards.length, shown: _shown),
+              LiveRegion(
+                isLive: _hasMoved,
+                child: Semantics(
+                  label: cards.keys.elementAt(_shown),
+                  child: _Dots(count: cards.length, shown: _shown),
+                ),
               ),
               IconAction(
                 icon: AppIcon.leadsOn,

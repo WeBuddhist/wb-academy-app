@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Has the screen reader of an iPhone say [message] now.
 ///
-/// Android's reads mistakes under fields and [AnnouncedText] by itself.
+/// Android's reads mistakes under fields and a [LiveRegion] by itself.
 void announce(BuildContext context, String message) {
   if (!MediaQuery.supportsAnnounceOf(context)) return;
   unawaited(
@@ -14,6 +14,24 @@ void announce(BuildContext context, String message) {
       message,
       Directionality.of(context),
     ),
+  );
+}
+
+/// Has Android's screen reader say what [child] says, when that is new or
+/// changes. An iPhone's needs [announce] too.
+class LiveRegion extends StatelessWidget {
+  const LiveRegion({required this.child, this.isLive = true, super.key});
+
+  /// False while the screen reader reads it anyway, as with a page that just
+  /// opened.
+  final bool isLive;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    // Or an iPhone's says it twice.
+    liveRegion: isLive && !MediaQuery.supportsAnnounceOf(context),
+    child: child,
   );
 }
 
@@ -42,9 +60,6 @@ class _AnnouncedTextState extends State<AnnouncedText> {
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    // Or an iPhone's says it twice.
-    liveRegion: !MediaQuery.supportsAnnounceOf(context),
-    child: Text(widget.text, style: widget.style),
-  );
+  Widget build(BuildContext context) =>
+      LiveRegion(child: Text(widget.text, style: widget.style));
 }

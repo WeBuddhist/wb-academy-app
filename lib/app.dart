@@ -21,6 +21,7 @@ import 'core/tibetan_dates.dart';
 import 'core/web_pages.dart';
 import 'home/home_screen.dart';
 import 'l10n/texts.dart';
+import 'course/late_completions.dart';
 import 'learn/learn_cubit.dart';
 import 'learn/learn_repository.dart';
 
@@ -31,11 +32,12 @@ Future<void> startApp(AppSettings settings) async {
   addLicences();
   final preferences = await PreferencesCubit.open();
   final pictures = PictureStore();
+  final pages = WebPages();
   final server = ServerClient(
     settings,
     answers: AnswerStore(),
     pictures: pictures,
-    pages: WebPages(),
+    pages: pages,
     language: () => preferences.state.language.code,
   );
   runApp(
@@ -44,6 +46,8 @@ Future<void> startApp(AppSettings settings) async {
         RepositoryProvider.value(value: settings),
         RepositoryProvider.value(value: server),
         RepositoryProvider.value(value: pictures),
+        RepositoryProvider.value(value: pages),
+        RepositoryProvider(create: (_) => LateCompletions()),
         RepositoryProvider(create: (_) => AccountRepository(server)),
         RepositoryProvider(
           create: (_) => PhoneAccounts(
@@ -130,8 +134,10 @@ class _WbAcademyAppState extends State<WbAcademyApp>
               username: learner.username,
             ),
             child: BlocProvider(
-              create: (context) =>
-                  LearnCubit(context.read<LearnRepository>())..open(),
+              create: (context) => LearnCubit(
+                context.read<LearnRepository>(),
+                context.read<LateCompletions>(),
+              )..open(),
               child: HomeScreen(learner: learner),
             ),
           ),

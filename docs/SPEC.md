@@ -170,7 +170,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - These parts have a small surface and hide the most detail:
   - **Server client:** sends every request with the right token, language and app identity, renews the token, and turns failures into a few known kinds: offline, signed out, not allowed, not found, update required, other.
   - **Web session:** gives the lesson view a valid web session and renews it when needed.
-  - **Lesson view:** given a lesson, shows it and reports "completed" once. Nothing else knows how completion is detected.
+  - **Lesson view:** given a lesson, shows it and reports what the learner completes in it. Nothing else knows how completion is detected. The course counts each completion once, however often the page reports it.
   - **Video player:** given a video, plays it from the device or the server, and reports its position and "watched". The player package is hidden behind it.
   - **Downloads:** queues, pauses, resumes and deletes, respects the Wi-Fi setting, and reports the space used.
   - **Unsent work:** keeps completions that couldn't be sent, and sends them when internet returns.
@@ -217,7 +217,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 
 - A lesson has a page of its own. The bar has the name of its **Unit**. If the **Unit** has more lessons, the page also says which one this is, such as "2 of 5", and its name.
 - "Prev" and "Next" go from lesson to lesson and straight on to the next **Unit**. They leave out empty **Units**, and "Prev" leaves out what is locked.
-- The last lesson of a **Subsection** has "Finish" instead of "Next". It says whether the learner has completed the **Subsection**, and leads to the next one or back. If the next one is locked, it leads to the page that says what to complete first.
+- The last lesson of a **Subsection** has "Finish" instead of "Next". It says whether the learner has completed the **Subsection**, and leads to the next one or back. If the next one is locked, the app first asks the server whether it still is, and the button turns meanwhile. If it is, or there is no answer, it leads to the page that says what to complete first.
 - "Resume" opens the lesson that the learner completed last. On the Learn tab it does the same, with the course below the lesson. "Start Course" only opens the course there. A video in the list of videos opens as the lesson that it is.
 - A completed lesson has a mark at the end of the bar. One with nothing to complete, such as a discussion, has it once the learner has completed something, as with units.
 - Text, problems, written assignments, Multilingual Text and similar lessons are shown as the web page Open edX already renders. Only video and discussion are native (decision record 0002).
@@ -225,7 +225,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - A lost web session usually shows as "page not found", the same as a lesson that isn't there. It can also send the page to sign in, sometimes on another site. Either way the app signs in again and reloads once. If that doesn't help, it shows a message, with a button that opens the lesson in the browser. It says the same on a phone whose web view is too old for the lesson page.
 - A web session can also be lost while a lesson is open. The app signs in again without reloading, and the failed request is repeated, so a typed answer isn't lost. The open page keeps its own `csrftoken` cookie: if that changes, the server refuses everything the page sends.
 - Completion is detected from the answers to the requests the page itself makes, following the server's own rules (table below). It is credited to the lesson that made the request, not to whichever lesson is on screen, and only once.
-- What the learner completes shows at once on every page of the course, whatever the server answers meanwhile. The numbers of completed units and assignments are the server's, so they follow when the learner comes back from the lesson. If something is still locked, the app asks at once, because it may open now.
+- What the learner completes shows at once on every page of the course, whatever the server answers meanwhile. The numbers of completed units and assignments are the server's, so they follow when the learner comes back from the lesson. If something is still locked, the app asks at once, because it may open now. A completion that arrives after the learner left the lesson makes the course, the Learn tab and the page with all courses ask again.
 - A lesson's page loads only when the learner opens it. The page counts itself as viewed after a few seconds, even off screen, so loading the next one early would mark it complete unseen. For the same reason, the page sends nothing new once the learner leaves it. What is on its way to the server then still counts: the page stops when the answer is there, or after 20 seconds.
 - A Multilingual Text lesson is one lesson. Its translations, which the server lists as children, are not shown as separate lessons.
 - A unit that holds only a library is shown as the lessons inside that library.
@@ -300,6 +300,7 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 - DM Sans, the website's font for ordinary text, has no Vietnamese letters, so Vietnamese uses the phone's own font there.
 - Light, dark or the same as the phone, which is what it starts with.
 - Everything can also be reached with a keyboard, as many iPads have, and a line or another colour shows where it is. What a keyboard or a screen reader moves to stops above the bar with the tabs, not behind it.
+- A screen reader says which lesson shows after "Prev" or "Next", and when a lesson becomes completed. An iPhone's is told what to say. Android's finds out by itself, from what is marked as new (`lib/core/announce.dart`).
 - The title of each page is a heading, so someone with a screen reader can jump to it. Only Android's licences are without, because that page is Flutter's own.
 - The name of a field stands above it, not inside as on the website. Inside, Flutter gives it one line, which cuts off long names in large text.
 

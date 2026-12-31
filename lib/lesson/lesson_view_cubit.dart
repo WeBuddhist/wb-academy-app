@@ -4,16 +4,14 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:webview_flutter_android/webview_flutter_android.dart';
-import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../core/problem.dart';
 import '../core/server/server_connection.dart';
 import '../core/server/web_session.dart';
 import '../core/web_pages.dart';
 
-class LessonPageState {
-  const LessonPageState({
+class LessonViewState {
+  const LessonViewState({
     this.isShown = false,
     this.busy = false,
     this.problem,
@@ -33,13 +31,14 @@ class LessonPageState {
 ///
 /// The page loads when this [open]s it, and stops when this closes. It counts
 /// itself as read after a few seconds, even if nobody sees it.
-class LessonPageCubit extends Cubit<LessonPageState> {
-  LessonPageCubit(
+class LessonViewCubit extends Cubit<LessonViewState> {
+  LessonViewCubit(
+    this._pages,
     this._session,
     this._address, {
     required this._onComplete,
     required this._onLink,
-  }) : super(const LessonPageState(busy: true));
+  }) : super(const LessonViewState(busy: true));
 
   /// Says that a page that we stopped ourselves didn't load, on an iPhone.
   static const _stoppedByUs = {102, -999};
@@ -48,6 +47,7 @@ class LessonPageCubit extends Cubit<LessonPageState> {
   /// script in it gives up sooner.
   static const _patience = Duration(seconds: 20);
 
+  final WebPages _pages;
   final WebSession _session;
   final Uri _address;
 
@@ -57,12 +57,7 @@ class LessonPageCubit extends Cubit<LessonPageState> {
   /// Called when the learner presses a link to another page.
   final void Function(Uri address) _onLink;
 
-  final view = WebViewController.fromPlatformCreationParams(
-    WebViewPlatform.instance is WebKitWebViewPlatform
-        // An iPhone otherwise plays every video in full screen.
-        ? WebKitWebViewControllerCreationParams(allowsInlineMediaPlayback: true)
-        : const PlatformWebViewControllerCreationParams(),
-  );
+  late final view = _pages.newView();
 
   /// Done when nothing on the page is on its way to the server any more.
   final _left = Completer<void>();
@@ -121,7 +116,7 @@ class LessonPageCubit extends Cubit<LessonPageState> {
 
   Future<void> _try(Future<void> Function() action) async {
     if (isClosed) return;
-    emit(LessonPageState(busy: true, problem: state.problem));
+    emit(LessonViewState(busy: true, problem: state.problem));
     try {
       await action();
     } on Problem catch (problem) {
@@ -133,7 +128,7 @@ class LessonPageCubit extends Cubit<LessonPageState> {
   }
 
   void _fail(Problem problem) {
-    if (!isClosed) emit(LessonPageState(problem: problem));
+    if (!isClosed) emit(LessonViewState(problem: problem));
   }
 
   Future<void> _prepare() async {
@@ -143,7 +138,7 @@ class LessonPageCubit extends Cubit<LessonPageState> {
       'WbLesson',
       onMessageReceived: (message) => _hear(jsonDecode(message.message)),
     );
-    final isEarly = await WebPages().addScript(view, script);
+    final isEarly = await _pages.addScript(view, script);
     // The script ignores being added twice.
     Future<void> addLate(String _) async {
       if (!isEarly) await _run(script);
@@ -151,10 +146,7 @@ class LessonPageCubit extends Cubit<LessonPageState> {
 
     await view.setNavigationDelegate(
       NavigationDelegate(
-        // On an iPhone, the page before this one is still there at that moment.
-        onPageStarted: view.platform is AndroidWebViewController
-            ? addLate
-            : null,
+        onPageStarted: addLate,
         onPageFinished: (address) async {
           await addLate(address);
           await _checkScript();
@@ -204,7 +196,7 @@ class LessonPageCubit extends Cubit<LessonPageState> {
 
   Future<void> _show() async {
     await _paint();
-    if (!isClosed) emit(const LessonPageState(isShown: true));
+    if (!isClosed) emit(const LessonViewState(isShown: true));
   }
 
   /// If the sign-in to the website was lost, the server says that the lesson

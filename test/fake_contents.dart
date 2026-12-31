@@ -225,6 +225,9 @@ class FakeContents {
   /// Holds back only how far the learner is.
   Completer<void>? holdsProgress;
 
+  /// Holds back only what is in the course.
+  Completer<void>? holdsContents;
+
   /// The courses that the app asked about, in order.
   final asked = <String>[];
 
@@ -245,6 +248,7 @@ class FakeContents {
   Future<void> answer(HttpRequest request) async {
     final path = request.uri.path;
     if (path.startsWith(_progress)) await FakeLms.holdBack(holdsProgress);
+    if (path == _blocks) await FakeLms.holdBack(holdsContents);
     if (troubleWith case final part? when path.contains(part)) {
       request.response.statusCode = trouble;
       return;

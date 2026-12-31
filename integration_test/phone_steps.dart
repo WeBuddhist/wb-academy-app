@@ -23,6 +23,15 @@ Future<void> openOnPhone(WidgetTester tester, HttpServer server) async {
   );
 }
 
+/// Gives the app and the server time until [done].
+///
+/// Gives up quietly, so follow it with an `expect` that explains the failure.
+Future<void> waitOnPhoneUntil(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 200 && !done(); i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 /// Gives the app and the server time until [finder] shows. [because] explains
 /// why it didn't.
 Future<void> waitOnPhone(
@@ -30,9 +39,7 @@ Future<void> waitOnPhone(
   Finder finder, {
   Object? because,
 }) async {
-  for (var i = 0; i < 200 && finder.evaluate().isEmpty; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
+  await waitOnPhoneUntil(tester, () => finder.evaluate().isNotEmpty);
   await tester.pumpAndSettle();
   final shown = [
     for (final it in find.byType(RichText).hitTestable().evaluate())
