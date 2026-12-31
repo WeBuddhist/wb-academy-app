@@ -44,7 +44,7 @@ class AllContents extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final CourseHome(:contents, :goOn) = home;
-    if (goOn == null) {
+    if (contents.sections.isEmpty) {
       return NothingListed(
         texts.courseErrorCoursewareUnavailable,
         sides: sides,
@@ -59,12 +59,14 @@ class AllContents extends StatelessWidget {
           done.total,
         ),
       ),
-      next: GoOnButton(
-        started: home.hasBegun,
-        unit: goOn.unit.name,
-        onPressed: () =>
-            openUnit(context, goOn, course: course, from: course.name),
-      ),
+      next: goOn == null
+          ? null
+          : GoOnButton(
+              started: home.hasBegun,
+              unit: goOn.unit.name,
+              onPressed: () =>
+                  openUnit(context, goOn, course: course, from: course.name),
+            ),
       groups: [
         for (final section in contents.sections)
           (

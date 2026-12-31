@@ -65,17 +65,18 @@ class CourseHome {
 
   /// How many assignments of one [kind] the learner handed in. Null if there are
   /// none.
-  Progress? handedIn(String kind) => switch (results?.grades?.kinds[kind]) {
-    final assignments? => Progress.of(
-      assignments,
+  Progress? handedIn(String kind) {
+    final isHandedIn = {
       // Staff can hide one once it was due. Only its points are known then.
-      (it) => contents.assignment(it.id)?.isHandedIn ?? it.hasPoints,
-    ),
-    null => Progress.of(
-      contents.assignmentsByKind[kind] ?? const [],
-      (it) => it.subsection.isHandedIn,
-    ),
-  };
+      for (final it in results?.grades?.kinds[kind] ?? <AssignmentResult>[])
+        it.id: it.hasPoints,
+      // They can also keep a grade secret. The grades leave that one out.
+      for (final (section: _, :subsection)
+          in contents.assignmentsByKind[kind] ?? <PlacedSubsection>[])
+        subsection.id: subsection.isHandedIn,
+    };
+    return Progress.of([...isHandedIn.values], (it) => it);
+  }
 
   /// Where the learner goes on: where they completed something last, or else at
   /// the next unit. Null if the course is empty.

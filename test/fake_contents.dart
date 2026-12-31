@@ -24,6 +24,7 @@ class FakeBlock {
     this.isHidden = false,
     this.isTimed = false,
     this.isReleased = true,
+    this.isGradeSecret = false,
   }) : type = 'sequential',
        done = null;
 
@@ -109,6 +110,10 @@ class FakeBlock {
 
   /// Whether its day has come. Until then, the server only counts it.
   bool isReleased = true;
+
+  /// Whether staff never show what the learner got for it. It counts for the
+  /// grade, but the server leaves it out when it lists what does.
+  bool isGradeSecret = false;
 
   Iterable<FakeBlock> get all => [this, for (final part in parts) ...part.all];
 
@@ -351,7 +356,7 @@ class FakeContents {
             'display_name': section.name,
             'subsections': [
               for (final subsection in section.parts)
-                if (subsection.isReleased)
+                if (subsection.isReleased && !subsection.isGradeSecret)
                   {
                     'assignment_type': subsection.kind,
                     'block_key': _idOf(subsection),

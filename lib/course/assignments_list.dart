@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/course.dart';
+import '../core/parts/page_body.dart';
 import '../core/parts/row_group.dart';
 import '../core/progress.dart';
 import '../l10n/texts.dart';
@@ -15,6 +16,7 @@ class AssignmentsList extends StatelessWidget {
   const AssignmentsList(
     this.course,
     this.home, {
+    required this.isWaiting,
     required this.showsCompleted,
     required this.onShowCompleted,
     required this.sides,
@@ -23,6 +25,9 @@ class AssignmentsList extends StatelessWidget {
 
   final Course course;
   final CourseHome home;
+
+  /// Whether the grades are still to come. The order of the kinds is theirs.
+  final bool isWaiting;
   final bool showsCompleted;
   final ValueChanged<bool> onShowCompleted;
 
@@ -38,6 +43,9 @@ class AssignmentsList extends StatelessWidget {
         texts.courseErrorAssignmentsUnavailable,
         sides: sides,
       );
+    }
+    if (isWaiting) {
+      return PagePart(sides: sides, top: 16, child: const ContentOutline());
     }
     return ContentGroups(
       done: contents.assignmentsDone,
@@ -93,7 +101,7 @@ class AssignmentsList extends StatelessWidget {
     required int? weight,
   }) => (
     id: kind,
-    isDone: assignments.every((it) => it.subsection.isHandedIn),
+    isDone: home.handedIn(kind)?.isAll ?? false,
     child: NamedGroup(
       kind,
       note: _note(Texts.of(context), kind, weight),

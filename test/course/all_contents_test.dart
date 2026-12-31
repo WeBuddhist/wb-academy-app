@@ -197,6 +197,28 @@ void main() {
     await expectLeadsTo(tester, find.byType(MainButton), 'How to read');
   });
 
+  testWidgets('shows what is to come while there are no units yet', (
+    tester,
+  ) async {
+    contents
+      ..sections = [
+        FakeBlock.section('Week 1', [FakeBlock.subsection('To come', [])]),
+      ]
+      ..last = null;
+    await openContent(tester);
+    expect(find.text('Week 1'), findsOneWidget);
+    expect(find.text('To come'), findsOneWidget);
+    // Nowhere to go on, and nothing to count.
+    expect(find.byType(MainButton), findsNothing);
+    expect(find.textContaining('Completed'), findsNothing);
+    await tester.tap(find.text('To come'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('No course content is currently available.'),
+      findsOneWidget,
+    );
+  }, variant: bothPhones);
+
   testWidgets('says so when the course is empty', (tester) async {
     contents
       ..sections = []

@@ -8,6 +8,9 @@ class CourseCubit extends AnswerCubit<CourseHome> {
 
   final CourseRepository _repository;
 
+  /// Whether the results are still to come. They take longer than the contents.
+  bool get isWaitingForResults => state.busy && state.answer?.results == null;
+
   @override
   Future<CourseHome?> kept() => _repository.kept();
 

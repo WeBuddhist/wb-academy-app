@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import '../both_phones.dart';
@@ -5,6 +7,7 @@ import '../fake_accounts.dart';
 import '../fake_contents.dart';
 import '../fake_lms.dart';
 import '../open_app.dart';
+import '../wait_for.dart';
 import 'course_steps.dart';
 
 /// The lists of videos and of assignments on the Content tab of a course.
@@ -177,16 +180,65 @@ void main() {
       expect(find.text('To come'), findsNothing);
     }, variant: bothPhones);
 
-    testWidgets('that are empty have no day to hand them in', (tester) async {
+    for (final (what, units) in [
+      ('nothing', <FakeBlock>[]),
+      ('an empty unit', [FakeBlock.unit('To come', [])]),
+    ]) {
+      testWidgets('with $what in them are neither done nor late', (
+        tester,
+      ) async {
+        contents
+          ..sections = [
+            FakeBlock.section('Week 1', [
+              FakeBlock.subsection(
+                'Essay',
+                kind: 'Homework',
+                due: inDays(-3),
+                units,
+              ),
+            ]),
+          ]
+          ..last = null;
+        await openContent(tester, 'Assignments');
+        expect(find.text('0 of 1 assignments completed'), findsOneWidget);
+        expect(find.text('0/1 Completed · 40% of Grade'), findsOneWidget);
+        expect(listed('Essay'), findsOneWidget);
+        expect(doneMark('Essay'), findsNothing);
+        expect(
+          find.textContaining('Past due', findRichText: true),
+          findsNothing,
+        );
+      });
+    }
+
+    testWidgets('that staff hid still keep their kind from being done', (
+      tester,
+    ) async {
       contents.sections = [
-        FakeBlock.section('Week 1', [
-          FakeBlock.subsection('Essay', kind: 'Homework', due: inDays(-3), []),
+        homework([
+          (name: 'Handed in', days: -5, done: true),
+          (name: 'Missed', days: -3, done: false),
         ]),
       ];
-      contents.last = null;
+      contents.sections.first.parts.last.isHidden = true;
       await openContent(tester, 'Assignments');
-      expect(listed('Essay'), findsOneWidget);
-      expect(find.textContaining('Past due', findRichText: true), findsNothing);
+      expect(find.text('1/2 Completed · 40% of Grade'), findsOneWidget);
+      expect(doneMark('Handed in'), findsOneWidget);
+      expect(find.text('Missed'), findsNothing);
+      expect(find.text('View Completed'), findsNothing);
+    });
+
+    testWidgets('count even if their grade stays secret', (tester) async {
+      contents.sections = [
+        homework([
+          (name: 'Handed in', days: null, done: true),
+          (name: 'Survey', days: null, done: false),
+        ]),
+      ];
+      contents.sections.first.parts.last.isGradeSecret = true;
+      await openContent(tester, 'Assignments');
+      expect(find.text('1/2 Completed · 40% of Grade'), findsOneWidget);
+      expect(listed('Survey'), findsOneWidget);
     });
 
     testWidgets('have the order of the grades, not of the course', (
@@ -197,15 +249,44 @@ void main() {
       expectInOrder(tester, ['Homework', 'Exam']);
     });
 
-    testWidgets('show without the grades', (tester) async {
-      contents
-        ..troubleWith = 'progress'
-        ..trouble = 404;
-      await openContent(tester, 'Assignments');
-      expect(find.text('First homework'), findsOneWidget);
-      expect(find.text('0/1 Completed'), findsNWidgets(2));
-      expect(find.textContaining('of Grade'), findsNothing);
+    testWidgets('wait for the grades, and then stay where they are', (
+      tester,
+    ) async {
+      const outline = 'Please wait';
+      final semantics = tester.ensureSemantics();
+      final holds = contents.holdsProgress = Completer();
+      await openLearn(tester);
+      await pressCard(tester);
+      await waitFor(tester, 'Resume Course');
+      await tester.tap(find.text('Content'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Assignments'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.bySemanticsLabel(outline), findsOneWidget);
+      expect(find.text('First homework'), findsNothing);
+
+      holds.complete();
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(outline), findsNothing);
+      expectInOrder(tester, ['Homework', 'Exam']);
+      semantics.dispose();
     });
+
+    for (final (why, status) in [
+      ('the course has no page about them', 404),
+      ('the server has trouble', 500),
+    ]) {
+      testWidgets('show without the grades if $why', (tester) async {
+        contents
+          ..troubleWith = 'progress'
+          ..trouble = status;
+        await openContent(tester, 'Assignments');
+        expect(find.text('First homework'), findsOneWidget);
+        expect(find.text('0/1 Completed'), findsNWidgets(2));
+        expect(find.textContaining('of Grade'), findsNothing);
+      });
+    }
 
     testWidgets('can be missing from a course', (tester) async {
       contents.sections = contents.sections.take(1).toList();

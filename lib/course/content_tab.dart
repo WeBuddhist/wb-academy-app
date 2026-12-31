@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../core/course.dart';
 import '../core/parts/page_body.dart';
 import '../core/parts/segments.dart';
-import '../core/parts/wait.dart';
 import '../core/problem_or_outline.dart';
 import '../l10n/texts.dart';
 import 'all_contents.dart';
 import 'assignments_list.dart';
+import 'content_groups.dart';
 import 'content_list.dart';
 import 'course_cubit.dart';
 import 'videos_list.dart';
@@ -51,7 +51,8 @@ class _ContentTabState extends State<ContentTab> {
   Widget build(BuildContext context) {
     final ContentTab(:course, :choices, :sides) = widget;
     final texts = Texts.of(context);
-    final state = context.watch<CourseCubit>().state;
+    final cubit = context.watch<CourseCubit>();
+    final state = cubit.state;
     final home = state.answer;
     final list = choices.list;
     final showsCompleted = choices.showsCompleted.contains(list);
@@ -74,8 +75,8 @@ class _ContentTabState extends State<ContentTab> {
         ProblemOrOutline(
           state,
           isUnsure: home == null,
-          outline: const _ContentOutline(),
-          onTryAgain: context.read<CourseCubit>().refresh,
+          outline: const ContentOutline(),
+          onTryAgain: cubit.refresh,
           sides: sides,
           top: 16,
         ),
@@ -101,6 +102,7 @@ class _ContentTabState extends State<ContentTab> {
             ContentList.assignments => AssignmentsList(
               course,
               home,
+              isWaiting: cubit.isWaitingForResults,
               showsCompleted: showsCompleted,
               onShowCompleted: showCompleted,
               sides: sides,
@@ -109,32 +111,4 @@ class _ContentTabState extends State<ContentTab> {
       ],
     );
   }
-}
-
-/// Where the sections will be, while the app waits for them.
-class _ContentOutline extends StatelessWidget {
-  const _ContentOutline();
-
-  @override
-  Widget build(BuildContext context) => Outline(
-    child: Column(
-      spacing: 12,
-      children: [
-        for (var section = 0; section < 3; section++)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Column(
-                spacing: 20,
-                children: [
-                  OutlineBlock(width: 0.5, height: 18),
-                  OutlineBlock(width: 0.8, height: 14),
-                  OutlineBlock(width: 0.7, height: 14),
-                ],
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
 }

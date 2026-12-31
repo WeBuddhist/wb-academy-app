@@ -46,7 +46,8 @@ class CompletionCard extends StatelessWidget {
         else if (home.unitsDone case final done?) ...[
           ProgressBar(done),
           Text(texts.courseCourseCarouselProgressCompletion(done.percent)),
-        ],
+        ] else
+          Text(texts.courseErrorCoursewareUnavailable),
         if (home.nextUnit case final next?)
           _NextRow(
             icon: AppIcon.subsection,

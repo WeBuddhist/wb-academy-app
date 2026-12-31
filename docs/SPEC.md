@@ -200,12 +200,12 @@ Learners sign in once after updating, download their videos again, and carry on.
 - Home has the button to go on, and below it four cards to swipe: completion, videos, assignments and grades. A card with nothing to show says so. So does the one about grades if the app can't get them, for example because the progress page is switched off for the course on the server.
 - The Learn tab says how many assignments are completed. Course home says that too, and how much of the whole course is, by its units.
 - The number of completed units is the website's, which also counts units that aren't released yet. If the app can't get it, it counts the units it knows. A unit with nothing to complete counts as complete once the learner has completed something, as on the website.
-- The number of completed assignments is the server's, the same on both pages. It includes assignments that are locked, hidden or not released yet, and counts each step of a written assignment that has dates by itself.
+- The number of completed assignments is the server's, the same on both pages. It includes assignments that are locked, hidden or not released yet, and counts each step of a written assignment that has dates by itself. One with an empty unit isn't completed. If there is nothing else left in it to hand in, it isn't next or late either.
 - A card says that the learner is all caught up only when everything it counts is done. What is locked behind something else counts, but is never next.
 - The button to go on leads to where the learner completed something last, or else to the first unit that isn't complete.
 - Content has three lists, as in today's apps: everything, videos and assignments. Each says how much of it is completed. The link on a card of Home opens the list that the card is about.
-- Everything is listed by section. A completed section begins closed, and the others begin open. A section that has nothing the learner can see is left out. A subsection leads to a page with its units. One without any never counts as completed, and doesn't keep its section from it.
-- Videos are listed by section. Assignments are listed by the kind that course staff gave them, with how many of the kind are completed, as on the card about grades, and how much of the grade it counts. A section or kind that is completed is hidden on these two lists at first. If nothing else is left, the list says so.
+- Everything is listed by section. A completed section begins closed, and the others begin open. A section that has nothing the learner can see is left out. A subsection leads to a page with its units. One without any never counts as completed, and doesn't keep its section from it. A course that has no units yet still shows its sections, and its cards on Home.
+- Videos are listed by section. Assignments are listed by the kind that course staff gave them, with how many of the kind are completed, as on the card about grades, and how much of the grade it counts. Those that staff hid after their day, or whose grade staff keep secret, count too. The kinds have the order of the grades, so this list waits for those the first time. A section or kind that is completed is hidden on these two lists at first. If nothing else is left, the list says so.
 - On each list the learner can hide or show what is completed. What they chose, opened or closed stays until they leave the course. So does the card that they swiped to on Home.
 - A subsection that is locked says which one to complete first, and leads there. So does a video in it.
 - A tab begins at its top, even if the learner had scrolled down on the one before.
@@ -305,7 +305,7 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 
 ## Testing Decisions
 
-**What makes a good test here:** it does what a learner does and checks what a learner sees. It doesn't know about Cubits, repositories or tables, so we can rearrange the code without rewriting tests.
+**What makes a good test here:** it does what a learner does and checks what a learner sees. It doesn't know about Cubits, repositories or tables, so we can rearrange the code without rewriting tests. There is one exception, which no test uses itself: to wait until a page has its answer, however slow the computer is, `test/pages_asking.dart` watches the Cubits.
 
 ### The main seam: the whole app against a fake server
 

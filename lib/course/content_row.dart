@@ -68,8 +68,7 @@ GroupRow subsectionRow(
   final Subsection(:isLocked, :isAssignment) = subsection;
   final hasNothingLeft =
       isDone ||
-      subsection.units.isEmpty ||
-      isAssignment && subsection.isHandedIn;
+      (isAssignment ? subsection.nextToHandIn == null : subsection.isEmpty);
   final due = hasNothingLeft || isLocked || hasEnded ? null : subsection.due;
   final isLate = due?.isBefore(now) ?? false;
   return contentRow(

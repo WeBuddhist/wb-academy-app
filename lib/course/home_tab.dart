@@ -47,7 +47,8 @@ class HomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<CourseCubit>().state;
+    final cubit = context.watch<CourseCubit>();
+    final state = cubit.state;
     final home = state.answer;
     return SliverMainAxisGroup(
       slivers: [
@@ -64,17 +65,12 @@ class HomeTab extends StatelessWidget {
           state,
           isUnsure: home == null,
           outline: const _HomeOutline(),
-          onTryAgain: context.read<CourseCubit>().refresh,
+          onTryAgain: cubit.refresh,
           sides: sides,
           top: 16,
         ),
         if (home != null)
-          // The results take longer.
-          ..._home(
-            context,
-            home,
-            isWaiting: state.busy && home.results == null,
-          ),
+          ..._home(context, home, isWaiting: cubit.isWaitingForResults),
       ],
     );
   }
@@ -88,21 +84,22 @@ class HomeTab extends StatelessWidget {
     final CourseHome(:contents, :goOn) = home;
     void open(Place place) =>
         openUnit(context, place, course: course, from: course.name);
-    if (goOn == null) {
+    if (contents.sections.isEmpty) {
       return [
         NothingListed(texts.courseErrorCoursewareUnavailable, sides: sides),
       ];
     }
     return [
-      PagePart(
-        sides: sides,
-        top: 16,
-        child: GoOnButton(
-          started: home.hasBegun,
-          unit: goOn.unit.name,
-          onPressed: () => open(goOn),
+      if (goOn != null)
+        PagePart(
+          sides: sides,
+          top: 16,
+          child: GoOnButton(
+            started: home.hasBegun,
+            unit: goOn.unit.name,
+            onPressed: () => open(goOn),
+          ),
         ),
-      ),
       SliverPadding(
         padding: const EdgeInsets.only(top: 20),
         sliver: SliverToBoxAdapter(

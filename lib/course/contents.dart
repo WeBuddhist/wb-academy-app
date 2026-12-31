@@ -91,17 +91,16 @@ class Contents {
   /// The assignment that is due first of those that the learner can open and
   /// hasn't handed in. Those without a day come last.
   Place? get nextAssignment {
-    Subsection? next;
-    for (final assignment in assignments) {
-      if (assignment.isLocked || assignment.isHandedIn) continue;
-      // Not ready yet.
-      if (assignment.units.isEmpty) continue;
-      if (next == null || assignment._isDueBefore(next)) next = assignment;
+    Place? next;
+    for (final (:section, :subsection) in subsections) {
+      if (!subsection.isAssignment || subsection.isLocked) continue;
+      final unit = subsection.nextToHandIn;
+      if (unit == null) continue;
+      if (next == null || subsection._isDueBefore(next.subsection)) {
+        next = Place(section, subsection, unit);
+      }
     }
-    if (next == null) return null;
-    final units = places.where((place) => place.subsection == next);
-    return units.where((place) => !place.unit.isHandedIn).firstOrNull ??
-        units.first;
+    return next;
   }
 
   /// The unit with the block called [id], or null if it is no longer there.
@@ -179,8 +178,16 @@ class Subsection {
   /// That other one. Null if the server doesn't say which it is.
   final ({String id, String name})? prerequisite;
 
+  /// Whether there is nothing in its units yet.
+  bool get isEmpty => units.every((it) => it.parts.isEmpty);
+
   /// Whether the learner answered everything that counts for their grade.
   bool get isHandedIn => units.isNotEmpty && units.every((it) => it.isHandedIn);
+
+  /// The first unit with something that the learner can still hand in. Null if
+  /// there is nothing left, or nothing yet.
+  Block? get nextToHandIn =>
+      units.where((it) => it.parts.isNotEmpty && !it.isHandedIn).firstOrNull;
 
   bool _isDueBefore(Subsection other) => switch ((due, other.due)) {
     (null, _) => false,
@@ -249,9 +256,10 @@ class Block {
           ? _completion == null
           : parts.every((part) => part.isComplete));
 
-  /// Whether the learner answered everything in it that gives points.
+  /// Whether the learner answered everything in it that gives points. The server
+  /// says no of a unit with nothing in it, which can still be to come.
   bool get isHandedIn => parts.isEmpty
-      ? !_givesPoints || isComplete
+      ? type != 'vertical' && (!_givesPoints || isComplete)
       : parts.every((part) => part.isHandedIn);
 }
 

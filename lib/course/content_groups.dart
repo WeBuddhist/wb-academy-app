@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/parts/buttons.dart';
 import '../core/parts/heading.dart';
 import '../core/parts/page_body.dart';
+import '../core/parts/wait.dart';
 import '../core/progress.dart';
 import '../core/progress_bar.dart';
 import '../core/theme.dart';
@@ -95,6 +96,34 @@ class ContentGroups extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Where the groups will be, while the app waits for them.
+class ContentOutline extends StatelessWidget {
+  const ContentOutline({super.key});
+
+  @override
+  Widget build(BuildContext context) => Outline(
+    child: Column(
+      spacing: 12,
+      children: [
+        for (var group = 0; group < 3; group++)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Column(
+                spacing: 20,
+                children: [
+                  OutlineBlock(width: 0.5, height: 18),
+                  OutlineBlock(width: 0.8, height: 14),
+                  OutlineBlock(width: 0.7, height: 14),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// Things in a course that belong together, such as the videos of a section.

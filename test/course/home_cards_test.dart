@@ -185,13 +185,19 @@ void main() {
         FakeBlock.section('Week 1', [
           FakeBlock.subsection('Homework 1', const [], kind: 'Homework'),
           FakeBlock.subsection('Homework 2', kind: 'Homework', [
+            FakeBlock.unit('To come', []),
+          ]),
+          FakeBlock.subsection('Homework 3', kind: 'Homework', [
+            FakeBlock.unit('To come', []),
             FakeBlock.unit('Questions', [FakeBlock.problem()]),
           ]),
         ]),
       ];
       await openCard(tester);
-      expect(row('Homework 2'), findsOneWidget);
+      expect(onScreen('0 of 3 assignments completed'), findsOneWidget);
+      await expectLeadsTo(tester, row('Homework 3'), 'Questions');
       expect(row('Homework 1'), findsNothing);
+      expect(row('Homework 2'), findsNothing);
     });
 
     testWidgets('says when there are none', (tester) async {

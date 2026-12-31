@@ -256,6 +256,29 @@ void main() {
     expect(find.text('Course Completion'), findsNothing);
   });
 
+  testWidgets('a course without units yet still says what it has', (
+    tester,
+  ) async {
+    contents
+      ..sections = [
+        FakeBlock.section('Week 1', [
+          FakeBlock.subsection('Essay', kind: 'Homework', []),
+        ]),
+      ]
+      ..last = null;
+    await openCourse(tester);
+    expect(find.byType(MainButton), findsNothing);
+    expect(onScreen('Course Completion'), findsOneWidget);
+    expect(
+      onScreen('No course content is currently available.'),
+      findsOneWidget,
+    );
+    await nextCard(tester);
+    expect(onScreen('No videos available for this course.'), findsOneWidget);
+    await nextCard(tester);
+    expect(onScreen('0 of 1 assignments completed'), findsOneWidget);
+  });
+
   group('a course that has ended', () {
     setUp(
       () =>
