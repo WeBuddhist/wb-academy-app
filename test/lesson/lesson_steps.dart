@@ -1,0 +1,56 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wb_academy/core/parts/wait.dart';
+import 'package:wb_academy/core/problem_card.dart';
+import 'package:wb_academy/lesson/lesson_page.dart';
+import 'package:wb_academy/lesson/lesson_screen.dart';
+
+import '../fake_accounts.dart';
+import '../fake_contents.dart';
+import '../fake_web_view.dart';
+import '../wait_for.dart';
+
+/// The page of [block] on the server.
+String pageOf(FakeAccounts accounts, FakeBlock block) =>
+    'https://staging.sherab.org/xblock/${accounts.contents.idOf(block)}';
+
+/// The pages that the app opened, without how it ended each.
+List<String> get openedPages => [
+  for (final address in FakeWebView.current.opened)
+    if (address != 'about:blank') address,
+];
+
+/// Whether the page of a lesson is on the screen, and nothing on top of it.
+bool get showsPage {
+  bool has(Type part) => find
+      .descendant(of: find.byType(LessonPage), matching: find.byType(part))
+      .evaluate()
+      .isNotEmpty;
+  return find.byType(LessonPage).evaluate().isNotEmpty &&
+      !has(Outline) &&
+      !has(ProblemCard);
+}
+
+/// Presses [button], which leads to another lesson or away from this one.
+Future<void> press(WidgetTester tester, String button) =>
+    tapAndWait(tester, find.text(button).hitTestable());
+
+/// The learner reads the text of [block] to its end.
+Future<void> read(
+  WidgetTester tester,
+  FakeAccounts accounts,
+  FakeBlock block,
+) async {
+  accounts.contents.complete(block);
+  FakeWebView.current.complete(accounts.contents.idOf(block));
+  await tester.pumpAndSettle();
+}
+
+/// [text] on the page of a lesson.
+Finder onLesson(String text) =>
+    find.descendant(of: find.byType(LessonScreen), matching: find.text(text));
+
+/// The mark at the top that says that the lesson is completed.
+Finder get completedMark => find.descendant(
+  of: find.byType(LessonScreen),
+  matching: find.bySemanticsLabel('Completed'),
+);

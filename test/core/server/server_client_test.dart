@@ -3,6 +3,7 @@ import 'package:wb_academy/core/pictures/picture_store.dart';
 import 'package:wb_academy/core/server/answer_store.dart';
 import 'package:wb_academy/core/server/server_client.dart';
 import 'package:wb_academy/core/settings/app_settings.dart';
+import 'package:wb_academy/core/web_pages.dart';
 
 import '../../fake_accounts.dart';
 import '../../fake_lms.dart';
@@ -21,6 +22,7 @@ void main() {
       AppSettings.forVersion('staging'),
       answers: AnswerStore(),
       pictures: PictureStore(),
+      pages: WebPages(),
       language: () => 'en',
     );
     await client.signIn({

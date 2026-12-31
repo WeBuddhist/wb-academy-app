@@ -12,6 +12,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:wb_academy/app.dart';
 import 'package:wb_academy/core/settings/app_settings.dart';
 
+import 'fake_web_view.dart';
 import 'pages_asking.dart';
 
 /// Gives the test an empty phone of its own. Call from `setUp`.
@@ -22,6 +23,7 @@ Directory useNewPhone() {
   final files = Directory.systemTemp.createTempSync('wb_academy');
   addTearDown(() => _delete(files));
   PagesAsking.startOver();
+  FakeWebView.install();
   FlutterSecureStorage.setMockInitialValues({});
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
@@ -64,6 +66,16 @@ Future<void> openApp(WidgetTester tester, String version) async {
   await startApp(AppSettings.forVersion(version));
   await tester.pump(Duration.zero);
 }
+
+/// Leaves the app for another one, and opens it again.
+void leaveAndComeBack(WidgetTester tester) => [
+  AppLifecycleState.inactive,
+  AppLifecycleState.hidden,
+  AppLifecycleState.paused,
+  AppLifecycleState.hidden,
+  AppLifecycleState.inactive,
+  AppLifecycleState.resumed,
+].forEach(tester.binding.handleAppLifecycleStateChanged);
 
 class _Folders extends PathProviderPlatform {
   _Folders(this._path);

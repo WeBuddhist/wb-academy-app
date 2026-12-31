@@ -18,15 +18,22 @@ import 'contents.dart';
 import 'course_cubit.dart';
 import 'course_standing.dart';
 
-/// Opens the unit at [place] or, if it is locked, the page that says why. [from]
-/// is the name of the page before.
-Future<void> openUnit(
+/// Opens what is at [place] or, if that is locked, the page that says why.
+/// [from] is the name of the page before.
+Future<void> openPlace(
   BuildContext context,
   Place place, {
   required String from,
-}) => place.subsection.isLocked
-    ? openSubsection(context, place.subsection.id, from: from)
-    : Navigator.of(context).push(LessonScreen.route(place, from: from));
+}) {
+  if (place.subsection.isLocked) {
+    return openSubsection(context, place.subsection.id, from: from);
+  }
+  final course = context.read<CourseCubit>();
+  // Only the server counts what the learner completes there.
+  return course.comeBackFrom(
+    Navigator.of(context).push(LessonScreen.route(course, place, from: from)),
+  );
+}
 
 /// Opens the page of the subsection called [id]. [from] is the name of the page
 /// before.
@@ -166,7 +173,7 @@ class SubsectionScreen extends StatelessWidget {
               _ => AppIcon.text,
             },
             isDone: standing.isUnitDone(unit),
-            onTap: () => openUnit(
+            onTap: () => openPlace(
               context,
               Place(section, subsection, unit),
               from: subsection.name,

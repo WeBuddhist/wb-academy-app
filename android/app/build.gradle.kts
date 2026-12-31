@@ -73,6 +73,11 @@ flutter {
     source = "../.."
 }
 
+dependencies {
+    // For WebPagesPlugin. The same version as Flutter's web view uses.
+    implementation("androidx.webkit:webkit:1.15.0")
+}
+
 // A release needs all four languages. Everyday builds work without them.
 val requireTranslations by tasks.registering(Exec::class) {
     commandLine("sh", rootProject.file("../tool/require_translations.sh"))

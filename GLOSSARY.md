@@ -34,6 +34,10 @@ _Avoid_: Sequence, lesson
 One page of a **Subsection**, with texts, videos, problems or discussions on it.
 _Avoid_: Vertical, page
 
+**Lesson**:
+One thing in a **Unit**, such as a text, a problem or a video. The app shows each on a page of its own. A text in several languages is one **Lesson**.
+_Avoid_: Component, block, activity
+
 ### Where a learner stands in a course
 
 **In Progress**:

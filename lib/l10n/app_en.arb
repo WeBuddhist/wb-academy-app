@@ -113,6 +113,19 @@
   "coreAccessibilityShowPassword": "Show password",
   "coreAlertCancel": "Cancel",
   "coreAlertLogout": "Log out",
+  "coreCoursewareNextSection": "Next section",
+  "@coreCoursewareNextSection": {
+    "description": "Leads to the first lesson after the subsection that the learner is at the end of."
+  },
+  "coreCoursewareSectionCompleted": "You've completed “{sectionName}”.",
+  "@coreCoursewareSectionCompleted": {
+    "description": "Shows at the end of a subsection that the learner has completed.",
+    "placeholders": {
+      "sectionName": {
+        "type": "String"
+      }
+    }
+  },
   "coreDateCourseEnded": "Course Ended",
   "@coreDateCourseEnded": {
     "description": "Shown before a date."
@@ -348,6 +361,44 @@
       }
     }
   },
+  "courseCoursewareBackToOutline": "Back to outline",
+  "@courseCoursewareBackToOutline": {
+    "description": "Leads from a lesson back to the page with the content of the course."
+  },
+  "courseCoursewareFinish": "Finish",
+  "@courseCoursewareFinish": {
+    "description": "The button at the end of a subsection, in place of \"Next\"."
+  },
+  "courseCoursewareGoodWork": "Good job!",
+  "courseCoursewareLessonPosition": "{number} of {total}",
+  "@courseCoursewareLessonPosition": {
+    "description": "Says which lesson of a unit this is, such as \"2 of 5\".",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "courseCoursewareNext": "Next",
+  "@courseCoursewareNext": {
+    "description": "The button that leads to the next lesson."
+  },
+  "courseCoursewarePrevious": "Prev",
+  "@courseCoursewarePrevious": {
+    "description": "The button that leads to the previous lesson. Short, because it is beside \"Next\"."
+  },
+  "courseCoursewareSubsectionReached": "You've reached the end of “{subsectionName}”. Some of it isn't completed yet.",
+  "@courseCoursewareSubsectionReached": {
+    "description": "Shows at the end of a subsection that the learner hasn't completed.",
+    "placeholders": {
+      "subsectionName": {
+        "type": "String"
+      }
+    }
+  },
   "courseDownloadDownloads": "Downloads",
   "@courseDownloadDownloads": {
     "description": "Names the tab with what of a course is on the phone."
@@ -368,6 +419,15 @@
   "courseLockedContentGoToPrerequisite": "Go To Prerequisite",
   "@courseLockedContentGoToPrerequisite": {
     "description": "A button that leads to the part of a course to complete first."
+  },
+  "courseNotAvaliableButton": "Open in browser",
+  "@courseNotAvaliableButton": {
+    "description": "Opens something that the app can't show on the website."
+  },
+  "courseNotAvaliableDescription": "Explore other parts of this course or view this on web.",
+  "courseNotAvaliableTitle": "This interactive component isn't available on mobile",
+  "@courseNotAvaliableTitle": {
+    "description": "Shows in place of a part of a course that the app can't show."
   },
   "courseOutlineCourseHasntStarted": "This course hasn't started yet.",
   "dashboardEmptySubtitle": "You are not enrolled in any courses yet.",

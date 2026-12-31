@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the sign-in test on open emulators and simulators. Start it with
+# Runs the tests for real phones on open emulators and simulators. Start it with
 # `make device_test`. It leaves real phones alone.
 #
 # One at a time: they share the build folder, and the first to finish deletes a
@@ -32,7 +32,7 @@ fi
 failed=
 for device in $devices; do
   echo "== $device"
-  "$FLUTTER" test integration_test/sign_in_test.dart --flavor local \
+  "$FLUTTER" test integration_test --flavor local \
     -d "$device" || failed="$failed $device"
 done
 if [ -n "$failed" ]; then

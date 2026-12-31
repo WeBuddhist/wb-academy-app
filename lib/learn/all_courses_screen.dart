@@ -3,12 +3,14 @@ import 'dart:math';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/course.dart';
 import '../core/course_dates.dart';
 import '../core/parts/filters.dart';
 import '../core/parts/next_page.dart';
 import '../core/parts/page_body.dart';
 import '../core/parts/wait.dart';
 import '../core/problem_or_outline.dart';
+import '../course/course_screen.dart';
 import '../l10n/texts.dart';
 import 'all_courses_cubit.dart';
 import 'course_card.dart';
@@ -151,10 +153,19 @@ class _Cards extends StatelessWidget {
     },
   );
 
+  /// Opens the page of [course], and asks again how far the learner is
+  /// afterwards.
+  static Future<void> _open(BuildContext context, Course course) {
+    final from = Texts.of(context).dashboardLearnAllCourses;
+    return context.read<AllCoursesCubit>().comeBackFrom(
+      Navigator.of(context).push(CourseScreen.route(course, from: from)),
+    );
+  }
+
   static Widget _card(BuildContext context, JoinedCourse joined) => CourseCard(
     joined.course,
     key: ValueKey(joined.course.id),
-    from: Texts.of(context).dashboardLearnAllCourses,
+    onOpen: () => _open(context, joined.course),
     dates: courseDates(context, joined.course),
     progress: joined.progress,
   );

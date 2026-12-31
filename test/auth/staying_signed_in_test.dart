@@ -164,21 +164,6 @@ void main() {
     expect(home, findsNothing);
   });
 
-  /// Asks to log out, which the app then asks about.
-  Future<void> askToLogOut(WidgetTester tester) async {
-    await tester.ensureVisible(find.text('Log out'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Log out'));
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> logOut(WidgetTester tester) async {
-    await askToLogOut(tester);
-    expect(find.text('Are you sure you want to log out?'), findsOneWidget);
-    await tester.tap(find.text('Log out').last);
-    await tester.pump();
-  }
-
   testWidgets('a learner logs out for good', (tester) async {
     await openSignedIn(tester);
     await logOut(tester);

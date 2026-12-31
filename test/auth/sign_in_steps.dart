@@ -81,3 +81,20 @@ Future<void> openProfile(WidgetTester tester, {String name = tashi}) async {
   // On a small phone with large text, it is further down the page.
   expect(find.text(name, skipOffstage: false), findsOneWidget);
 }
+
+/// Presses the button on the profile page to log out, which the app then asks
+/// about.
+Future<void> askToLogOut(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Log out'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Log out'));
+  await tester.pumpAndSettle();
+}
+
+/// Logs out from the profile page.
+Future<void> logOut(WidgetTester tester) async {
+  await askToLogOut(tester);
+  expect(find.text('Are you sure you want to log out?'), findsOneWidget);
+  await tester.tap(find.text('Log out').last);
+  await tester.pump();
+}

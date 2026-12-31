@@ -31,10 +31,13 @@ enum ServerFailure implements Problem {
 }
 
 class ServerAnswer {
-  const ServerAnswer(this.status, this._body);
+  const ServerAnswer(this.status, this._body, {this.cookies = const []});
 
   final int status;
   final String _body;
+
+  /// Those that the server set, as it wrote them.
+  final List<String> cookies;
 
   /// The answer's JSON, or null if it is something else, such as the sign-in
   /// page of a hotel's Wi-Fi.
@@ -66,7 +69,7 @@ class ServerConnection {
     Map<String, String>? form,
   }) async {
     try {
-      final (:status, headers: _, :bytes) = await _client.send(
+      final (:status, headers: received, :bytes) = await _client.send(
         method,
         server.resolve(path),
         prepare: (request) {
@@ -84,7 +87,11 @@ class ServerConnection {
           request.add(body);
         },
       );
-      return ServerAnswer(status, utf8.decode(bytes));
+      return ServerAnswer(
+        status,
+        utf8.decode(bytes),
+        cookies: received[HttpHeaders.setCookieHeader] ?? const [],
+      );
     } on TimeoutException {
       throw ServerFailure.offline;
     } on IOException {

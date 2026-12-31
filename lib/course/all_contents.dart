@@ -55,7 +55,7 @@ class AllContents extends StatelessWidget {
           : GoOnButton(
               started: standing.hasBegun,
               unit: goOn.unit.name,
-              onPressed: () => openUnit(context, goOn, from: course.name),
+              onPressed: () => openPlace(context, goOn, from: course.name),
             ),
       groups: [
         for (final section in contents.sections)

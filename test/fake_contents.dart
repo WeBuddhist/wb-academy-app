@@ -34,9 +34,8 @@ class FakeBlock {
       kind = null,
       due = null;
 
-  FakeBlock.text({this.done = false})
+  FakeBlock.text({this.name = 'Text', this.done = false})
     : type = 'html',
-      name = 'Text',
       parts = const [],
       kind = null,
       due = null;
@@ -203,6 +202,9 @@ class FakeContents {
   /// What the learner completed last. Null if they completed nothing yet.
   late FakeBlock? last = lastUnit.parts.first;
 
+  /// Where the app believes the website is.
+  String site = 'https://staging.sherab.org';
+
   /// The learner's grade, and what each grade needs, from 0 to 1.
   double grade = 0;
   Map<String, double> cutoffs = {'Pass': 0.5};
@@ -231,7 +233,14 @@ class FakeContents {
   static String _id(int number, FakeBlock block) =>
       'block-v1:Demo+type@${block.type}+block@$number';
 
-  String _idOf(FakeBlock block) => _id(_all.indexOf(block), block);
+  /// What the server calls [block], once the app has asked about a course.
+  String idOf(FakeBlock block) => _id(_all.indexOf(block), block);
+
+  /// The learner completes [block], and the server knows.
+  void complete(FakeBlock block) {
+    block.done = true;
+    last = block;
+  }
 
   Future<void> answer(HttpRequest request) async {
     final path = request.uri.path;
@@ -255,9 +264,9 @@ class FakeContents {
     } else {
       request.response.write(
         jsonEncode({
-          'last_visited_module_id': _idOf(course),
-          'last_visited_module_path': [_idOf(course)],
-          'last_visited_block_id': last == null ? '' : _idOf(last!),
+          'last_visited_module_id': idOf(course),
+          'last_visited_module_path': [idOf(course)],
+          'last_visited_block_id': last == null ? '' : idOf(last!),
         }),
       );
     }
@@ -282,24 +291,29 @@ class FakeContents {
         'format': inKind,
         'due': block.due,
         'has_score': block.type == 'problem',
+        'special_exam_info': block.isTimed
+            ? {'short_description': 'Timed Exam'}
+            : null,
         'completion': block.completion,
         'gated_content': isLocked
             ? {
                 'gated': true,
                 'prereq_id': switch (block.lockedBy) {
-                  final first? => _idOf(first),
+                  final first? => idOf(first),
                   null => 'block-v1:Demo+type@sequential+block@hidden',
                 },
                 'prereq_section_name': block.lockedBy?.name ?? 'Hidden',
               }
             : null,
       };
-      blocks[_idOf(block)] = {
-        'id': _idOf(block),
+      blocks[idOf(block)] = {
+        'id': idOf(block),
         'type': block.type,
         'display_name': block.name,
+        'student_view_url': '$site/xblock/${idOf(block)}',
+        'lms_web_url': '$site/courses/course-v1:Demo/jump_to/${idOf(block)}',
         for (final field in fields) field: ?all[field],
-        if (deep) 'descendants': [for (final part in parts) _idOf(part)],
+        if (deep) 'descendants': [for (final part in parts) idOf(part)],
       };
       for (final part in parts) {
         add(part, kind: inKind, inLocked: isLocked);
@@ -309,7 +323,7 @@ class FakeContents {
     add(course);
     final assignments = course.all.where((it) => it.kind != null);
     return {
-      'root': _idOf(course),
+      'root': idOf(course),
       'blocks': blocks,
       'course_progress': {
         'total_assignments_count': assignments.length,
@@ -359,7 +373,7 @@ class FakeContents {
                 if (subsection.isReleased && !subsection.isGradeSecret)
                   {
                     'assignment_type': subsection.kind,
-                    'block_key': _idOf(subsection),
+                    'block_key': idOf(subsection),
                     'display_name': subsection.name,
                     'due': subsection.due,
                     'has_graded_assignment': subsection.kind != null,

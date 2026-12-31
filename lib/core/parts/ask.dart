@@ -42,6 +42,53 @@ Future<bool> ask(
   return answer ?? false;
 }
 
+/// Says [message], and offers what someone can do next. The first of [answers]
+/// is what most people want. Answers null if they closed it.
+Future<T?> offer<T extends Object>(
+  BuildContext context, {
+  required String message,
+  required Map<T, String> answers,
+  String? title,
+}) {
+  final textTheme = Theme.of(context).textTheme;
+  final heading = title == null ? null : Text(title);
+  return usesCupertino(context)
+      ? showCupertinoDialog<T>(
+          context: context,
+          barrierDismissible: true,
+          builder: (context) => CupertinoAlertDialog(
+            title: heading == null
+                ? null
+                : DefaultTextStyle.merge(
+                    style: textTheme.titleMedium,
+                    child: heading,
+                  ),
+            content: Text(message, style: textTheme.bodyMedium),
+            actions: [
+              for (final MapEntry(key: answer, value: label) in answers.entries)
+                _Answer(label, onPressed: () => Navigator.pop(context, answer)),
+            ],
+          ),
+        )
+      : showDialog<T>(
+          context: context,
+          builder: (context) => AlertDialog(
+            scrollable: true,
+            title: heading,
+            content: Text(message),
+            actions: [
+              // Android has that one at the end.
+              for (final MapEntry(key: answer, value: label)
+                  in answers.entries.toList().reversed)
+                TextButton(
+                  onPressed: () => Navigator.pop(context, answer),
+                  child: Text(label),
+                ),
+            ],
+          ),
+        );
+}
+
 /// Tells someone that what they wanted didn't work.
 void tell(BuildContext context, String problem) {
   if (!usesCupertino(context)) {

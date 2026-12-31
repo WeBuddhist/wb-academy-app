@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wb_academy/core/parts/app_icon.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/parts/next_page.dart';
+import 'package:wb_academy/lesson/lesson_page.dart';
 
 import 'auth/sign_in_steps.dart';
 import 'both_phones.dart';
@@ -107,6 +108,17 @@ void main() {
     }
     await choose(tester, 'First homework');
     expectNothingFromAndroid();
+
+    // A lesson, what stands in for one, and the end of a subsection.
+    await tapAndWait(tester, find.text('Questions'));
+    expect(find.byType(LessonPage), findsOneWidget);
+    expectNothingFromAndroid();
+    await tapAndWait(tester, find.text('Next'));
+    expect(find.text('Open in browser'), findsOneWidget);
+    expectNothingFromAndroid();
+    await tapAndWait(tester, find.text('Finish'));
+    expect(find.text('Back to outline'), findsOneWidget);
+    expectNothingFromAndroid();
   }, variant: onIPhone);
 
   testWidgets('nor has the page with all courses', (tester) async {
@@ -158,8 +170,7 @@ void main() {
       ),
       isSemantics(label: 'Back\nLearn', isButton: true, hasTapAction: true),
     );
-    await tester.tap(back);
-    await tester.pumpAndSettle();
+    await tapAndWait(tester, back);
     expect(find.byType(NextPage), findsNothing);
   }, variant: onIPhone);
 

@@ -177,30 +177,39 @@ class GoBack extends StatelessWidget {
     if (!usesCupertino(context)) return const BackButton();
     final back = MaterialLocalizations.of(context).backButtonTooltip;
     final style = CupertinoTheme.of(context).textTheme.navActionTextStyle;
-    return _SaidAsButton(
-      enabled: true,
-      child: CupertinoButton(
-        padding: const EdgeInsetsDirectional.only(start: 8, end: 8),
-        minimumSize: const Size.square(48),
-        onPressed: () => Navigator.maybePop(context),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 4,
-          children: [
-            Icon(
-              AppIcon.back.cupertino,
-              size: 28,
-              // What is written beside it is only where it leads.
-              semanticLabel: to == null ? null : back,
-            ),
-            Flexible(
-              // As the iPhone's own, it doesn't grow much.
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 1.3,
-                child: BarText(to ?? back, style: style),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        // The name of a page can be long. The other half of the bar is for the
+        // name of the page that shows.
+        maxWidth: to == null
+            ? double.infinity
+            : MediaQuery.widthOf(context) / 2,
+      ),
+      child: _SaidAsButton(
+        enabled: true,
+        child: CupertinoButton(
+          padding: const EdgeInsetsDirectional.only(start: 8, end: 8),
+          minimumSize: const Size.square(48),
+          onPressed: () => Navigator.maybePop(context),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              Icon(
+                AppIcon.back.cupertino,
+                size: 28,
+                // What is written beside it is only where it leads.
+                semanticLabel: to == null ? null : back,
               ),
-            ),
-          ],
+              Flexible(
+                // As the iPhone's own, it doesn't grow much.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.3,
+                  child: BarText(to ?? back, style: style),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

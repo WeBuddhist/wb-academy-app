@@ -82,7 +82,7 @@ class HomeTab extends StatelessWidget {
   }) {
     final texts = Texts.of(context);
     final CourseStanding(:contents, :goOn) = standing;
-    void open(Place place) => openUnit(context, place, from: course.name);
+    void open(Place place) => openPlace(context, place, from: course.name);
     if (contents.sections.isEmpty) {
       return [
         NothingListed(texts.courseErrorCoursewareUnavailable, sides: sides),

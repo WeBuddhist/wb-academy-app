@@ -10,6 +10,8 @@ check:
 	@$(DART) format --output=none --set-exit-if-changed lib test integration_test tool \
 		|| { echo 'Correct the format with: dart format lib test integration_test tool' >&2; exit 1; }
 	@$(FLUTTER) analyze
+	@command -v node > /dev/null || { echo 'Install Node first: docs/LOCAL_SETUP.md' >&2; exit 1; }
+	@node --test --test-reporter=dot test/lesson/lesson_page_test.mjs
 	@$(FLUTTER) test
 
 # Makes Git run `make check` before each push from this copy.
@@ -21,7 +23,8 @@ check_before_push:
 database:
 	@$(DART) run build_runner build
 
-# Signs in on every open emulator and simulator, with its real storage. For one:
+# Signs in and reads lessons on every open emulator and simulator, with its real
+# storage and web view. For one:
 #   make device_test DEVICE=<its id>
 device_test:
 	@FLUTTER='$(FLUTTER)' tool/device_test.sh $(DEVICE)

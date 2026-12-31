@@ -10,6 +10,7 @@ import '../core/parts/heading.dart';
 import '../core/parts/page_body.dart';
 import '../core/parts/tab_page.dart';
 import '../core/problem_or_outline.dart';
+import '../course/course_screen.dart';
 import '../l10n/texts.dart';
 import 'all_courses_screen.dart';
 import 'course_card.dart';
@@ -22,14 +23,24 @@ import 'no_courses.dart';
 class LearnScreen extends StatelessWidget {
   const LearnScreen({super.key});
 
-  /// Opens the page with all courses. It can find one that isn't here yet, so this
-  /// page asks again afterwards.
-  Future<void> _openAllCourses(BuildContext context) async {
-    final learn = context.read<LearnCubit>();
-    await Navigator.of(context)
-        .push(AllCoursesScreen.route(context.read<LearnRepository>()));
-    await learn.comeBack();
-  }
+  /// Opens [page], and asks again afterwards. The learner can have completed
+  /// something there, or the app can have found a course that isn't here yet.
+  static Future<void> _open(BuildContext context, Route<void> page) =>
+      context.read<LearnCubit>().comeBackFrom(Navigator.of(context).push(page));
+
+  /// Opens the page of [course], and what is at [goOnAt] on top of it.
+  static Future<void> _openCourse(
+    BuildContext context,
+    Course course, {
+    String? goOnAt,
+  }) => _open(
+    context,
+    CourseScreen.route(
+      course,
+      from: Texts.of(context).dashboardLearnTitle,
+      goOnAt: goOnAt,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +75,12 @@ class LearnScreen extends StatelessWidget {
               child: CurrentCourseCard(
                 current,
                 key: ValueKey(current.course.id),
+                onOpen: () => _openCourse(context, current.course),
+                onGoOn: () => _openCourse(
+                  context,
+                  current.course,
+                  goOnAt: current.lastDone,
+                ),
               ),
             ),
           if (courses != null && courses.others.isNotEmpty) ...[
@@ -82,7 +99,10 @@ class LearnScreen extends StatelessWidget {
                     ),
                   ),
                   LinkButton(
-                    onPressed: () => _openAllCourses(context),
+                    onPressed: () => _open(
+                      context,
+                      AllCoursesScreen.route(context.read<LearnRepository>()),
+                    ),
                     child: Text(
                       texts.dashboardLearnViewAllCourses(courses.count),
                     ),
@@ -140,7 +160,7 @@ class _Others extends StatelessWidget {
                 width: width,
                 child: CourseCard(
                   course,
-                  from: Texts.of(context).dashboardLearnTitle,
+                  onOpen: () => LearnScreen._openCourse(context, course),
                 ),
               ),
           ],

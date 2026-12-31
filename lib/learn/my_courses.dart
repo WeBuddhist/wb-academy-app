@@ -17,6 +17,7 @@ class CurrentCourse {
     required this.progress,
     required this.started,
     required this.lastUnit,
+    required this.lastDone,
     required this._assignments,
   });
 
@@ -32,6 +33,9 @@ class CurrentCourse {
       lastUnit: status is Map
           ? textFrom(status['last_visited_unit_display_name'])
           : null,
+      lastDone: status is Map
+          ? textFrom(status['last_visited_block_id'])
+          : null,
       assignments: _unfinished(json['course_assignments']),
     );
   }
@@ -45,6 +49,9 @@ class CurrentCourse {
 
   /// The name of the unit where the learner completed something last.
   final String? lastUnit;
+
+  /// The id of what they completed there.
+  final String? lastDone;
 
   final List<Assignment> _assignments;
 

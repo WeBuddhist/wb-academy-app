@@ -13,6 +13,7 @@ import 'fake_contents.dart';
 import 'fake_courses.dart';
 import 'fake_google.dart';
 import 'fake_lms.dart';
+import 'fake_web_view.dart';
 import 'open_app.dart';
 import 'wait_for.dart';
 
@@ -234,6 +235,12 @@ Future<void> _walk(
   await waitForLearn(tester);
   await check();
 
+  /// Goes back to a page that asks the server again.
+  Future<void> goBack() async {
+    await tapAndWait(tester, find.byType(GoBack));
+    await check();
+  }
+
   // The current course and the others.
   await tapAndWait(tester, find.text(currentCourse));
   await check();
@@ -247,8 +254,22 @@ Future<void> _walk(
   }
   expect(cards, 4);
   await moveTo(find.byType(MainButton), down: -200);
-  await tap(find.byType(MainButton));
-  await tap(find.byType(GoBack));
+
+  // A lesson, first without internet, and one that the app can't show.
+  FakeWebView.current.loads = (_) => Loads.nothing;
+  await tapAndWait(tester, find.byType(MainButton));
+  await check();
+  FakeWebView.current.loads = (_) => Loads.lesson;
+  await tapAndWait(tester, find.text(texts.coreViewSnackbarTryAgainBtn));
+  await check();
+  FakeWebView.current.complete(accounts.contents.idOf(accounts.contents.last!));
+  await tap(find.text(texts.courseCoursewareNext));
+  await tap(find.text(texts.courseCoursewareNext));
+  expect(find.text(texts.courseNotAvaliableTitle), findsOneWidget);
+  await tap(find.text(texts.courseCoursewareFinish));
+  await tapAndWait(tester, find.text(texts.courseCoursewareBackToOutline));
+  await check();
+
   final content = find.text(texts.courseCourseContainerContent);
   await moveTo(content);
   await tap(content);
@@ -274,12 +295,12 @@ Future<void> _walk(
   }
 
   await open('Reading the opening verses together');
-  await tap(find.byType(GoBack));
+  await goBack();
   await open('Going further with the verses');
   await tap(find.text(texts.courseLockedContentGoToPrerequisite));
   expect(find.text('Questions'), findsOneWidget);
   for (var pages = 0; pages < 3; pages++) {
-    await tap(find.byType(GoBack));
+    await goBack();
   }
 
   // One that has ended.
@@ -293,7 +314,7 @@ Future<void> _walk(
     findsOneWidget,
   );
   await check();
-  await tap(find.byType(GoBack));
+  await goBack();
   await moveTo(find.text('testing audio'));
   await check();
 
@@ -314,7 +335,7 @@ Future<void> _walk(
     find.text(texts.courseOutlineCourseHasntStarted, skipOffstage: false),
     findsOneWidget,
   );
-  await tap(find.byType(GoBack));
+  await goBack();
   await tap(
     find.text(texts.dashboardLearnCategoryCompleted, skipOffstage: false),
   );
@@ -322,7 +343,7 @@ Future<void> _walk(
     find.text(texts.dashboardLearnNoCoursesViewNoCompletedCourses),
     findsOneWidget,
   );
-  await tap(find.byType(GoBack));
+  await goBack();
 
   // The server has trouble.
   accounts.courses.trouble = 500;

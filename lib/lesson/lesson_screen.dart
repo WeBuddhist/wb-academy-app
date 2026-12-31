@@ -1,49 +1,337 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/parts/heading.dart';
+import '../core/announce.dart';
+import '../core/motion.dart';
+import '../core/parts/app_icon.dart';
+import '../core/parts/ask.dart';
+import '../core/parts/buttons.dart';
+import '../core/parts/filled_page.dart';
 import '../core/parts/next_page.dart';
-import '../core/parts/page_body.dart';
+import '../core/replace_screen.dart';
 import '../core/theme.dart';
+import '../course/content_groups.dart';
 import '../course/contents.dart';
+import '../course/course_cubit.dart';
+import '../course/subsection_screen.dart';
+import '../l10n/texts.dart';
+import 'lesson_page.dart';
+import 'lesson_place.dart';
 
-/// Placeholder until lessons are built in step 3 of the plan. It only says which
-/// one was opened.
-class LessonScreen extends StatelessWidget {
-  const LessonScreen(this.place, {required this.from, super.key});
+/// One lesson at a time, and the way to the one before and the next.
+class LessonScreen extends StatefulWidget {
+  const LessonScreen._(this.first, {required this.from});
 
-  static Route<void> route(Place place, {required String from}) =>
-      MaterialPageRoute(builder: (_) => LessonScreen(place, from: from));
+  /// Opens the lesson at [first]. [cubit] is that of the course, which stays
+  /// open below this page.
+  static Route<void> route(
+    CourseCubit cubit,
+    Place first, {
+    required String from,
+  }) => MaterialPageRoute(
+    builder: (_) => BlocProvider.value(
+      value: cubit,
+      child: LessonScreen._(first, from: from),
+    ),
+  );
 
-  final Place place;
+  final Place first;
 
   /// The name of the page before.
   final String from;
 
   @override
+  State<LessonScreen> createState() => _LessonScreenState();
+}
+
+/// What the learner can do at the end of a subsection.
+enum _AfterEnd { nextSubsection, backToOutline }
+
+class _LessonScreenState extends State<LessonScreen> {
+  /// The id of the lesson that shows, or of something in it.
+  late String _shown = widget.first.id;
+
+  void _show(Lesson lesson) {
+    setState(() => _shown = lesson.id);
+    announce(context, _inWords(lesson));
+  }
+
+  /// Which lesson it is, for a screen reader.
+  String _inWords(Lesson lesson) => [
+    lesson.unit.name,
+    if (lesson.count > 1) ...[
+      lesson.name,
+      Texts.of(context)
+          .courseCoursewareLessonPosition(lesson.number, lesson.count),
+    ],
+  ].join(', ');
+
+  /// The learner completed the block called [id]. They may have gone on to
+  /// another lesson since, or out of all of them.
+  void _complete(CourseCubit cubit, String id) {
+    final before = _isDone(cubit);
+    cubit.complete(id);
+    if (!mounted) {
+      // The course asked the server for its numbers too early then.
+      unawaited(cubit.comeBack());
+    } else if (!before && _isDone(cubit)) {
+      announce(
+        context,
+        Texts.of(context).courseCourseContainerProgressCompleted,
+      );
+    }
+  }
+
+  /// Whether the learner completed the lesson that shows.
+  bool _isDone(CourseCubit cubit) {
+    final standing = cubit.state.answer;
+    if (standing == null) return false;
+    final place = LessonPlace.find(standing.contents, _shown);
+    return place != null && standing.isLessonDone(place.lesson);
+  }
+
+  Future<void> _finish(LessonPlace place) async {
+    final texts = Texts.of(context);
+    final standing = context.read<CourseCubit>().state.answer!;
+    final LessonPlace(:subsection, :nextSubsection) = place;
+    final isDone = standing.isSubsectionDone(subsection);
+    final answer = await offer(
+      context,
+      title: isDone ? texts.courseCoursewareGoodWork : null,
+      message: isDone
+          ? texts.coreCoursewareSectionCompleted(subsection.name)
+          : texts.courseCoursewareSubsectionReached(subsection.name),
+      answers: {
+        if (nextSubsection != null)
+          _AfterEnd.nextSubsection: texts.coreCoursewareNextSection,
+        _AfterEnd.backToOutline: texts.courseCoursewareBackToOutline,
+      },
+    );
+    if (!mounted) return;
+    switch (answer) {
+      case _AfterEnd.nextSubsection:
+        _goTo(nextSubsection!.id);
+      case _AfterEnd.backToOutline:
+        Navigator.pop(context);
+      case null:
+    }
+  }
+
+  void _goTo(String subsection) {
+    final cubit = context.read<CourseCubit>();
+    // It can have opened meanwhile.
+    final found = cubit.state.answer!.contents.subsection(subsection);
+    if (found == null) return;
+    if (found.subsection.lessons.firstOrNull case final lesson?
+        when !found.subsection.isLocked) {
+      _show(lesson);
+    } else {
+      replaceScreen(
+        context,
+        SubsectionScreen.route(cubit, subsection, from: widget.from),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.watch<CourseCubit>();
+    final contents = cubit.state.answer?.contents;
+    final place = contents == null ? null : LessonPlace.find(contents, _shown);
+    if (place == null) {
+      return NextPage(
+        from: widget.from,
+        title: widget.first.unit.name,
+        slivers: (sides) => [
+          NothingListed(
+            Texts.of(context).courseErrorCoursewareUnavailable,
+            sides: sides,
+          ),
+        ],
+      );
+    }
+    final lesson = place.lesson;
+    return FilledPage(
+      from: widget.from,
+      title: lesson.unit.name,
+      mark: AnimatedSwitcher(
+        duration: motion(context, gentle),
+        // With nothing in it, it would take the whole bar from the name.
+        child: _isDone(cubit)
+            ? const _CompletedMark()
+            : const SizedBox.shrink(),
+      ),
+      top: lesson.count > 1 ? _Position(lesson) : null,
+      body: switch (lesson.page) {
+        final page? => LessonPage(
+          page,
+          key: ValueKey(lesson.id),
+          browserPage: lesson.browserPage,
+          onComplete: (id) => _complete(cubit, id),
+        ),
+        null => _NotShown(lesson),
+      },
+      bottom: _Buttons(
+        onPrevious: switch (place.previous) {
+          final previous? => () => _show(previous),
+          null => null,
+        },
+        onNext: switch (place.next) {
+          final next? => () => _show(next),
+          null => null,
+        },
+        onFinish: () => _finish(place),
+      ),
+    );
+  }
+}
+
+/// Says that the learner completed the lesson.
+class _CompletedMark extends StatelessWidget {
+  const _CompletedMark();
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    AppIcon.done.of(context),
+    color: Theme.of(context).colorScheme.secondary,
+    semanticLabel: Texts.of(context).courseCourseContainerProgressCompleted,
+  );
+}
+
+/// Which lesson of its unit this is.
+class _Position extends StatelessWidget {
+  const _Position(this.lesson);
+
+  /// With more lessons than this, a dash for each would be too short to see.
+  static const _mostDashes = 20;
+
+  final Lesson lesson;
+
+  @override
   Widget build(BuildContext context) {
     final ThemeData(colorScheme: colors, :textTheme) = Theme.of(context);
-    return NextPage(
-      from: from,
-      slivers: (sides) => [
-        PagePart(
-          sides: sides,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
+    final Lesson(:name, :number, :count) = lesson;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          Row(
+            spacing: 12,
             children: [
+              if (count <= _mostDashes)
+                Expanded(
+                  child: Row(
+                    spacing: 4,
+                    children: [
+                      for (var it = 1; it <= count; it++)
+                        Expanded(
+                          child: Container(
+                            height: 4,
+                            decoration: ShapeDecoration(
+                              shape: const StadiumBorder(),
+                              color: it == number
+                                  ? colors.secondary
+                                  : colors.outlineVariant,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               Text(
-                place.subsection.name,
-                style: textTheme.titleMedium!.forNames.copyWith(
+                Texts.of(context).courseCoursewareLessonPosition(number, count),
+                style: textTheme.bodyMedium!.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
               ),
-              Heading(
-                child: Text(place.unit.name, style: textTheme.headlineMedium),
-              ),
             ],
           ),
+          Text(name, style: textTheme.titleSmall!.forNames),
+        ],
+      ),
+    );
+  }
+}
+
+/// Stands in for a lesson that the app can't show.
+class _NotShown extends StatelessWidget {
+  const _NotShown(this.lesson);
+
+  final Lesson lesson;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          spacing: 12,
+          children: [
+            Text(
+              texts.courseNotAvaliableTitle,
+              style: textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            Text(
+              texts.courseNotAvaliableDescription,
+              textAlign: TextAlign.center,
+            ),
+            if (lesson.browserPage case final page?) OpenInBrowser(page),
+          ],
         ),
-      ],
+      ),
+    );
+  }
+}
+
+/// The way to the lesson before and the next.
+class _Buttons extends StatelessWidget {
+  const _Buttons({
+    required this.onPrevious,
+    required this.onNext,
+    required this.onFinish,
+  });
+
+  /// Null at the beginning of the course.
+  final VoidCallback? onPrevious;
+
+  /// Null at the end of a subsection.
+  final VoidCallback? onNext;
+  final VoidCallback onFinish;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Row(
+        spacing: 12,
+        children: [
+          if (onPrevious case final onPrevious?)
+            Expanded(
+              child: OtherButton(
+                onPressed: onPrevious,
+                child: Text(texts.courseCoursewarePrevious),
+              ),
+            ),
+          Expanded(
+            child: MainButton(
+              onPressed: onNext ?? onFinish,
+              child: Text(
+                onNext == null
+                    ? texts.courseCoursewareFinish
+                    : texts.courseCoursewareNext,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

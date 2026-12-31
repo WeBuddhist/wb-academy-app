@@ -14,24 +14,31 @@ import '../core/progress.dart';
 import '../core/progress_bar.dart';
 import '../core/theme.dart';
 import '../core/why_locked.dart';
-import '../course/course_screen.dart';
 import '../l10n/texts.dart';
 import 'my_courses.dart';
 
 /// The course the learner is busy with: how far they are, what is due, and a
 /// button to go on.
 class CurrentCourseCard extends StatelessWidget {
-  const CurrentCourseCard(this.current, {super.key});
+  const CurrentCourseCard(
+    this.current, {
+    required this.onOpen,
+    required this.onGoOn,
+    super.key,
+  });
 
   final CurrentCourse current;
+
+  /// Opens the page of the course.
+  final VoidCallback onOpen;
+
+  /// The same, and goes on where the learner was.
+  final VoidCallback onGoOn;
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final now = DateTime.now();
-    void open() => Navigator.of(
-      context,
-    ).push(CourseScreen.route(current.course, from: texts.dashboardLearnTitle));
     return GivesWay(
       builder: (onPress) => _Layout(
         picture: CoursePicture.whole(current.course),
@@ -47,7 +54,7 @@ class CurrentCourseCard extends StatelessWidget {
               late: true,
               name: late.length == 1 ? late.single.name : null,
               due: texts.dashboardPastDueAssignmentsCount(late.length),
-              onTap: open,
+              onTap: onOpen,
             ),
           if (current.nextAt(now) case final next when next.isNotEmpty)
             _Due(
@@ -59,7 +66,7 @@ class CurrentCourseCard extends StatelessWidget {
                       next.length,
                       dayInWords(context, next.first.due),
                     ),
-              onTap: open,
+              onTap: onOpen,
             ),
         ],
         goOn: switch (current.course.lockAt(now)) {
@@ -67,10 +74,10 @@ class CurrentCourseCard extends StatelessWidget {
           null => GoOnButton(
             started: current.started,
             unit: current.lastUnit,
-            onPressed: open,
+            onPressed: onGoOn,
           ),
         },
-        onTap: open,
+        onTap: onOpen,
         onPress: onPress,
       ),
     );

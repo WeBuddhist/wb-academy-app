@@ -87,7 +87,7 @@ We build one step at a time and commit each step before starting the next. Each 
 | 0c | Trial B: video, and a button on GitHub that makes test builds | Finds the next biggest |
 | 1 | Sign-in, languages, theme | Everything else needs it |
 | 2 | Learn tab and course home, in four parts: the current course, all courses with filters, course home, and what is in a course | The way into lessons |
-| 3 | Lessons and video | The heart of the app, and the riskiest part |
+| 3 | Lessons and video, in four parts: texts, lessons to answer, YouTube, and our own videos | The heart of the app, and the riskiest part |
 | 4 | Discover, enrol, Buy, invite-only. Also on the Learn tab: a button to the catalogue for a learner without courses, and the **Partner** of each course | |
 | 5 | Dates, progress, certificates, discussions | |
 | 6 | Downloads, profile, calendar, settings, prompts | |

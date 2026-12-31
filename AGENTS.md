@@ -13,7 +13,7 @@ Read the guide for what you are about to do:
 - **This repository is public.** Passwords, secrets, private addresses and people's names or emails stay out of code, docs and commit messages.
 - **During the port, commit each finished step to `main` and push it.** The port ends when this app has replaced the native apps in both stores. From then on, work on a branch and open a pull request.
 - **Commits carry only the author's own name,** with no `Co-Authored-By` or other credit to an AI tool.
-- **Run `make check` before each push,** and `make device_test` after changing how the app keeps a sign-in, a setting or courses.
+- **Run `make check` before each push,** and `make device_test` after changing how the app keeps a sign-in, a setting or courses, or how it shows lessons.
 - **Stop after each part of a stage.** Say what to try, and wait for an OK before the next one.
 - **The native apps and the backend are for reading.** Ask before changing them. The app launches without new backend code.
 - **Translations are edited in their own repository,** through a pull request there. Only English is here. A text without a translation stays in English until a person translates it.

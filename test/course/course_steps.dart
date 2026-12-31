@@ -94,14 +94,13 @@ Future<void> expectLeadsTo(
   Finder button,
   String unit,
 ) async {
-  await tester.tap(button);
-  await tester.pumpAndSettle();
+  await tapAndWait(tester, button);
   expect(
     find.descendant(of: find.byType(LessonScreen), matching: find.text(unit)),
     findsOneWidget,
   );
-  await tester.tap(find.byType(GoBack));
-  await tester.pumpAndSettle();
+  // The course asks the server again then.
+  await tapAndWait(tester, find.byType(GoBack));
 }
 
 /// The last minute of the day in so many [days], as the server gives it.

@@ -9,7 +9,6 @@ import '../core/pictures/course_picture.dart';
 import '../core/progress.dart';
 import '../core/progress_bar.dart';
 import '../core/theme.dart';
-import '../course/course_screen.dart';
 import '../l10n/texts.dart';
 
 /// A course among others: its picture and its name, with a lock if the learner
@@ -17,7 +16,7 @@ import '../l10n/texts.dart';
 class CourseCard extends StatelessWidget {
   const CourseCard(
     this.course, {
-    required this.from,
+    required this.onOpen,
     this.dates,
     this.progress,
     super.key,
@@ -25,8 +24,8 @@ class CourseCard extends StatelessWidget {
 
   final Course course;
 
-  /// The name of the page that the card is on.
-  final String from;
+  /// Opens the page of the course.
+  final VoidCallback onOpen;
 
   /// When the course starts or ends, if the card should say so.
   final String? dates;
@@ -37,19 +36,17 @@ class CourseCard extends StatelessWidget {
     final texts = Texts.of(context);
     final ThemeData(colorScheme: colors, :textTheme) = Theme.of(context);
     final locked = course.lockAt(DateTime.now()) != null;
-    void open() =>
-        Navigator.of(context).push(CourseScreen.route(course, from: from));
     return GivesWay(
       builder: (onPress) => Card(
         child: Semantics(
           button: true,
           child: KeyboardPress(
-            onPress: open,
+            onPress: onOpen,
             shape: const RoundedRectangleBorder(
               borderRadius: Brand.cardCorners,
             ),
             child: InkWell(
-              onTap: open,
+              onTap: onOpen,
               onHighlightChanged: onPress,
               canRequestFocus: false,
               child: Column(

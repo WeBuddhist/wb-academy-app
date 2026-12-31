@@ -11,7 +11,7 @@ The app comes in three versions. All three can be on one phone.
 ## Set up once
 
 1. Install Flutter **3.50.4** from [flutter.dev](https://docs.flutter.dev/install/archive). The version must match exactly, or the project refuses to build.
-2. Install Xcode for iPhone, and Android Studio for Android.
+2. Install Xcode for iPhone, and Android Studio for Android. Install [Node](https://nodejs.org) 22 or newer too, for one of the checks before a push.
 3. In this folder, run:
 
    ```bash
@@ -158,9 +158,9 @@ This writes the code that belongs to `lib/core/database.dart`. Commit it too:
 make database
 ```
 
-### After changing how the app keeps a sign-in, a setting or courses
+### After changing how the app keeps a sign-in, a setting or courses, or how it shows lessons
 
-The tests of `make check` replace the phone's storage with a stand-in. This one uses the real storage, on every emulator and simulator you have open. It needs no server, and leaves real phones alone:
+The tests of `make check` replace the phone's storage and web view with stand-ins. This one uses the real ones, on every emulator and simulator you have open. It needs no server, and leaves real phones alone:
 
 ```bash
 make device_test

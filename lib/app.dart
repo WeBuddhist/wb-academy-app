@@ -18,6 +18,7 @@ import 'core/settings/app_settings.dart';
 import 'core/settings/preferences_cubit.dart';
 import 'core/theme.dart';
 import 'core/tibetan_dates.dart';
+import 'core/web_pages.dart';
 import 'home/home_screen.dart';
 import 'l10n/texts.dart';
 import 'learn/learn_cubit.dart';
@@ -34,6 +35,7 @@ Future<void> startApp(AppSettings settings) async {
     settings,
     answers: AnswerStore(),
     pictures: pictures,
+    pages: WebPages(),
     language: () => preferences.state.language.code,
   );
   runApp(

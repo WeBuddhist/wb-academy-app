@@ -5,7 +5,6 @@ import '../motion.dart';
 import '../theme.dart';
 import 'bar_text.dart';
 import 'buttons.dart';
-import 'heading.dart';
 import 'look.dart';
 import 'page_body.dart';
 
@@ -94,11 +93,7 @@ class _NextPageState extends State<NextPage> {
               ),
       );
     }
-    return style == null
-        // The bar says already that this is a heading and names the page. A whole
-        // Heading in it would come between the two.
-        ? Semantics(headingLevel: 1, child: Text(title))
-        : Heading(child: BarText(title, style: style));
+    return BarTitle(title);
   }
 
   @override

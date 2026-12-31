@@ -11,6 +11,18 @@ class CourseStanding {
     required this.results,
   });
 
+  /// The same, once the learner completed the block called [id]. Nothing
+  /// changes if the server said so already.
+  CourseStanding withCompleted(String id) =>
+      switch (contents.withCompleted(id)) {
+        final contents? => CourseStanding(
+          contents: contents,
+          lastDone: id,
+          results: results,
+        ),
+        null => this,
+      };
+
   final Contents contents;
 
   /// The block that the learner completed last. Null if they completed nothing.
@@ -59,9 +71,13 @@ class CourseStanding {
     ...contents.assignmentsByKind.keys,
   };
 
-  /// The first unit that the learner can open and hasn't completed.
+  bool isLessonDone(Lesson lesson) => hasBegun && lesson.isComplete;
+
+  /// The first unit with something in it that the learner can open and hasn't
+  /// completed.
   Place? get nextUnit => contents.places
       .where((it) => !it.subsection.isLocked && !isUnitDone(it.unit))
+      .where((it) => it.unit.parts.isNotEmpty)
       .firstOrNull;
 
   /// How many assignments of one [kind] the learner handed in. Null if there are

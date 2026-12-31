@@ -2,10 +2,12 @@ import 'dart:async';
 
 import '../pictures/picture_store.dart';
 import '../settings/app_settings.dart';
+import '../web_pages.dart';
 import 'answer_store.dart';
 import 'server_connection.dart';
 import 'sign_in_tokens.dart';
 import 'token_store.dart';
+import 'web_session.dart';
 
 /// The server refused to give tokens. [reason] is its own short code, such as
 /// `invalid_grant`, if it gave one.
@@ -26,6 +28,7 @@ class ServerClient {
     this._settings, {
     required this._answers,
     required this._pictures,
+    required this._pages,
     required String Function() language,
   }) : _connection = ServerConnection(_settings.server, language: language);
 
@@ -35,6 +38,7 @@ class ServerClient {
   final ServerConnection _connection;
   final AnswerStore _answers;
   final PictureStore _pictures;
+  final WebPages _pages;
   final _store = TokenStore();
   final _ended = StreamController<void>.broadcast();
 
@@ -51,6 +55,13 @@ class ServerClient {
 
   /// Where the server is, for addresses that don't say so themselves.
   Uri get address => _connection.server;
+
+  /// The same learner's sign-in to the website.
+  late final webSession = WebSession(
+    _pages,
+    address,
+    ask: () => _sendAsLearner('POST', '/oauth2/login/'),
+  );
 
   /// Tells when the learner's sign-in has ended without them logging out.
   Stream<void> get signInEnded => _ended.stream;
@@ -95,22 +106,8 @@ class ServerClient {
   ///
   /// Throws [ServerFailure]. An expired sign-in is renewed first, and requests
   /// that find it expired together share that renewal.
-  Future<Object?> get(String path) async {
-    final used = _tokens;
-    if (used == null) throw ServerFailure.signedOut;
-    var answer = await _sendAs(used, path);
-    if (answer.status == 401) {
-      final renewed = await _renewed(used);
-      answer = await _sendAs(renewed, path);
-    }
-    return switch (answer.status) {
-      200 => answer.json ?? (throw ServerFailure.other),
-      // Also what the server answers to a learner it knows but doesn't allow.
-      401 || 403 => throw ServerFailure.notAllowed,
-      404 => throw ServerFailure.notFound,
-      _ => throw ServerFailure.other,
-    };
-  }
+  Future<Object?> get(String path) async =>
+      (await _sendAsLearner('GET', path)).json ?? (throw ServerFailure.other);
 
   /// Like [get], but returns what [read] makes of the answer, and keeps the
   /// answer on the phone until the learner logs out.
@@ -150,8 +147,25 @@ class ServerClient {
     Map<String, String>? form,
   }) => _connection.send(method, path, form: form);
 
-  Future<ServerAnswer> _sendAs(SignInTokens tokens, String path) => _connection
-      .send('GET', path, headers: {'Authorization': 'JWT ${tokens.access}'});
+  /// Returns a good answer, and throws [ServerFailure] for any other.
+  Future<ServerAnswer> _sendAsLearner(String method, String path) async {
+    Future<ServerAnswer> send(SignInTokens tokens) => _connection.send(
+      method,
+      path,
+      headers: {'Authorization': 'JWT ${tokens.access}'},
+    );
+    final used = _tokens;
+    if (used == null) throw ServerFailure.signedOut;
+    var answer = await send(used);
+    if (answer.status == 401) answer = await send(await _renewed(used));
+    return switch (answer.status) {
+      200 || 204 => answer,
+      // Also what the server answers to a learner it knows but doesn't allow.
+      401 || 403 => throw ServerFailure.notAllowed,
+      404 => throw ServerFailure.notFound,
+      _ => throw ServerFailure.other,
+    };
+  }
 
   /// What to use instead of [expired], for the same learner.
   Future<SignInTokens> _renewed(SignInTokens expired) async {
@@ -204,7 +218,7 @@ class ServerClient {
 
   Future<void> _forgetCourses() async {
     _stay = Object();
-    await Future.wait([_answers.clear(), _pictures.clear()]);
+    await Future.wait([_answers.clear(), _pictures.clear(), webSession.end()]);
   }
 
   Future<void> _revoke(SignInTokens tokens) async {

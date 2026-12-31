@@ -292,16 +292,6 @@ void main() {
     expect(find.text('2 of 37 assignments completed'), findsOneWidget);
   }, variant: bothPhones);
 
-  /// Leaves the app for another one, and opens it again.
-  void leaveAndComeBack(WidgetTester tester) => [
-    AppLifecycleState.inactive,
-    AppLifecycleState.hidden,
-    AppLifecycleState.paused,
-    AppLifecycleState.hidden,
-    AppLifecycleState.inactive,
-    AppLifecycleState.resumed,
-  ].forEach(tester.binding.handleAppLifecycleStateChanged);
-
   testWidgets('and once more if the app was still asking', (tester) async {
     await openLearn(tester);
     courses.holds = Completer();
@@ -578,8 +568,7 @@ void main() {
       await tapAndWait(tester, button);
       expect(home.hitTestable(), findsNothing);
       expect(find.text(course).hitTestable(), findsOneWidget);
-      await tester.tap(find.byType(GoBack));
-      await tester.pumpAndSettle();
+      await tapAndWait(tester, find.byType(GoBack));
       expect(home.hitTestable(), findsOneWidget);
     }
 

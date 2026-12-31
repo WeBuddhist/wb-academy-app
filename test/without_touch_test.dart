@@ -407,7 +407,7 @@ void main() {
         await letRequestsFinish(tester);
         await tester.pumpAndSettle();
         expect(find.byType(NextPage), findsOneWidget);
-        await tap(tester, find.byType(GoBack));
+        await tapAndWait(tester, find.byType(GoBack));
       }
     }, variant: bothPhones);
 

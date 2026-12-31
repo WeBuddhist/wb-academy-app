@@ -202,7 +202,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - The number of completed units is the website's, which also counts units that aren't released yet. If the app can't get it, it counts the units it knows. A unit with nothing to complete counts as complete once the learner has completed something, as on the website.
 - The number of completed assignments is the server's, the same on both pages. It includes assignments that are locked, hidden or not released yet, and counts each step of a written assignment that has dates by itself. One with an empty unit isn't completed. If there is nothing else left in it to hand in, it isn't next or late either.
 - A card says that the learner is all caught up only when everything it counts is done. What is locked behind something else counts, but is never next.
-- The button to go on leads to where the learner completed something last, or else to the first unit that isn't complete.
+- The button to go on leads to where the learner completed something last, or else to the first unit that isn't complete and has something in it.
 - Content has three lists, as in today's apps: everything, videos and assignments. Each says how much of it is completed. The link on a card of Home opens the list that the card is about.
 - Everything is listed by section. A completed section begins closed, and the others begin open. A section that has nothing the learner can see is left out. A subsection leads to a page with its units. One without any never counts as completed, and doesn't keep its section from it. A course that has no units yet still shows its sections, and its cards on Home.
 - Videos are listed by section. Assignments are listed by the kind that course staff gave them, with how many of the kind are completed, as on the card about grades, and how much of the grade it counts. Those that staff hid after their day, or whose grade staff keep secret, count too. The kinds have the order of the grades, so this list waits for those the first time. A section or kind that is completed is hidden on these two lists at first. If nothing else is left, the list says so.
@@ -215,15 +215,24 @@ Learners sign in once after updating, download their videos again, and carry on.
 
 ### Lessons and completion
 
+- A lesson has a page of its own. The bar has the name of its **Unit**. If the **Unit** has more lessons, the page also says which one this is, such as "2 of 5", and its name.
+- "Prev" and "Next" go from lesson to lesson and straight on to the next **Unit**. They leave out empty **Units**, and "Prev" leaves out what is locked.
+- The last lesson of a **Subsection** has "Finish" instead of "Next". It says whether the learner has completed the **Subsection**, and leads to the next one or back. If the next one is locked, it leads to the page that says what to complete first.
+- "Resume" opens the lesson that the learner completed last. On the Learn tab it does the same, with the course below the lesson. "Start Course" only opens the course there. A video in the list of videos opens as the lesson that it is.
+- A completed lesson has a mark at the end of the bar. One with nothing to complete, such as a discussion, has it once the learner has completed something, as with units.
 - Text, problems, written assignments, Multilingual Text and similar lessons are shown as the web page Open edX already renders. Only video and discussion are native (decision record 0002).
 - The lesson page needs a web session. The app gets one with its token, copies only the session cookie, unchanged, and keeps it until a page shows it no longer works.
-- A lost web session usually shows as "page not found", the same as a lesson that isn't there. It can also send the page to sign in, sometimes on another site. Either way the app signs in again and reloads once. If that doesn't help, it shows a message.
+- A lost web session usually shows as "page not found", the same as a lesson that isn't there. It can also send the page to sign in, sometimes on another site. Either way the app signs in again and reloads once. If that doesn't help, it shows a message, with a button that opens the lesson in the browser. It says the same on a phone whose web view is too old for the lesson page.
 - A web session can also be lost while a lesson is open. The app signs in again without reloading, and the failed request is repeated, so a typed answer isn't lost. The open page keeps its own `csrftoken` cookie: if that changes, the server refuses everything the page sends.
 - Completion is detected from the answers to the requests the page itself makes, following the server's own rules (table below). It is credited to the lesson that made the request, not to whichever lesson is on screen, and only once.
-- A lesson's page loads only when the learner opens it. The page counts itself as viewed after a few seconds, even off screen, so loading the next one early would mark it complete unseen. For the same reason, the page stops when the learner leaves it.
+- What the learner completes shows at once on every page of the course, whatever the server answers meanwhile. The numbers of completed units and assignments are the server's, so they follow when the learner comes back from the lesson. If something is still locked, the app asks at once, because it may open now.
+- A lesson's page loads only when the learner opens it. The page counts itself as viewed after a few seconds, even off screen, so loading the next one early would mark it complete unseen. For the same reason, the page sends nothing new once the learner leaves it. What is on its way to the server then still counts: the page stops when the answer is there, or after 20 seconds.
 - A Multilingual Text lesson is one lesson. Its translations, which the server lists as children, are not shown as separate lessons.
 - A unit that holds only a library is shown as the lessons inside that library.
-- Links that leave the site open in the browser.
+- What the app can't show yet, or won't, has a page that says so, with a button that opens it in the browser. A discussion is one until step 5. An exam with a time limit always is, as one lesson for the whole **Subsection**.
+- A link in a lesson opens in the browser, also one to our own site. Only a link to another place on the same page stays there.
+- A lesson is dark if the app is, not only if the phone is. Open edX's pages have no dark colours, so the app turns theirs around, as the native iPhone app does.
+- Lessons need internet. Without it, the page says so.
 - Lessons use the official Flutter web view with a small native part of ours, as decided after [Trial A](trials/lessons.md).
 
 | Lesson | The server counts it as complete when |
@@ -244,12 +253,12 @@ Learners sign in once after updating, download their videos again, and carry on.
 ### Data on the device
 
 - One SQLite database, through Drift, holds courses, course structure, dates, progress, downloads, video positions and unsent work.
-- The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows. An answer the app can't read doesn't replace the one it has. The Learn tab and the page of a course also ask again each time the learner comes back to the app, and the Learn tab when they come back from the page with all courses.
+- The server's answers about courses are kept as they came, each under the address it came from. A screen shows the last answer at once and asks for the newest. If that fails, it says so above what it already shows. An answer the app can't read doesn't replace the one it has. The Learn tab and the page of a course also ask again each time the learner comes back to the app, the page of a course when they come back from a lesson, and the Learn tab and the page with all courses when they come back from a course.
 - The page with all courses gets every course and filters them on the phone, so a filter works at once and without internet. It asks for them without progress first, because working that out takes the server longer. Then it asks for the progress, ten courses at a time, and each card shows its own as it comes. Pulling down doesn't wait for that, but begins again.
 - The page of a course asks for its contents, for where the learner was, and for their results, all at once. It shows as soon as the first two are here, because the results take the server longer. Without the second, it shows neither, because it couldn't tell whether the learner has begun.
 - If the page with all courses has nothing of its own yet, it shows the courses that the Learn tab knows. If some courses are missing, because the server gave only a part or there is no internet, it says how many.
 - Pictures of courses are in the phone's cache folder. A picture older than a week still shows at once, while the app asks for it again.
-- Logging out deletes the answers and the pictures, and so does the next sign-in. An answer or picture that arrives after logging out is thrown away. If the database is damaged, the app does without it until the learner logs out or signs in, which begins a new one.
+- Logging out deletes the answers, the pictures and all that lesson pages kept, such as the sign-in to the website. So does the next sign-in. An answer or picture that arrives after logging out is thrown away. If the database is damaged, the app does without it until the learner logs out or signs in, which begins a new one.
 - The design leaves room for offline text and problem lessons, so adding them needs no restructuring.
 
 ### Server contracts

@@ -3,15 +3,24 @@ import '../core/server/read_json.dart';
 
 /// What is in a course, in order, and what of it the learner has completed.
 class Contents {
-  Contents({required this.sections, required this.assignmentsDone});
+  Contents._(
+    this._answer,
+    this._blocks, {
+    required this.sections,
+    required this.assignmentsDone,
+  });
 
   /// Returns null if [json] isn't the server's answer about a course.
   static Contents? fromJson(Object? json) {
-    if (json case {
-      'root': final String course,
-      'blocks': final Map<String, Object?> blocks,
-    }) {
-      return Contents(
+    if (json
+        case final Map<String, Object?> answer &&
+            {
+              'root': final String course,
+              'blocks': final Map<String, Object?> blocks,
+            }) {
+      return Contents._(
+        answer,
+        blocks,
         sections: [
           for (final (id, section) in _partsOf(course, blocks))
             if ([
@@ -21,11 +30,29 @@ class Contents {
                 case final subsections when subsections.isNotEmpty)
               Section(id: id, name: _nameOf(section), subsections: subsections),
         ],
-        assignmentsDone: Progress.fromJson(json['course_progress']),
+        assignmentsDone: Progress.fromJson(answer['course_progress']),
       );
     }
     return null;
   }
+
+  /// What the server answered, and the blocks in it by their id.
+  final Map<String, Object?> _answer;
+  final Map<String, Object?> _blocks;
+
+  /// The same, once the learner completed the block called [id]. Null if it
+  /// isn't here, or if the server said so already.
+  Contents? withCompleted(String id) => switch (_blocks[id]) {
+    {'completion': 1} => null,
+    final Map<String, Object?> block => Contents.fromJson({
+      ..._answer,
+      'blocks': {
+        ..._blocks,
+        id: {...block, 'completion': 1},
+      },
+    }),
+    _ => null,
+  };
 
   /// Those that have something the learner can see.
   final List<Section> sections;
@@ -69,7 +96,7 @@ class Contents {
   late final List<Video> videos = [
     for (final place in places)
       for (final part in place.unit.everything)
-        if (part.isVideo) Video(part, place),
+        if (part.isVideo) Video(part, place.at(part.id)),
   ];
 
   /// Null if there are no videos.
@@ -103,10 +130,9 @@ class Contents {
     return next;
   }
 
-  /// The unit with the block called [id], or null if it is no longer there.
-  Place? whereIs(String id) => places
-      .where((place) => place.unit.everything.any((block) => block.id == id))
-      .firstOrNull;
+  /// The place of the block called [id], or null if it is no longer there.
+  Place? whereIs(String id) =>
+      places.where((place) => place.unit.has(id)).firstOrNull?.at(id);
 }
 
 class Section {
@@ -125,7 +151,7 @@ class Section {
 typedef PlacedSubsection = ({Section section, Subsection subsection});
 
 class Subsection {
-  const Subsection({
+  Subsection({
     required this.id,
     required this.name,
     required this.units,
@@ -133,6 +159,7 @@ class Subsection {
     required this.due,
     required this.isLocked,
     required this.prerequisite,
+    required this._timedExam,
   });
 
   factory Subsection._fromJson(
@@ -160,6 +187,9 @@ class Subsection {
         (id: id, name: name),
       _ => null,
     },
+    timedExam: json['special_exam_info'] == null
+        ? null
+        : Block._fromJson(id, json, blocks),
   );
 
   final String id;
@@ -177,6 +207,22 @@ class Subsection {
 
   /// That other one. Null if the server doesn't say which it is.
   final ({String id, String name})? prerequisite;
+
+  /// The whole subsection as one block, if it is an exam that must be done
+  /// within some minutes. Null if it isn't.
+  final Block? _timedExam;
+
+  /// The lessons in its units, in order. The app shows nothing of an exam with
+  /// a time limit, so that counts as one.
+  late final List<Lesson> lessons = switch (_timedExam) {
+    final exam? => [Lesson(exam, unit: exam, number: 1, count: 1)],
+    null => [
+      for (final unit in units)
+        if (unit._lessons case final blocks)
+          for (final (index, block) in blocks.indexed)
+            Lesson(block, unit: unit, number: index + 1, count: blocks.length),
+    ],
+  };
 
   /// Whether there is nothing in its units yet.
   bool get isEmpty => units.every((it) => it.parts.isEmpty);
@@ -203,6 +249,8 @@ class Block {
     required this.type,
     required this.name,
     required this.parts,
+    required this.page,
+    required this.browserPage,
     required this._completion,
     required this._givesPoints,
   });
@@ -219,6 +267,8 @@ class Block {
       for (final (id, part) in _partsOf(id, blocks))
         Block._fromJson(id, part, blocks),
     ],
+    page: _addressFrom(json['student_view_url']),
+    browserPage: _addressFrom(json['lms_web_url']),
     completion: switch (json['completion']) {
       final num completion => completion,
       _ => null,
@@ -231,6 +281,12 @@ class Block {
   final String name;
   final List<Block> parts;
 
+  /// The web page that the server makes of this block alone. The app shows it.
+  final Uri? page;
+
+  /// Where it is on the website, for the phone's browser.
+  final Uri? browserPage;
+
   /// From 0 to 1. Null if there is nothing to complete, as with a discussion.
   final num? _completion;
   final bool _givesPoints;
@@ -240,6 +296,18 @@ class Block {
     this,
     for (final part in parts) ...part.everything,
   ];
+
+  /// Whether the block called [id] is this one, or something in it.
+  bool has(String id) => everything.any((it) => it.id == id);
+
+  /// The lessons in a unit. If there is only a library, they are what is in it.
+  List<Block> get _lessons => switch (parts) {
+    [final only] when only._isLibrary => only._lessons,
+    _ => parts,
+  };
+
+  /// Gives each learner some of its [parts].
+  bool get _isLibrary => type == 'library_content' || type == 'itembank';
 
   bool get isVideo => type == 'video';
   bool get hasVideo => everything.any((it) => it.isVideo);
@@ -263,13 +331,60 @@ class Block {
       : parts.every((part) => part.isHandedIn);
 }
 
-/// A unit, and where in the course it is.
+/// A unit, or something in one, and where in the course it is.
 class Place {
-  const Place(this.section, this.subsection, this.unit);
+  const Place(this.section, this.subsection, this.unit, [this._part]);
 
   final Section section;
   final Subsection subsection;
   final Block unit;
+
+  /// The id of something in the unit, if this is where that is.
+  final String? _part;
+
+  /// What to open here: the id of the unit, or of what this is the place of.
+  String get id => _part ?? unit.id;
+
+  /// The place of the block called [part], which is in the unit.
+  Place at(String part) => Place(section, subsection, unit, part);
+}
+
+/// Something in a unit that the learner has on a page of its own: a text, a
+/// problem or a video.
+class Lesson {
+  const Lesson(
+    this._block, {
+    required this.unit,
+    required this.number,
+    required this.count,
+  });
+
+  /// Those that the app shows as the server's web page. It tells the learner
+  /// about the others that it can't show them yet.
+  static const _pages = {'html', 'multilingual_text'};
+
+  final Block _block;
+
+  /// The unit that it is in. An exam with a time limit stands in for its units.
+  final Block unit;
+
+  /// Which one it is of the [count] lessons in the unit, from 1.
+  final int number;
+  final int count;
+
+  String get id => _block.id;
+  String get name => _block.name;
+  bool get isComplete => _block.isComplete;
+
+  /// Its web page, or null if the app can't show it.
+  Uri? get page => _pages.contains(_block.type) ? _block.page : null;
+
+  /// Where it is on the website, for the phone's browser.
+  Uri? get browserPage => _block.browserPage;
+
+  /// Whether the block called [id] is this lesson, or something in it, as the
+  /// translations of a text are.
+  bool has(String id) => _block.has(id);
 }
 
 class Video {
@@ -298,3 +413,8 @@ Iterable<(String, Map<String, Object?>)> _partsOf(
 
 String _nameOf(Map<String, Object?> json) =>
     textFrom(json['display_name']) ?? '';
+
+Uri? _addressFrom(Object? json) => switch (textFrom(json)) {
+  final address? => Uri.tryParse(address),
+  null => null,
+};

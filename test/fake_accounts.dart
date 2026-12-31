@@ -66,6 +66,12 @@ class FakeAccounts {
   /// How many requests were answered for the signed-in learner.
   int visits = 0;
 
+  /// The cookies that sign the learner in to the website, in order.
+  final webSessions = <String>[];
+
+  /// Whether the server gives the learner no such cookie.
+  bool refusesWebSession = false;
+
   /// Answers every request for a new token with this, whoever asks.
   ({int status, String body})? tokenAnswer;
 
@@ -119,6 +125,19 @@ class FakeAccounts {
         response
           ..statusCode = status
           ..write(body);
+      case '/oauth2/login/':
+        if (request.method != 'POST' || !_isSignedIn(request)) {
+          _refuse(response);
+        } else if (refusesWebSession) {
+          response.statusCode = HttpStatus.unauthorized;
+          response.write('{"error_code": "non_supported_token"}');
+        } else {
+          final session = _newWebSession();
+          response.statusCode = HttpStatus.noContent;
+          response.headers
+            ..add('set-cookie', 'csrftoken=fake; Path=/')
+            ..add('set-cookie', session);
+        }
       case '/oauth2/revoke_token/':
         revoked.add(form['token'] ?? '');
         if (form['token'] == _refreshToken) forgetsLearner = true;
@@ -172,6 +191,16 @@ class FakeAccounts {
         response.statusCode = HttpStatus.notFound;
     }
     await response.close();
+  }
+
+  /// With the same characters as the real one. Flutter's own way to give a
+  /// cookie to a web view changes them.
+  String _newWebSession() {
+    final session =
+        'sessionid=1|fake${webSessions.length}|aBcD|"IjE:1vX:s=="; '
+        'HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax';
+    webSessions.add(session);
+    return session;
   }
 
   bool _isSignedIn(HttpRequest request) =>

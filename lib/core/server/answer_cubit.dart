@@ -61,6 +61,12 @@ abstract class AnswerCubit<T extends Object> extends Cubit<AnswerState<T>> {
     if (!isClosed) await refresh();
   }
 
+  /// Does the same after [page], where the learner may have completed something.
+  Future<void> comeBackFrom(Future<void> page) async {
+    await page;
+    await comeBack();
+  }
+
   Future<void> _ask(Completer<void> first) async {
     // Nobody is waiting for the rest.
     bool isTooLate() => isClosed || !identical(first, _first);

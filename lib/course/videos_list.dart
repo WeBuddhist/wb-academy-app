@@ -78,7 +78,7 @@ class VideosList extends StatelessWidget {
                 isDone: isComplete,
                 isLocked: place.subsection.isLocked,
                 about: place.subsection.name,
-                onTap: () => openUnit(context, place, from: course.name),
+                onTap: () => openPlace(context, place, from: course.name),
               ),
           ],
         ),
