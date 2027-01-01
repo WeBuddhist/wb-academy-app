@@ -92,7 +92,7 @@ This Nokia is the oldest Android phone tried so far.
 
 Found on the way, for step 3 of the plan:
 
-- **Staging offers an English transcript for videos that have none**, and then answers 404. The server's code adds English to the list without looking for the file. The trial shows "The transcript didn't load (404)", but the real app should treat that answer as "no transcript" and show nothing.
+- **Staging offers an English transcript for videos that have none**, and then answers 404. The server's code adds English to the list without looking for the file. The trial shows "The transcript didn't load (404)", but the real app should treat that answer as "no transcript" and show nothing. On 1 January 2027 we asked for one transcript in each of 40 courses there: 11 came, 28 answered 404 and one 500.
 - **YouTube's full screen on an iPhone has a small window button.** The iPhone draws that full screen, not our app. YouTube forbids a small window, so find a way to switch the button off.
 - **On an iPhone the small window stays open after the learner comes back**, and covers the top of the lesson, with its Back button. Close it then.
 - **Loading needs a sign.** While a video loads, the screen is black and the length says 0:00. On the iPhone this took several seconds.

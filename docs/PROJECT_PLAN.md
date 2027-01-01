@@ -146,4 +146,4 @@ A store can pause a rollout, but it can't put the old app back on someone's phon
 
 1. Offline text and problem lessons. Production first needs the offline setting that is already on the backend's staging branch.
 2. Push notifications and analytics.
-3. New features such as live classes, wishlist and notes.
+3. New features such as live classes, wishlist and notes. Also one place in a video for the app and the website, which needs no new backend code: a video's `student_view_user_state` gives the website's place, as we tried on staging. From reading the code, `save_user_state` changes it.

@@ -261,6 +261,20 @@ Learners sign in once after updating, download their videos again, and carry on.
 - A video counts as watched at 80%, reported once.
 - Picture-in-picture covers course videos, not YouTube. There is no Chromecast.
 
+Decided for YouTube videos on 1 January 2027, and not built yet:
+
+- A video starts by itself when its lesson opens, as in today's apps. When it ends, it stops, and "Next" leads on.
+- The transcript is under the video and follows it. Tapping a line goes to that place. It starts in the app's language if the video has it, and otherwise in the first language there is. The app remembers the language that the learner chooses, for the next videos too. The button for that only shows if there is more than one. A video without a transcript shows nothing about it.
+- A video goes on from where the learner stopped. Only the phone remembers that place, not the website. One that was watched to the end begins at its start again.
+- A video counts as watched once the learner is past 80% of it, also if they skipped ahead, as in today's apps. The website does the same at 95%.
+- If a video can't play, because it was removed, its owner doesn't allow it in apps or there is no internet, a short message takes its place, with "Try again" and "Open in browser".
+- The list of videos keeps its rows. Each begins with a small picture of the video, and a line on it shows how far the learner watched. The next video on Home has a picture too.
+- A video that was opened from that list has a row of small pictures above it, and "Prev" and "Next" lead from video to video.
+- With the phone held sideways, the video is on the left and the transcript on the right. Full screen has its own button.
+- The buttons on the video are YouTube's own, and speed and quality are in its menu, because YouTube allows nothing drawn over its player. Its links, such as "Watch on YouTube", open in the browser.
+- The video stops when the learner leaves the lesson or the app.
+- Until our own videos are built, a lesson with one keeps the page that opens it in the browser.
+
 ### Data on the device
 
 - One SQLite database, through Drift, holds courses, course structure, dates, progress, downloads, video positions and unsent work.
