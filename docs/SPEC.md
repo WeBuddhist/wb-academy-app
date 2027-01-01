@@ -95,11 +95,11 @@ Learners sign in once after updating, download their videos again, and carry on.
 
 56. As a learner, I want course and YouTube videos to play inside the app, so that I stay in the lesson. (V1)
 57. As a learner, I want to read a transcript in a language I choose, so that I can follow the teaching. (V2)
-58. As a learner, I want to change speed and quality, so that it suits me and my connection. (V3)
+58. As a learner, I want to change speed and quality, so that it suits me and my connection. (V3, the quality of our own videos after launch)
 59. As a learner, I want to watch full screen, so that I can see detail. (V4)
 60. As a learner, I want a video to continue from where I stopped, so that I don't search for my place. (V5)
 61. As a learner, I want a video marked complete once I've watched most of it, so that I don't have to sit through the credits. (V6)
-62. As a learner on either platform, I want picture-in-picture for course videos, so that I can take notes while I watch. (V7)
+62. As a learner on either platform, I want picture-in-picture for course videos, so that I can take notes while I watch. (V7, after launch)
 
 ### Discussions
 
@@ -256,20 +256,22 @@ Learners sign in once after updating, download their videos again, and carry on.
 
 ### Video
 
-- One player on both platforms for MP4 and HLS, plus a YouTube player. As decided after [Trial B](trials/video.md), that is Flutter's own `video_player` with a small native part of ours for picture-in-picture, and a page of our own around YouTube's player.
+- One player on both platforms for our own videos, which are MP4 or HLS files, plus a YouTube player. As decided after [Trial B](trials/video.md), that is Flutter's own `video_player`, and a page of our own around YouTube's player. Both behave the same, unless it says otherwise below.
+- A video that is on YouTube and also has a file plays from YouTube, as on the website.
 - A downloaded copy always plays before a stream.
-- Picture-in-picture covers course videos, not YouTube. There is no Chromecast.
-- Until our own videos are built, a lesson with one keeps the page that opens it in the browser. A video that has a file beside one on YouTube counts as our own, because Studio can keep the name of another video there. What follows is how YouTube's work.
+- Picture-in-picture comes after launch. It will cover our own videos, not YouTube's. On 1 January 2027 only 27 of the 2,024 videos on staging were files alone, and it needs native code for each platform. Nor can learners choose the quality of our own videos yet, because only HLS has more than one, and no course there used it. There is no Chromecast.
 - A video starts by itself when its lesson opens, as in today's apps. When it ends, it stops, and "Next" leads on.
 - The transcript is under the video and follows it. Tapping a line goes to that place, or does so as soon as the player is there. It starts in the app's language if the video has it, and otherwise in the first language there is. The app remembers the language that the learner chooses, for the next videos too. The button for that only shows if there is more than one. A video without a transcript shows nothing about it, also if the server promised one and doesn't have it.
 - If the learner moves the transcript, it stays there for a few seconds, or until the video goes on. With a screen reader it never moves by itself.
 - A video goes on from where the learner stopped. Only the phone remembers that place, not the website. One that was watched to the end begins at its start again, and so does another video that staff put in the same lesson. Logging out deletes the places, like everything else.
 - A video counts as watched once the learner is past 80% of it, also if they skipped ahead, as in today's apps. The website does the same at 95%. The app reports it once, and tries again until the server has it, for as long as the course is open. Another video that YouTube suggests doesn't count, and tapping a line of the transcript leads back from it.
-- If a video can't play, because it was removed, its owner doesn't allow it in apps or there is no internet, a short message takes its place, with "Try again", which also gets the transcript if that didn't come, and "Open in browser". If YouTube hasn't answered after 20 seconds, or the video waited that long, that counts as no internet. If the video goes on after all, the message disappears.
-- The list of videos keeps its rows. Each begins with a small picture of the video, and a line on it shows how far the learner watched. The next video on Home has a picture too.
+- If a video can't play, because it was removed, its owner doesn't allow it in apps or there is no internet, a short message takes its place, with "Try again", which also gets the transcript if that didn't come, and "Open in browser". If the player isn't there after 20 seconds, or the video waited that long, that counts as no internet. If the video goes on after all, the message disappears.
+- The list of videos keeps its rows. Each begins with a small picture of the video, and a line on it shows how far the learner watched. One of our own has no picture, only the sign to play it. The next video on Home has a picture too.
 - A video that was opened from that list or from Home has a row of small pictures above it, and "Prev" and "Next" lead from video to video, leaving out what is locked or in an exam with a time limit. Nor is a video in such an exam the next one on Home. In the list it leads to the page that opens the exam in the browser. The place in the course is below the pictures. A screen that is too low for all this leaves the pictures and the place out. A lesson with a video leaves out which lesson of the **Unit** it is then.
-- With the phone held sideways, the video is on the left and the transcript on the right. Full screen has its own button. On Android the app shows it, and turns the screen for a wide video.
-- The buttons on the video are YouTube's own, and speed and quality are in its menu, because YouTube allows nothing drawn over its player. Its links, such as "Watch on YouTube", open in the browser.
+- With the phone held sideways, the video is on the left and the transcript on the right. Full screen has its own button, and turns the screen for a wide video. An upright one stays upright. An iPhone shows YouTube's by itself.
+- On our own videos the app has buttons of its own: play, 10 seconds back and on, where the video is, its speed, and full screen. They go after three seconds while it plays, and come back when the learner touches the video. With a screen reader or a keyboard they stay. The app remembers the speed, for the next videos too.
+- While one of our own videos loads or waits for the internet, a sign turns. It pauses when headphones come out or a call comes in, and stays paused afterwards. The screen stays on while it plays.
+- The buttons on a video from YouTube are YouTube's own, and speed and quality are in its menu, because YouTube allows nothing drawn over its player. Its links, such as "Watch on YouTube", open in the browser.
 - The video stops when the learner leaves the lesson or the app, and doesn't begin if they left before it could. So the app closes the small window that an iPhone offers in full screen.
 
 ### Data on the device
@@ -365,6 +367,7 @@ A fake can't prove that a real lesson page or video works. Before each test buil
 - signing in;
 - completing one lesson of each kind;
 - a YouTube video on an iPhone: that it goes on from where the learner stopped, where a simulator often gets stuck, and that its full screen has no small window;
+- one of our own videos on a real phone: that it pauses when headphones come out and when a call comes in, and that the screen stays on, also on an iPhone;
 - a YouTube video that begins with an advertisement: watching only that must not count as watching the video;
 - downloading a video and playing it in flight mode;
 - choosing a file for a written assignment, because the phone's own picker covers the app and no test can press in it;

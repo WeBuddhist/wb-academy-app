@@ -81,11 +81,11 @@ What the Flutter app must do before it replaces the native apps. Launch needs ev
 |---|---|---|---|---|---|
 | V1 | Play course videos (MP4 and HLS) and YouTube videos | Both | 3 | ☐ | ☐ |
 | V2 | Read the transcript and choose its language | Both | 3 | ☐ | ☐ |
-| V3 | Change speed and streaming quality | Both | 3 | ☐ | ☐ |
+| V3 | Change speed. Quality only in YouTube's menu, our own videos get it after launch | Both | 3 | ☐ | ☐ |
 | V4 | Watch full screen | Both | 3 | ☐ | ☐ |
 | V5 | Carry on from where they stopped | Both | 3 | ☐ | ☐ |
 | V6 | Have a video marked complete after watching 80% of it | Both | 3 | ☐ | ☐ |
-| V7 | Keep watching in picture-in-picture (course videos, not YouTube) | iOS | 3 | ☐ | ☐ |
+| V7 | Keep watching in picture-in-picture (our own videos, not YouTube) | iOS | After launch | ☐ | ☐ |
 
 ## Discussions
 
@@ -141,7 +141,8 @@ What the Flutter app must do before it replaces the native apps. Launch needs ev
 |---|---|
 | Everyone signs in again once and re-downloads their videos | Reading both native apps' private storage isn't worth the risk |
 | Downloaded videos play from the device even when online | Saves data. iOS streams them today |
-| Picture-in-picture on Android too | One player for both platforms |
+| No picture-in-picture at launch, and later on both platforms | Only iOS has it today, for the few videos that aren't on YouTube |
+| No choice of quality for our own videos at launch | Only HLS videos have more than one, and no course uses them |
 | Chromecast is gone | Only Android had it, and never for HLS or YouTube |
 | "Schools and Partners" becomes "Partners" | Matches the glossary |
 | Course details can be translated | The iOS headings are fixed in English today |
