@@ -24,6 +24,7 @@ import 'home/home_screen.dart';
 import 'l10n/texts.dart';
 import 'learn/learn_cubit.dart';
 import 'learn/learn_repository.dart';
+import 'video/playing_phone.dart';
 
 Future<void> startApp(AppSettings settings) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -50,6 +51,7 @@ Future<void> startApp(AppSettings settings) async {
         RepositoryProvider.value(value: pictures),
         RepositoryProvider.value(value: pages),
         RepositoryProvider(create: (_) => LateCompletions()),
+        RepositoryProvider(create: (_) => PlayingPhone()),
         RepositoryProvider(create: (_) => AccountRepository(server)),
         RepositoryProvider(
           create: (_) => PhoneAccounts(

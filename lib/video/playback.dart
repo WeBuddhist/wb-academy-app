@@ -25,6 +25,10 @@ class Playback {
   });
 
   final Doing doing;
+
+  /// Whether it goes on, or would if the internet were faster.
+  bool get isPlaying => doing == Doing.playing || doing == Doing.waiting;
+
   final Duration position;
 
   /// How long the whole video is, or zero until the player knows.

@@ -239,12 +239,12 @@ class _LessonScreenState extends State<LessonScreen> {
       ),
       top:
           lesson.count > 1 &&
-              (lesson.onYouTube == null || !FilledPage.isLow(context))
+              (lesson.videoSource == null || !FilledPage.isLow(context))
           ? LiveRegion(isLive: _hasMoved, child: _Position(lesson))
           : null,
       body: switch (lesson) {
-        Lesson(:final onYouTube?) => VideoView(
-          onYouTube,
+        Lesson(:final videoSource?) => VideoView(
+          videoSource,
           key: ValueKey(lesson.id),
           lessonId: lesson.id,
           browserPage: lesson.browserPage,

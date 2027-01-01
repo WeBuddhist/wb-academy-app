@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'video_cubit.dart';
 
@@ -33,7 +33,8 @@ class _FullScreenState extends State<FullScreen> {
     if (_wanted.value case final wanted?) {
       if (!mounted) return wanted.end();
       final route = _route = PageRouteBuilder(
-        pageBuilder: (_, _, _) => _Filled(wanted),
+        pageBuilder: (_, _, _) =>
+            _Filled(wanted, from: MediaQuery.orientationOf(context)),
       );
       unawaited(Navigator.of(context).push(route));
     }
@@ -46,9 +47,12 @@ class _FullScreenState extends State<FullScreen> {
 /// The whole screen, without the clock and the phone's own buttons. A wide video
 /// turns it sideways.
 class _Filled extends StatefulWidget {
-  const _Filled(this.wanted);
+  const _Filled(this.wanted, {required this.from});
 
   final FullScreenVideo wanted;
+
+  /// How the screen was before.
+  final Orientation from;
 
   @override
   State<_Filled> createState() => _FilledState();
@@ -62,6 +66,15 @@ class _FilledState extends State<_Filled> {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
     );
     if (widget.wanted.isUpright) return;
+    if (widget.from == Orientation.portrait) {
+      // An iPhone goes back to what it was told before this, also if the learner
+      // holds it differently.
+      unawaited(
+        SystemChrome.setPreferredOrientations(const [
+          DeviceOrientation.portraitUp,
+        ]),
+      );
+    }
     unawaited(
       SystemChrome.setPreferredOrientations(const [
         DeviceOrientation.landscapeLeft,
@@ -90,9 +103,7 @@ class _FilledState extends State<_Filled> {
     onPopInvokedWithResult: (hasLeft, _) {
       if (!hasLeft) widget.wanted.end();
     },
-    child: ColoredBox(
-      color: const Color(0xFF000000),
-      child: widget.wanted.video,
-    ),
+    // Buttons on the video need it.
+    child: Material(color: Colors.black, child: widget.wanted.video),
   );
 }

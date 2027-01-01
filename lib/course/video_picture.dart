@@ -7,8 +7,9 @@ import '../core/progress.dart';
 import '../core/progress_bar.dart';
 import '../core/video_place.dart';
 import 'contents.dart';
+import 'video_source.dart';
 
-/// A small picture of a [video]. A line along its lower edge shows how far the
+/// A small picture of a [video], or only the sign for one. A line along its lower edge shows how far the
 /// learner watched it, and a mark whether it is completed or still locked.
 ///
 /// A screen reader needs words for all that elsewhere.
@@ -41,8 +42,23 @@ class VideoPicture extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            PictureOrLogo(video.onYouTube?.picture),
-            badge(Colors.black54, AppIcon.goOn, Colors.white),
+            if (video.source case YouTubeVideo(:final picture)) ...[
+              PictureOrLogo(picture),
+              badge(Colors.black54, AppIcon.goOn, Colors.white),
+            ] else
+              // The server has none of our own, and they are too large to take
+              // one out on the phone.
+              AspectRatio(
+                aspectRatio: PictureOrLogo.shape,
+                child: ColoredBox(
+                  color: colors.surfaceDim,
+                  child: Icon(
+                    AppIcon.video.of(context),
+                    size: 32,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
             if (mark != null)
               PositionedDirectional(
                 top: 0,

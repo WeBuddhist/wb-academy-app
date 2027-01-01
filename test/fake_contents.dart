@@ -49,8 +49,8 @@ class FakeBlock {
       due = null;
 
   /// [youTube] is its name there, if it is there. [file] is the address of our
-  /// own. [transcripts] has the file for each language, or null for one that the
-  /// server only promises.
+  /// own, such as '/talk.mp4' on the [FakeContents.site]. [transcripts] has the
+  /// file for each language, or null for one that the server only promises.
   FakeBlock.video(
     this.name, {
     this.done = false,
@@ -448,7 +448,11 @@ class FakeContents {
               '$_transcript?lang=$language',
       },
       'encoded_videos': {
-        if (file != null) 'fallback': {'url': file, 'file_size': 0},
+        if (file != null)
+          'fallback': {
+            'url': '${Uri.parse(site).resolve(file)}',
+            'file_size': 0,
+          },
         if (youTube != null)
           'youtube': {
             'url': 'https://www.youtube.com/watch?v=$youTube',

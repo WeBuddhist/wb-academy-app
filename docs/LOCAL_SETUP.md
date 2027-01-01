@@ -160,7 +160,7 @@ make database
 
 ### After changing how the app keeps a sign-in, a setting or courses, or how it shows lessons
 
-The tests of `make check` replace the phone's storage and web view with stand-ins. This one uses the real ones, on every emulator and simulator you have open. It needs no server, only the internet for a video from YouTube, and leaves real phones alone:
+The tests of `make check` replace the phone's storage, web view and video player with stand-ins. This one uses the real ones, on every emulator and simulator you have open. It needs no server, only the internet for a video from YouTube, and leaves real phones alone:
 
 ```bash
 make device_test

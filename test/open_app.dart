@@ -12,6 +12,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:wb_academy/app.dart';
 import 'package:wb_academy/core/settings/app_settings.dart';
 
+import 'fake_player.dart';
 import 'fake_web_view.dart';
 import 'pages_asking.dart';
 
@@ -24,6 +25,7 @@ Directory useNewPhone() {
   addTearDown(() => _delete(files));
   PagesAsking.startOver();
   FakeWebView.install();
+  FakePlayer.install();
   FlutterSecureStorage.setMockInitialValues({});
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();

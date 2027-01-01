@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wb_academy/core/parts/app_icon.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/pictures/server_picture.dart';
 import 'package:wb_academy/lesson/video_screen.dart';
@@ -11,6 +12,7 @@ import '../fake_accounts.dart';
 import '../fake_browser.dart';
 import '../fake_contents.dart';
 import '../fake_lms.dart';
+import '../fake_player.dart';
 import '../fake_web_view.dart';
 import '../open_app.dart';
 import '../wait_for.dart';
@@ -199,23 +201,31 @@ void main() {
     expect(video().id, 'patience-03');
   }, variant: bothPhones);
 
-  testWidgets('opens one of our own in the browser', (tester) async {
-    final browser = FakeBrowser.install();
-    contents.sections.last.parts.first.parts.first.parts
-      ..clear()
-      ..add(
-        FakeBlock.video(
-          'Patience',
-          youTube: null,
-          file: 'https://example.org/patience.mp4',
-        ),
-      );
-    await openVideo(tester, 'Patience');
-    await press(tester, 'Open in browser');
-    expect(browser.opened.single, contains('/jump_to/'));
+  /// Puts a video of our own in the place of the last one.
+  void addOurOwn() => contents.sections.last.parts.first.parts.first.parts
+    ..clear()
+    ..add(
+      FakeBlock.video(
+        'Patience',
+        youTube: null,
+        file: 'https://example.org/patience.mp4',
+      ),
+    );
+
+  testWidgets('plays one of our own too', (tester) async {
+    addOurOwn();
+    await openContent(tester, 'Videos');
+    await tester.ensureVisible(find.text('Patience'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Patience'));
+    await letRequestsFinish(tester);
+    final file = FakePlayer.current.file!..arrive();
+    await tester.pumpAndSettle();
+    expect(file.plays, isTrue);
     await goToVideo(tester, find.text('Prev'));
+    expect(FakePlayer.current.file, isNull);
     expect(video().id, 'bodhi-00002');
-  });
+  }, variant: bothPhones);
 
   group('the picture of a video', () {
     testWidgets('comes from YouTube', (tester) async {
@@ -235,6 +245,15 @@ void main() {
         accounts.courses.picturesAsked,
         contains('/vi/refuge-0001/mqdefault.jpg'),
       );
+    }, variant: bothPhones);
+
+    testWidgets('is only a sign for one of our own', (tester) async {
+      addOurOwn();
+      await openContent(tester, 'Videos');
+      Finder inPicture(Finder what) =>
+          find.descendant(of: listed('Patience'), matching: what);
+      expect(inPicture(find.byType(Image)), findsNothing);
+      expect(inPicture(findAppIcon(AppIcon.video)), findsOneWidget);
     }, variant: bothPhones);
 
     testWidgets('says how far the learner watched', (tester) async {

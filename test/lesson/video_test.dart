@@ -8,6 +8,7 @@ import '../fake_accounts.dart';
 import '../fake_browser.dart';
 import '../fake_contents.dart';
 import '../fake_lms.dart';
+import '../fake_player.dart';
 import '../fake_web_view.dart';
 import '../open_app.dart';
 import '../wait_for.dart';
@@ -178,6 +179,7 @@ void main() {
     ) async {
       await fillScreen(tester);
       expect(turns, [
+        ['DeviceOrientation.portraitUp'],
         ['DeviceOrientation.landscapeLeft', 'DeviceOrientation.landscapeRight'],
       ]);
       await tester.binding.handlePopRoute();
@@ -279,27 +281,23 @@ void main() {
     });
   });
 
-  testWidgets('opens in the browser if it is one of our own', (tester) async {
-    for (final video in [
-      FakeBlock.video(
-        'A file',
-        file: 'https://example.org/talk.mp4',
-        youTube: null,
-      ),
-      // Studio can keep the name of another video beside the file.
-      FakeBlock.video('A file', file: 'https://example.org/talk.mp4'),
-      FakeBlock.video('Only on the website', youTube: null),
-    ]) {
-      contents.sections.first.parts.first.parts.first.parts
-        ..clear()
-        ..add(video);
-      useNewPhone();
-      await openTalk(tester);
-      expect(FakeWebView.current.video, isNull);
-      expect(
-        find.text("This interactive component isn't available on mobile"),
-        findsOneWidget,
-      );
-    }
+  testWidgets('plays from YouTube too if it also has a file', (tester) async {
+    // On staging, some have only pasted text there.
+    talk.file = '{ "ns": "gd", "el": "leaf" }';
+    await openTalk(tester);
+    expect(video().id, 'aB3-_xYz012');
+    expect(FakePlayer.current.file, isNull);
+  });
+
+  testWidgets('opens in the browser if only the website has it', (
+    tester,
+  ) async {
+    talk.youTube = null;
+    await openTalk(tester);
+    expect(FakeWebView.current.video, isNull);
+    expect(
+      find.text("This interactive component isn't available on mobile"),
+      findsOneWidget,
+    );
   });
 }

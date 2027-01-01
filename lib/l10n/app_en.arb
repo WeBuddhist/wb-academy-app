@@ -482,9 +482,41 @@
   "@courseSubtitlesTitle": {
     "description": "Above what is said in a video, which the learner can read."
   },
+  "courseVideoBack": "Back 10 seconds",
+  "@courseVideoBack": {
+    "description": "A button on a video. Only a screen reader says it."
+  },
+  "courseVideoExitFullScreen": "Exit full screen",
+  "@courseVideoExitFullScreen": {
+    "description": "A button on a video that fills the screen. Only a screen reader says it."
+  },
+  "courseVideoForward": "Forward 10 seconds",
+  "@courseVideoForward": {
+    "description": "A button on a video. Only a screen reader says it."
+  },
+  "courseVideoFullScreen": "Full screen",
+  "@courseVideoFullScreen": {
+    "description": "A button on a video, which then fills the screen. Only a screen reader says it."
+  },
   "courseVideoNotPlayable": "This video doesn’t play in the app.",
   "@courseVideoNotPlayable": {
     "description": "Shows in place of a video, such as one that was removed."
+  },
+  "courseVideoPause": "Pause",
+  "@courseVideoPause": {
+    "description": "A button on a video that plays. Only a screen reader says it."
+  },
+  "courseVideoPlay": "Play",
+  "@courseVideoPlay": {
+    "description": "A button on a video that is paused. Only a screen reader says it."
+  },
+  "courseVideoPosition": "Position in the video",
+  "@courseVideoPosition": {
+    "description": "A slider on a video. A screen reader says this, and then a time such as 1:05."
+  },
+  "courseVideoSpeed": "Playback speed",
+  "@courseVideoSpeed": {
+    "description": "Above the speeds that a learner can choose for a video. A screen reader also says it for the button that leads there."
   },
   "dashboardEmptySubtitle": "You are not enrolled in any courses yet.",
   "dashboardHeaderCourses": "Courses",

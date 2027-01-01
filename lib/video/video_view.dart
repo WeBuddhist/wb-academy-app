@@ -11,29 +11,34 @@ import '../core/problem_card.dart';
 import '../core/server/server_client.dart';
 import '../core/settings/app_settings.dart';
 import '../core/settings/preferences_cubit.dart';
+import '../core/video_place.dart';
 import '../core/web_pages.dart';
 import '../course/course_cubit.dart';
-import '../course/youtube_video.dart';
+import '../course/video_source.dart';
+import 'file_cubit.dart';
+import 'file_player.dart';
 import 'full_screen.dart';
 import 'playback.dart';
+import 'playing_phone.dart';
 import 'transcript_cubit.dart';
 import 'transcript_languages.dart';
 import 'transcript_repository.dart';
 import 'transcript_view.dart';
 import 'video_cubit.dart';
+import 'youtube_cubit.dart';
 
-/// Plays the [video] of the lesson called [lessonId], from where the learner
+/// Plays the video at [source], that of the lesson called [lessonId], from where the learner
 /// stopped. It starts by itself.
 class VideoView extends StatelessWidget {
   const VideoView(
-    this.video, {
+    this.source, {
     required this.lessonId,
     required this.browserPage,
     super.key,
   });
 
   final String lessonId;
-  final YouTubeVideo video;
+  final VideoSource source;
 
   /// Where the lesson is on the website, for if the video doesn't play here.
   final Uri? browserPage;
@@ -41,28 +46,39 @@ class VideoView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final course = context.read<CourseCubit>();
-    final key = video.keyIn(lessonId);
+    final key = source.keyIn(lessonId);
+    final start = course.state.answer?.videoPlaces[key]?.start ?? Duration.zero;
+    void onStop(VideoPlace place) => course.keepVideoPlace(key, place);
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (_) => VideoCubit(
-            context.read<WebPages>(),
-            video,
-            appId: context.read<AppSettings>().appId,
-            language: context.read<PreferencesCubit>().state.language.code,
-            start:
-                course.state.answer?.videoPlaces[key]?.start ?? Duration.zero,
-            onStop: (place) => course.keepVideoPlace(key, place),
-            onLink: (address) {
-              if (context.mounted) openPage(context, address);
-            },
-          )..open(),
+        BlocProvider<VideoCubit>(
+          create: (_) => switch (source) {
+            final YouTubeVideo video => YouTubeCubit(
+              context.read<WebPages>(),
+              video,
+              appId: context.read<AppSettings>().appId,
+              language: context.read<PreferencesCubit>().state.language.code,
+              start: start,
+              onStop: onStop,
+              onLink: (address) {
+                if (context.mounted) openPage(context, address);
+              },
+            ),
+            final VideoFile video => FileCubit(
+              video,
+              server: context.read<ServerClient>(),
+              phone: context.read<PlayingPhone>(),
+              speed: context.read<PreferencesCubit>().state.videoSpeed,
+              start: start,
+              onStop: onStop,
+            ),
+          }..open(),
         ),
         BlocProvider(
           create: (_) => TranscriptCubit(
             TranscriptRepository(context.read<ServerClient>()),
             bestTranscriptsFirst(
-              video.transcripts,
+              source.transcripts,
               context.read<PreferencesCubit>().state,
             ),
           )..open(),
@@ -74,7 +90,7 @@ class VideoView extends StatelessWidget {
         buildWhen: (_, _) => false,
         builder: (context, _) => FullScreen(
           child: _Arranged(
-            _Player(video, browserPage: browserPage),
+            _Player(source, browserPage: browserPage),
             isPlayable: context.select(
               (VideoCubit it) => it.state.problem == null,
             ),
@@ -130,9 +146,9 @@ class _Arranged extends StatelessWidget {
 }
 
 class _Player extends StatelessWidget {
-  const _Player(this.video, {required this.browserPage});
+  const _Player(this.source, {required this.browserPage});
 
-  final YouTubeVideo video;
+  final VideoSource source;
   final Uri? browserPage;
 
   @override
@@ -144,7 +160,11 @@ class _Player extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        WebViewWidget(controller: cubit.view),
+        switch (cubit) {
+          YouTubeCubit(:final view) => WebViewWidget(controller: view),
+          final FileCubit file => FilePlayer(file),
+          _ => const SizedBox(),
+        },
         if (problem != null)
           ColoredBox(
             color: Theme.of(context).colorScheme.surface,
@@ -163,9 +183,12 @@ class _Player extends StatelessWidget {
                   ),
                   // What its owner allows only on YouTube, the website can't
                   // play either.
-                  if (problem == VideoProblem.notAllowed
-                          ? video.page
-                          : browserPage
+                  if (switch (source) {
+                        YouTubeVideo(:final page)
+                            when problem == VideoProblem.notAllowed =>
+                          page,
+                        _ => browserPage,
+                      }
                       case final page?)
                     OpenInBrowser(page),
                 ],

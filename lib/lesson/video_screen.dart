@@ -111,9 +111,9 @@ class _VideoScreenState extends State<VideoScreen> {
                 _Where(video.place),
               ],
             ),
-      body: switch (video.onYouTube) {
-        final onYouTube? => VideoView(
-          onYouTube,
+      body: switch (video.source) {
+        final source? => VideoView(
+          source,
           key: ValueKey(video.id),
           lessonId: video.id,
           browserPage: video.browserPage,

@@ -5,6 +5,7 @@ import 'package:wb_academy/core/parts/boxes.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/parts/cupertino_rows.dart';
 import 'package:wb_academy/l10n/texts.dart';
+import 'package:wb_academy/video/file_player.dart';
 
 import 'auth/sign_in_steps.dart';
 import 'both_phones.dart';
@@ -13,6 +14,7 @@ import 'fake_contents.dart';
 import 'fake_courses.dart';
 import 'fake_google.dart';
 import 'fake_lms.dart';
+import 'fake_player.dart';
 import 'fake_web_view.dart';
 import 'open_app.dart';
 import 'wait_for.dart';
@@ -96,7 +98,13 @@ void _fillCourse(FakeAccounts accounts) {
         FakeBlock.subsection('Reading the opening verses together', [
           FakeBlock.unit('བྱིས་སྒྲུང་ཚད་ལྡན་འབྲི་སྟངས། An introduction', [
             reading,
-            FakeBlock.video('A greeting', done: true),
+            // One of our own.
+            FakeBlock.video(
+              'A greeting',
+              done: true,
+              youTube: null,
+              file: 'https://example.org/greeting.mp4',
+            ),
             FakeBlock.video(
               _aloud,
               transcripts: {'en': _transcript, 'bo': _transcript},
@@ -264,7 +272,8 @@ Future<void> _walk(
     await tester.pumpAndSettle();
     await tester.tap(finder);
     await letRequestsFinish(tester);
-    FakeWebView.current.video!.arrive();
+    FakeWebView.current.video?.arrive();
+    FakePlayer.current.file?.arrive();
     await check();
   }
 
@@ -299,8 +308,21 @@ Future<void> _walk(
   await tap(find.text(texts.courseCoursewareStay));
   FakeWebView.current.arrive();
   FakeWebView.current.complete(accounts.contents.idOf(accounts.contents.last!));
-  // Two videos. The second has a transcript, and then doesn't play.
+  // Two videos. The first is our own, and its buttons stay while it is paused.
   await tapToVideo(find.text(texts.courseCoursewareNext));
+  Finder button(String label) => iconAction(label).hitTestable();
+  if (button(texts.courseVideoPause).evaluate().isEmpty) {
+    await tester.tapAt(tester.getCenter(find.byType(FilePlayer)));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+  await tester.tap(button(texts.courseVideoPause));
+  await check();
+  await tap(button(texts.courseVideoSpeed));
+  await tap(findAppIcon(AppIcon.chosen));
+  await tap(button(texts.courseVideoFullScreen));
+  await tap(button(texts.courseVideoExitFullScreen));
+
+  // The second has a transcript, and then doesn't play.
   await tapToVideo(find.text(texts.courseCoursewareNext));
   FakeWebView.current.video!.play(7);
   await check();

@@ -12,6 +12,7 @@ class Preferences {
     this.chosenLanguage,
     this.theme = ThemeMode.system,
     this.transcriptLanguage,
+    this.videoSpeed = 1,
   });
 
   /// Null until someone chooses: the app then follows the phone.
@@ -23,16 +24,21 @@ class Preferences {
   /// calls it. Null until they choose.
   final String? transcriptLanguage;
 
+  /// How many times faster than usual our own videos play.
+  final double videoSpeed;
+
   AppLanguage get language => chosenLanguage ?? AppLanguage.ofPhone;
 
   Preferences _with({
     AppLanguage? chosenLanguage,
     ThemeMode? theme,
     String? transcriptLanguage,
+    double? videoSpeed,
   }) => Preferences(
     chosenLanguage: chosenLanguage ?? this.chosenLanguage,
     theme: theme ?? this.theme,
     transcriptLanguage: transcriptLanguage ?? this.transcriptLanguage,
+    videoSpeed: videoSpeed ?? this.videoSpeed,
   );
 }
 
@@ -43,6 +49,7 @@ class PreferencesCubit extends Cubit<Preferences> {
   static const _language = 'language';
   static const _theme = 'theme';
   static const _transcript = 'transcript language';
+  static const _speed = 'video speed';
 
   final SharedPreferencesAsync _storage;
 
@@ -52,10 +59,12 @@ class PreferencesCubit extends Cubit<Preferences> {
     String? language;
     String? theme;
     String? transcript;
+    String? speed;
     try {
       language = await storage.getString(_language);
       theme = await storage.getString(_theme);
       transcript = await storage.getString(_transcript);
+      speed = await storage.getString(_speed);
     } on PlatformException {
       // The app then opens as if nothing was chosen.
     }
@@ -67,6 +76,7 @@ class PreferencesCubit extends Cubit<Preferences> {
             .firstOrNull,
         theme: ThemeMode.values.asNameMap()[theme] ?? ThemeMode.system,
         transcriptLanguage: transcript,
+        videoSpeed: double.tryParse(speed ?? '') ?? 1,
       ),
     );
   }
@@ -84,6 +94,11 @@ class PreferencesCubit extends Cubit<Preferences> {
   void chooseTranscriptLanguage(String language) {
     emit(state._with(transcriptLanguage: language));
     unawaited(_keep(_transcript, language));
+  }
+
+  void chooseVideoSpeed(double speed) {
+    emit(state._with(videoSpeed: speed));
+    unawaited(_keep(_speed, '$speed'));
   }
 
   Future<void> _keep(String name, String value) async {

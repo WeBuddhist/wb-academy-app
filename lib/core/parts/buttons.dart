@@ -149,6 +149,8 @@ class IconAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.color,
+    this.size,
     super.key,
   });
 
@@ -156,11 +158,17 @@ class IconAction extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
+  /// The app's own, if none is given. So for the [size] too.
+  final Color? color;
+  final double? size;
+
   @override
   Widget build(BuildContext context) {
     if (!usesCupertino(context)) {
       return IconButton(
         tooltip: label,
+        color: color,
+        iconSize: size,
         icon: Icon(icon.of(context)),
         onPressed: onPressed,
       );
@@ -173,9 +181,9 @@ class IconAction extends StatelessWidget {
         minimumSize: const Size.square(48),
         foregroundColor: onPressed == null
             ? faded(context)
-            : colors.onSurfaceVariant,
+            : color ?? colors.onSurfaceVariant,
         onPressed: onPressed,
-        child: Icon(icon.of(context), size: 22, semanticLabel: label),
+        child: Icon(icon.of(context), size: size ?? 22, semanticLabel: label),
       ),
     );
   }

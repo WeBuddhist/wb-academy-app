@@ -16,7 +16,7 @@
 </div>
 
 > [!NOTE]
-> This app is still being built and isn't in the stores yet. Today you can sign in, open your courses, read and answer their lessons, and watch their YouTube videos. Our own videos come next.
+> This app is still being built and isn't in the stores yet. Today you can sign in, open your courses, read and answer their lessons, and watch their videos. Finding and joining courses comes next.
 
 ## Demo
 
@@ -90,11 +90,11 @@ This works today:
 - **See your courses:** the one you were in last comes first, with what is due next. They also show without internet.
 - **Open a course:** see how far you are, go on where you stopped, and find every section, video and assignment.
 - **Read and answer lessons:** texts, problems, drag and drop, polls, surveys and written assignments, also with a file.
-- **Watch YouTube videos:** go on where you stopped, and read along in the transcript.
+- **Watch videos:** from YouTube or our own, go on where you stopped, and read along in the transcript.
 - **Choose a language:** English, Tibetan, Traditional Chinese or Vietnamese. Text that nobody has translated yet shows in English.
 - **Choose a theme:** light, dark, or the same as your phone.
 
-Signing in with Apple on an iPhone is built and being set up. Next come our own videos, finding and joining courses, discussions, certificates and downloads. The [plan](docs/PROJECT_PLAN.md#build-steps) has the order.
+Signing in with Apple on an iPhone is built and being set up. Next come finding and joining courses, discussions, certificates and downloads. The [plan](docs/PROJECT_PLAN.md#build-steps) has the order.
 
 ## Requirements
 

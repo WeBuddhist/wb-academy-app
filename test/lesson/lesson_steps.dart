@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wb_academy/core/parts/wait.dart';
 import 'package:wb_academy/core/problem_card.dart';
@@ -8,6 +9,7 @@ import 'package:wb_academy/lesson/lesson_screen.dart';
 import '../course/course_steps.dart';
 import '../fake_accounts.dart';
 import '../fake_contents.dart';
+import '../fake_player.dart';
 import '../fake_web_view.dart';
 import '../wait_for.dart';
 
@@ -74,12 +76,20 @@ void beginWith(FakeContents contents, FakeBlock talk) => contents
   ]
   ..last = null;
 
-/// Opens the video that the course begins with.
-Future<void> openTalk(WidgetTester tester) async {
+/// Opens the video that the course begins with. A file is of that [size]. With a
+/// screen reader it never [settles], because it says where the video is.
+Future<void> openTalk(
+  WidgetTester tester, {
+  Size? size,
+  bool settles = true,
+}) async {
   await openCourse(tester);
   await tester.tap(find.text('Start Course'));
   await letRequestsFinish(tester);
   // Until then a sign turns.
   FakeWebView.current.video?.arrive();
-  await tester.pumpAndSettle();
+  FakePlayer.current.file?.arrive(size: size ?? const Size(1920, 1080));
+  settles
+      ? await tester.pumpAndSettle()
+      : await tester.pump(const Duration(seconds: 1));
 }

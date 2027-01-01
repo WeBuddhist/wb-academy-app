@@ -1,7 +1,7 @@
 import '../core/progress.dart';
 import '../core/server/read_json.dart';
 import '../core/video_place.dart';
-import 'youtube_video.dart';
+import 'video_source.dart';
 
 /// What is in a course, in order, and what of it the learner has completed.
 class Contents {
@@ -277,7 +277,7 @@ class Block {
     required this.parts,
     required this.page,
     required this.browserPage,
-    required this.onYouTube,
+    required this.videoSource,
     required this._completion,
     required this._givesPoints,
   });
@@ -296,7 +296,7 @@ class Block {
     ],
     page: _addressFrom(json['student_view_url']),
     browserPage: _addressFrom(json['lms_web_url']),
-    onYouTube: YouTubeVideo.fromJson(json['student_view_data']),
+    videoSource: VideoSource.fromJson(json['student_view_data']),
     completion: switch (json['completion']) {
       final num completion => completion,
       _ => null,
@@ -315,8 +315,8 @@ class Block {
   /// Where it is on the website, for the phone's browser.
   final Uri? browserPage;
 
-  /// The video, if this is one and the app can play it.
-  final YouTubeVideo? onYouTube;
+  /// Where the video is, if this is one and the app can play it.
+  final VideoSource? videoSource;
 
   /// From 0 to 1. Null if there is nothing to complete, as with a discussion.
   final num? _completion;
@@ -423,8 +423,8 @@ class Lesson {
   String get name => _block.name;
   bool get isComplete => _block.isComplete;
 
-  /// The video, if it is one that the app can play.
-  YouTubeVideo? get onYouTube => _block.onYouTube;
+  /// Where the video is, if this is one and the app can play it.
+  VideoSource? get videoSource => _block.videoSource;
 
   /// Its web page, or null if the app doesn't show that.
   Uri? get page => _pages.contains(_block.type) ? _block.page : null;
@@ -453,10 +453,10 @@ class Video {
       !place.subsection.isLocked && !place.subsection._isTimedExam;
 
   /// Null if it isn't one that the app can play.
-  YouTubeVideo? get onYouTube => _block.onYouTube;
+  VideoSource? get source => _block.videoSource;
 
   /// Which video the learner's place is in. Null if the app can't play it.
-  VideoKey? get key => onYouTube?.keyIn(id);
+  VideoKey? get key => source?.keyIn(id);
 
   /// Where it is on the website, for the phone's browser.
   Uri? get browserPage => _block.browserPage;

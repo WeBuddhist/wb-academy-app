@@ -1,5 +1,5 @@
-/// A video in a lesson: the server's name for the lesson, and the video's own name
-/// on YouTube. Staff can put another video in the same lesson.
+/// A video in a lesson: the server's name for the lesson, and the name of
+/// the video itself. Staff can put another video in the same lesson.
 typedef VideoKey = ({String lesson, String video});
 
 /// How far the learner is in a video.

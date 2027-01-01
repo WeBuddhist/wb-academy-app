@@ -11,5 +11,6 @@ class AppActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.plugins.add(WebPagesPlugin())
+        flutterEngine.plugins.add(PlayingPlugin())
     }
 }
