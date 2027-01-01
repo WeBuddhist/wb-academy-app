@@ -96,9 +96,20 @@ class FakeWebView extends WebViewPlatform {
       ) ==
       NavigationDecision.navigate;
 
-  /// The learner fills in something on the page, or empties it again.
-  void fillIn({bool isUnsent = true}) =>
-      say({'type': 'unsent', 'isUnsent': isUnsent});
+  /// The learner fills in something on the page.
+  void fillIn() => say({'type': 'answers', 'are': 'unsent'});
+
+  /// They submit it. Now it is on its way to the server.
+  void submit() => say({'type': 'answers', 'are': 'sending'});
+
+  /// It gets there. That is also how the page begins.
+  void arrive() => say({'type': 'answers', 'are': 'safe'});
+
+  /// It doesn't get there. Without [isToldByApp], the page itself says so.
+  void lose({bool isOffline = true, bool isToldByApp = true}) {
+    if (isToldByApp) say({'type': 'failed', 'isOffline': isOffline});
+    fillIn();
+  }
 
   /// The page says [message], such as why a vote doesn't count. Done when it can
   /// go on.

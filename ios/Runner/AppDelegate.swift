@@ -42,6 +42,12 @@ class WebPagesPlugin: NSObject, FlutterPlugin {
       guard let id = arguments["webView"] as? Int64, let script = arguments["script"] as? String
       else { return result(FlutterMethodNotImplemented) }
       result(addScript(script, toWebView: id))
+    case "keepRunning":
+      guard let id = arguments["webView"] as? Int64 else {
+        return result(FlutterMethodNotImplemented)
+      }
+      keepRunning(webView: id)
+      result(nil)
     case "setCookie":
       guard let url = (arguments["url"] as? String).flatMap(URL.init),
         let cookie = arguments["cookie"] as? String
@@ -59,18 +65,23 @@ class WebPagesPlugin: NSObject, FlutterPlugin {
   /// Runs `script` before the page's own scripts, on every page and frame
   /// opened from now on.
   private func addScript(_ script: String, toWebView id: Int64) -> Bool {
-    guard
-      let webView = FWFWebViewFlutterWKWebViewExternalAPI.webView(
-        forIdentifier: id, withPluginRegistrar: registrar)
-    else { return false }
+    guard let webView = find(webView: id) else { return false }
     webView.configuration.userContentController.addUserScript(
       WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: false))
-    if #available(iOS 17.0, *) {
-      // A page that the learner left still sends what they did. Otherwise the
-      // iPhone stops it at once, as it does before iOS 17.
-      webView.configuration.preferences.inactiveSchedulingPolicy = .none
-    }
     return true
+  }
+
+  /// Lets a page run on when nobody sees it. By Apple's description an iPhone may
+  /// stop it otherwise, and only iOS 17 and newer can be asked not to. A simulator
+  /// doesn't stop it either way.
+  private func keepRunning(webView id: Int64) {
+    if #available(iOS 17.0, *) {
+      find(webView: id)?.configuration.preferences.inactiveSchedulingPolicy = .none
+    }
+  }
+
+  private func find(webView id: Int64) -> WKWebView? {
+    FWFWebViewFlutterWKWebViewExternalAPI.webView(forIdentifier: id, withPluginRegistrar: registrar)
   }
 
   /// Stores a cookie as the server wrote it, and answers once it is in place. A

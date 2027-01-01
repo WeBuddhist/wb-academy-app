@@ -14,8 +14,12 @@ enum Does {
   submit,
 
   /// Writes an essay, which the page saves by itself after a moment. Until then
-  /// it asks whoever leaves if they are sure.
+  /// it warns whoever leaves.
   write,
+
+  /// Marks their own essay. Only then the page asks for their grade, and that
+  /// says that the lesson is complete.
+  mark,
 
   /// Votes for a second time, which the page refuses in a window.
   voteAgain,
@@ -45,7 +49,8 @@ class LessonPages {
   /// Whether the server fails to grade an answer.
   bool failsToGrade = false;
 
-  /// Holds back what the server says to a learner who read something.
+  /// Holds back what the server says to a learner who read something, or wants
+  /// to know their grade.
   Completer<void>? holds;
 
   /// Whether someone waits for that.
@@ -64,17 +69,17 @@ class LessonPages {
         response.write(_isSignedIn(request) ? _page(id) : 'Page not found');
         asked.add('GET page ${response.statusCode}');
       case ['courses', _, 'xblock', final id, 'handler', final handler]:
-        if (holds case final holds?) {
+        if (holds case final holds? when handler != 'self_assess') {
           isHolding = true;
           await holds.future;
           isHolding = false;
         }
         response.statusCode = _isSignedIn(request) ? 200 : 403;
-        response.write(
-          handler == 'save_submission'
-              ? '{"success": true}'
-              : '{"result": "ok"}',
-        );
+        response.write(switch (handler) {
+          'save_submission' || 'self_assess' => '{"success": true}',
+          'render_grade' => '<div class="is--complete"><b class="grade__value__earned">1</b></div>',
+          _ => '{"result": "ok"}',
+        });
         asked.add('POST $handler ${response.statusCode}');
         if (_isSignedIn(request) && handler == 'publish_completion') {
           _accounts.contents.complete(_block(id));
@@ -141,6 +146,7 @@ class LessonPages {
       window.onbeforeunload = () => 'It is not saved yet.';
       setTimeout(() => send('save_submission', () => (window.onbeforeunload = null)), 2000);
     },
+    mark: () => send('self_assess', () => send('render_grade')),
     voteAgain: () => alert('You have already voted in this poll.'),
   };
   // Sooner than a real page would, to catch a script that arrives too late.
@@ -163,6 +169,7 @@ class LessonPages {
   <div data-usage-id="$id">
     <div class="problems-wrapper"><input type="text" value=""></div>
     <div class="step--response"><textarea></textarea></div>
+    <input type="file" accept=".png, .pdf" multiple>
   </div>
 </section>
 </body>

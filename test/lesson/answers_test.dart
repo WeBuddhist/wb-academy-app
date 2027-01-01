@@ -146,18 +146,23 @@ void main() {
       expect(find.byType(LessonScreen), findsNothing);
     });
 
-    testWidgets('makes "Finish" ask first', (tester) async {
+    testWidgets('makes what comes after "Finish" ask first', (tester) async {
       lessons.removeLast();
       await openProblem(tester);
-      await expectAsks(tester, () => press(tester, 'Finish'));
-      expect(find.text('Back to outline'), findsOneWidget);
+      await expectAsks(tester, () async {
+        // This window alone loses nothing.
+        await press(tester, 'Finish');
+        expect(find.text(title), findsNothing);
+        await press(tester, 'Back to outline');
+      });
+      expect(find.byType(LessonScreen), findsNothing);
     });
 
     testWidgets('no longer does once it is submitted', (tester) async {
       await openProblem(tester);
       web()
         ..fillIn()
-        ..fillIn(isUnsent: false);
+        ..arrive();
       await tester.pumpAndSettle();
       await press(tester, 'Next');
       expect(onLesson('2 of 2'), findsOneWidget);
@@ -174,6 +179,104 @@ void main() {
     });
   });
 
+  group('an answer that is on its way', () {
+    const title = 'Leave without submitting?';
+
+    /// Opens the problem, where the learner submits an answer.
+    Future<void> submitAnswer(WidgetTester tester) async {
+      await openProblem(tester);
+      web()
+        ..fillIn()
+        ..submit();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('holds up "Next" until it has arrived', (tester) async {
+      await submitAnswer(tester);
+      await tapWhileHeldBack(tester, find.text('Next'));
+      expect(onLesson('1 of 2'), findsOneWidget);
+      expect(find.text(title), findsNothing);
+
+      web().arrive();
+      await tester.pumpAndSettle();
+      expect(onLesson('2 of 2'), findsOneWidget);
+    }, variant: bothPhones);
+
+    testWidgets('holds up the way back too', (tester) async {
+      await submitAnswer(tester);
+      await tapWhileHeldBack(tester, find.byType(GoBack));
+      // Once more changes nothing.
+      await tapWhileHeldBack(tester, find.byType(GoBack));
+      expect(find.byType(LessonScreen), findsOneWidget);
+
+      web().arrive();
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(LessonScreen), findsNothing);
+    }, variant: bothPhones);
+
+    testWidgets('holds up "Finish", which then knows that it counts', (
+      tester,
+    ) async {
+      lessons.removeLast();
+      await submitAnswer(tester);
+      await tapWhileHeldBack(tester, find.text('Finish'));
+      expect(find.text('Back to outline'), findsNothing);
+
+      contents.complete(problem);
+      web()
+        ..complete(contents.idOf(problem))
+        ..arrive();
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Good job!'), findsOneWidget);
+    });
+
+    testWidgets('keeps the learner there if it gets lost', (tester) async {
+      await submitAnswer(tester);
+      await tapWhileHeldBack(tester, find.text('Next'));
+      web().lose();
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Slow or no internet connection'),
+        findsOneWidget,
+      );
+      expect(find.text(title), findsNothing);
+      await closeMessage(tester);
+      expect(onLesson('1 of 2'), findsOneWidget);
+
+      // On Android, the message is over the buttons for a moment.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await press(tester, 'Next');
+      expect(find.text(title), findsOneWidget);
+    }, variant: bothPhones);
+
+    testWidgets('makes the app ask if only the page says that it is lost', (
+      tester,
+    ) async {
+      await submitAnswer(tester);
+      await tapWhileHeldBack(tester, find.text('Next'));
+      web().lose(isToldByApp: false);
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      await press(tester, 'Stay');
+      expect(onLesson('1 of 2'), findsOneWidget);
+    });
+
+    testWidgets('makes the app ask after a while', (tester) async {
+      await submitAnswer(tester);
+      await tapWhileHeldBack(tester, find.text('Next'));
+      await tester.pump(const Duration(seconds: 8));
+      expect(find.text(title), findsNothing);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      await press(tester, 'Leave');
+      expect(onLesson('2 of 2'), findsOneWidget);
+    });
+  });
+
   group('an answer that does not reach the server', () {
     for (final (isOffline, words) in [
       (true, 'Slow or no internet connection'),
@@ -181,7 +284,7 @@ void main() {
     ]) {
       testWidgets('says "$words", and stays', (tester) async {
         await openProblem(tester);
-        web().say({'type': 'failed', 'isOffline': isOffline});
+        web().lose(isOffline: isOffline);
         await tester.pumpAndSettle();
         expect(find.textContaining(words), findsOneWidget);
         await closeMessage(tester);
@@ -262,8 +365,8 @@ void main() {
       expect(onLesson('Questions'), findsOneWidget);
 
       await press(tester, 'Finish');
-      await press(tester, 'Leave');
       await press(tester, 'Next section');
+      await press(tester, 'Leave');
       expect(onLesson('Behind the lock'), findsOneWidget);
     });
 

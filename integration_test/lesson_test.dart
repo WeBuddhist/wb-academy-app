@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
@@ -170,18 +172,38 @@ void main() {
     await waitOnPhone(tester, onLesson('Two'));
     expect(find.text(leaving), findsNothing);
 
-    // What the learner wrote is saved, though the page is out of sight.
+    // What the learner wrote is saved before they go on.
     await waitOnPhoneUntil(tester, () => showsPage);
     pages.next = Does.write;
     await waitOnPhoneUntil(tester, () => pages.next == null);
+    await tester.pump(const Duration(milliseconds: 500));
     expect(pages.asked, isNot(contains('POST save_submission 200')));
     await tester.tap(find.text('Next'));
-    await waitOnPhone(tester, onLesson('Three'));
-    await waitOnPhoneUntil(
-      tester,
-      () => pages.asked.contains('POST save_submission 200'),
-    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(onLesson('Two'), findsOneWidget);
+    await waitOnPhone(tester, onLesson('Three'), because: pages.asked);
     expect(pages.asked, contains('POST save_submission 200'));
+
+    // The page works on when nobody sees it, and tells that a mark counts.
+    await tester.tap(find.text('Prev'));
+    await waitOnPhone(tester, onLesson('Two'));
+    await waitOnPhoneUntil(tester, () => showsPage);
+    final grade = pages.holds = Completer();
+    pages.next = Does.mark;
+    await waitOnPhoneUntil(tester, () => pages.isHolding);
+    await tester.tap(find.text('Next'));
+    await waitOnPhone(tester, onLesson('Three'));
+    await tester.pump(const Duration(seconds: 2));
+    grade.complete();
+    pages.holds = null;
+    await waitOnPhoneUntil(tester, () => !pages.isHolding);
+    // Much sooner than when the app gives up on that page.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('Prev'));
+    await waitOnPhone(tester, onLesson('Two'));
+    expect(completedMark, findsOneWidget, reason: '${pages.asked}');
+    await tester.tap(find.text('Next'));
+    await waitOnPhone(tester, onLesson('Three'));
 
     // A window of the page is one of the app.
     await waitOnPhoneUntil(tester, () => showsPage);
@@ -196,6 +218,92 @@ void main() {
       await tester.tap(find.byType(GoBack));
       await tester.pumpAndSettle();
     }
+    await logOutOnPhone(tester);
+  });
+
+  // An iPhone's web view does this by itself.
+  testWidgets('a learner adds files to a lesson', skip: !Platform.isAndroid, (
+    tester,
+  ) async {
+    final (_, pages) = await openCourseWith(tester, [
+      FakeBlock.other('openassessment'),
+    ]);
+    pages.reads = false;
+    final file = File('${Directory.systemTemp.path}/lotus.png');
+    await file.writeAsString('A lotus');
+    addTearDown(file.delete);
+
+    // Only the phone's own picker is a pretend one. It covers the app.
+    const native = MethodChannel('wb_academy/web_pages');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final asked = <Object?>[];
+    var chosen = <String>[];
+    messenger.setMockMethodCallHandler(native, (call) async {
+      if (call.method != 'chooseFiles') {
+        return MethodChannel(
+          native.name,
+          native.codec,
+          messenger.delegate,
+        ).invokeMethod<Object>(call.method, call.arguments);
+      }
+      asked.add(call.arguments);
+      return chosen;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(native, null));
+
+    await tester.tap(find.text('Start Course'));
+    await waitOnPhone(tester, onLesson('One'));
+    await waitOnPhoneUntil(tester, () => showsPage);
+    final page = find.byType(WebViewWidget);
+    Future<String> run(String script) async =>
+        '${await tester.widget<WebViewWidget>(page).platform.params.controller.runJavaScriptReturningResult(script)}';
+
+    /// Presses the button of the page, as a finger does.
+    Future<void> pressButton() async {
+      final asks = asked.length;
+      final place = jsonDecode(
+        await run('''
+(() => {
+  const button = document.querySelector("input[type='file']").getBoundingClientRect();
+  return [button.x + 20, button.y + button.height / 2];
+})()'''),
+      ) as List;
+      await tester.tapAt(
+        tester.getTopLeft(page) +
+            Offset((place[0] as num).toDouble(), (place[1] as num).toDouble()),
+      );
+      await waitOnPhoneUntil(tester, () => asked.length > asks);
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    // The learner changes their mind, and the button still works after that.
+    await pressButton();
+    expect(asked, [
+      {
+        'types': ['.png', '.pdf'],
+        'several': true,
+      },
+    ]);
+    expect(
+      await run("document.querySelector('input[type=file]').files.length"),
+      '0',
+    );
+
+    chosen = [file.uri.toString()];
+    await pressButton();
+    expect(asked, hasLength(2));
+    expect(
+      await run("document.querySelector('input[type=file]').files[0]?.name"),
+      contains('lotus.png'),
+    );
+
+    // It isn't uploaded yet, so it would be lost.
+    await tester.tap(find.byType(GoBack));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Leave'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(GoBack));
+    await tester.pumpAndSettle();
     await logOutOnPhone(tester);
   });
 }

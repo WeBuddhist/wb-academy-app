@@ -170,7 +170,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - These parts have a small surface and hide the most detail:
   - **Server client:** sends every request with the right token, language and app identity, renews the token, and turns failures into a few known kinds: offline, signed out, not allowed, not found, update required, other.
   - **Web session:** gives the lesson view a valid web session and renews it when needed.
-  - **Lesson view:** given a lesson, shows it and reports what the learner completes in it. Nothing else knows how completion is detected. The course counts each completion once, however often the page reports it.
+  - **Lesson view:** given a lesson, shows it and reports what the learner completes in it, and whether their answers are safe, on their way to the server, or would be lost. Nothing else knows how either is detected. The course counts each completion once, however often the page reports it.
   - **Video player:** given a video, plays it from the device or the server, and reports its position and "watched". The player package is hidden behind it.
   - **Downloads:** queues, pauses, resumes and deletes, respects the Wi-Fi setting, and reports the space used.
   - **Unsent work:** keeps completions that couldn't be sent, and sends them when internet returns.
@@ -226,7 +226,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - A web session can also be lost while a lesson is open. The app signs in again without reloading, and the failed request is repeated, so a typed answer isn't lost. The open page keeps its own `csrftoken` cookie: if that changes, the server refuses everything the page sends.
 - Completion is detected from the answers to the requests the page itself makes, following the server's own rules (table below). It is credited to the lesson that made the request, not to whichever lesson is on screen, and only once.
 - What the learner completes shows at once on every page of the course, whatever the server answers meanwhile. The numbers of completed units and assignments are the server's, so they follow when the learner comes back from the lesson. If something is still locked, the app asks at once, because it may open now. A completion that arrives after the learner left the lesson makes the course, the Learn tab and the page with all courses ask again.
-- A lesson's page loads only when the learner opens it. The page counts itself as viewed after a few seconds, even off screen, so loading the next one early would mark it complete unseen. For the same reason, the page sends nothing new once the learner leaves it, except what they wrote. What is on its way to the server then still counts: the page stops when the answer is there, or after 20 seconds.
+- A lesson's page loads only when the learner opens it. The page counts itself as viewed after a few seconds, even off screen, so loading the next one early would mark it complete unseen. For the same reason, the page sends nothing new once the learner leaves it. What is on its way to the server then still counts: the page stops when the answer is there, or after 20 seconds.
 - A Multilingual Text lesson is one lesson. Its translations, which the server lists as children, are not shown as separate lessons.
 - A unit that holds only a library is shown as the lessons inside that library. A problem bank, the newer kind, stays one lesson: the server lists all its questions, also those that the learner didn't get. For the same reason, the server never counts a bank as complete if it keeps some questions back, and so the app doesn't either.
 - Text, Multilingual Text, problems, written assignments, drag and drop, polls, surveys and libraries open in the app. Hardly any course uses another kind, and those open in the browser.
@@ -234,10 +234,12 @@ Learners sign in once after updating, download their videos again, and carry on.
 - A link in a lesson opens in the browser, also one to our own site. Only a link to another place on the same page stays there.
 - A lesson is dark if the app is, not only if the phone is. Open edX's pages have no dark colours, so the app turns theirs around, as the native iPhone app does.
 - Lessons need internet. Without it, the page says so.
-- An answer to a problem, a poll or a survey, marks for another learner, and a file that isn't uploaded yet are lost if the learner leaves before they submit them. So the app asks first: "Leave without submitting?". It doesn't ask about what is on its way to the server.
-- A written assignment saves its text by itself, and the page finishes that after the learner has left. If the server didn't take the text, such as without internet, the app asks about that too.
-- The app can't notice an answer that is given by pressing on a picture, or in a small program of the course's own, so it doesn't ask about those. An iPhone with iOS 16 stops a page as soon as the learner leaves it, so what they wrote in the last few seconds can be lost there.
-- If an answer doesn't reach the server, the app says so, because Open edX's pages say nothing. The answer stays on the page, to submit again.
+- An answer to a problem, a poll or a survey, marks in a written assignment, feedback on such marks, and a file that isn't uploaded yet are lost if the learner leaves before they submit them. So the app asks first: "Leave without submitting?". "Finish" alone leaves nothing, so the question comes after the window that it opens.
+- An answer that is on its way to the server holds the learner up until it has arrived. That is usually too short to notice. After 10 seconds the app asks whether they would rather leave without it.
+- The same goes for the text of a written assignment, which the page saves by itself within a few seconds. If the server didn't take it, such as without internet, the app asks.
+- If an answer doesn't reach the server, the app says so, because Open edX's pages say nothing. The learner stays on the lesson, with the answer still there, to submit it again.
+- The app can't notice an answer that is given by pressing on a picture, or in a small program of the course's own, so it doesn't ask about those.
+- By Apple's description, an iPhone may stop a page that nobody sees. The app asks it not to, which iOS 16 doesn't offer. If a page is stopped, the app only hears of what the learner completed just before they left when it next asks for the course.
 - The server works out a grade before it opens what the grade unlocks. So the app asks once more after 10 seconds, and "Next section" keeps asking until then. A better second answer can open something too, though the lesson counts as completed only once.
 - A learner can add files to a written assignment. An iPhone offers its photos, camera and files, and an Android phone its files.
 - "Prev" and "Next" make room for the keyboard while the learner types.
@@ -352,6 +354,7 @@ A fake can't prove that a real lesson page or video works. Before each test buil
 - signing in;
 - completing one lesson of each kind;
 - downloading a video and playing it in flight mode;
+- choosing a file for a written assignment, because the phone's own picker covers the app and no test can press in it;
 - before launch, installing over the live app.
 
 ### Tested on its own

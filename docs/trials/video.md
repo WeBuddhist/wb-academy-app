@@ -100,7 +100,13 @@ Found on the way, for step 3 of the plan:
 
 ## What step 3 can bring back
 
-From the tag `trials`, in the same way as [the lesson trial's parts](lessons.md#what-step-3-can-bring-back):
+To copy a file or a folder from the tag `trials`, for example:
+
+```bash
+git checkout trials -- lib/trial/youtube_player.dart
+```
+
+These can help:
 
 - `course_player.dart`, `course_video_player.dart`, `small_window.dart` and `youtube_player.dart` in `lib/trial`
 - `SmallWindowPlugin.kt`, its lines in `AppActivity.kt`, and `supportsPictureInPicture` in `AndroidManifest.xml`

@@ -5,8 +5,9 @@
 //   sign in again, and repeats it. The page never sees the failure.
 // - When the learner leaves the page, tells the app once nothing is on its way
 //   to the server any more.
-// - Tells the app when the learner filled in something that isn't submitted
-//   yet, and when something they sent didn't reach the server.
+// - Tells the app whether what the learner filled in is safe, on its way to the
+//   server, or would be lost if they left, and when something they sent didn't
+//   reach the server.
 // - Shows the page dark if the app is, and mends what looks or sounds wrong on a
 //   phone.
 //
@@ -23,60 +24,90 @@
 
   const succeeds = (answer) => JSON.parse(answer).success === true;
 
-  // The server's own rule for each request that can complete a lesson.
-  const COMPLETES = {
-    publish_completion: () => true,
-    'xmodule_handler/problem_check': (answer) =>
-      ['correct', 'incorrect', 'submitted'].includes(JSON.parse(answer).success),
-    // One that is worth no points also has a final grade, but without points. The
-    // server never stores it as complete.
-    render_grade: (answer) =>
-      answer.includes('is--complete') && answer.includes('grade__value__earned'),
-    do_attempt: () => true,
-    drop_item: (answer) => 'finished' in JSON.parse(answer),
-    vote: succeeds,
+  // What the app has to know about the requests of the pages:
+  // - completes: whether the server's answer says that the lesson is complete, by
+  //   the server's own rule.
+  // - sendsAnswer: it is how the learner answers the lesson.
+  // - keeps: whether the server now has what they filled in, though the page goes
+  //   on showing it as new.
+  // - savesText: the same for the text of a written assignment.
+  // - failsSilently: the learner did it, and the page doesn't say if it fails.
+  const REQUESTS = {
+    publish_completion: { completes: () => true },
+
+    'xmodule_handler/problem_check': {
+      completes: (answer) =>
+        ['correct', 'incorrect', 'submitted'].includes(JSON.parse(answer).success),
+      sendsAnswer: true,
+      failsSilently: true,
+    },
+    'xmodule_handler/problem_save': {
+      sendsAnswer: true,
+      keeps: succeeds,
+      failsSilently: true,
+    },
+    'xmodule_handler/problem_reset': { failsSilently: true },
+    'xmodule_handler/problem_show': { failsSilently: true },
+
+    vote: {
+      completes: succeeds,
+      sendsAnswer: true,
+      keeps: succeeds,
+      failsSilently: true,
+    },
+
+    // Drag and drop.
+    drop_item: {
+      completes: (answer) => 'finished' in JSON.parse(answer),
+      sendsAnswer: true,
+      failsSilently: true,
+    },
+    do_attempt: { completes: () => true, sendsAnswer: true, failsSilently: true },
+    reset: { failsSilently: true },
+    show_answer: { failsSilently: true },
+
+    // Written assignments.
+    save_submission: { sendsAnswer: true, savesText: succeeds },
+    submit: {
+      sendsAnswer: true,
+      savesText: (answer) => JSON.parse(answer)[0] === true,
+    },
+    training_assess: {
+      sendsAnswer: true,
+      keeps: (answer) =>
+        succeeds(answer) && Object.keys(JSON.parse(answer).corrections).length === 0,
+    },
+    peer_assess: { sendsAnswer: true, keeps: succeeds },
+    self_assess: { sendsAnswer: true, keeps: succeeds },
+    submit_feedback: { sendsAnswer: true, keeps: succeeds, failsSilently: true },
+    render_grade: {
+      // One that is worth no points also has a final grade, but without points.
+      // The server never stores it as complete.
+      completes: (answer) =>
+        answer.includes('is--complete') && answer.includes('grade__value__earned'),
+    },
   };
-
-  // The requests after which the server has what the learner filled in, though
-  // the page doesn't show it anew.
-  const KEEPS = {
-    'xmodule_handler/problem_save': succeeds,
-    vote: succeeds,
-  };
-
-  // The same for the text of a written assignment, which the page saves by itself.
-  const SAVES_TEXT = {
-    save_submission: succeeds,
-    submit: (answer) => JSON.parse(answer)[0] === true,
-  };
-
-  // The requests that send what the learner filled in.
-  const SENDS_ANSWERS =
-    /^(xmodule_handler\/problem_(check|save)|vote|(peer|self|training)_assess)$/;
-
-  // What the learner does whose failure the page itself says nothing about.
-  const FAILS_SILENTLY =
-    /^(xmodule_handler\/problem_\w+|vote|drop_item|do_attempt|reset|show_answer)$/;
 
   // The parts of a page where the learner fills in something that is gone if they
   // leave before they submit it: problems, polls and surveys, marking what
-  // someone wrote, and choosing a file.
+  // someone wrote, feedback on such marks, and choosing a file.
   const ANSWERS = [
     '.problems-wrapper',
     '.poll-block',
     '.step--student-training',
     '.step--peer-assessment',
     '.step--self-assessment',
+    '.submission__feedback',
     "input[type='file']",
   ].join(', ');
 
   const tellApp = (message) => window.WbLesson.postMessage(JSON.stringify(message));
 
-  /** Whether the answer to `request` fits the rule for its `handler`. */
-  function fits(rules, handler, request) {
-    if (request.status !== 200 || !(handler in rules)) return false;
+  /** Whether the answer to `request` fits `rule`. */
+  function fits(rule, request) {
+    if (request.status !== 200 || !rule) return false;
     try {
-      return rules[handler](request.responseText);
+      return rule(request.responseText);
     } catch (_) {
       return false;
     }
@@ -86,19 +117,8 @@
   let waiting = 0;
   let isLeaving = false;
 
-  // Whether the server didn't take the text of a written assignment. The page
-  // tries again every few seconds.
-  let isTextUnsaved = false;
-
   function tellIfLeft() {
-    // The page sets this while something would be lost. A text is saved within
-    // seconds, but marks for what someone wrote are not.
-    const isSaving =
-      Boolean(window.onbeforeunload) &&
-      document.querySelector('.step--response textarea') !== null;
-    if (isLeaving && waiting === 0 && !isSaving && !isTextUnsaved) {
-      tellApp({ type: 'left' });
-    }
+    if (isLeaving && waiting === 0) tellApp({ type: 'left' });
   }
 
   // Requests held until the app has signed in again, as functions that repeat
@@ -122,9 +142,9 @@
     },
 
     /**
-     * The app calls this when the learner leaves the page. From then on it only
-     * saves what they wrote: a text would count itself as read, though nobody
-     * sees it.
+     * The app calls this when the learner leaves the page. From then on it sends
+     * nothing new: a text would count itself as read, though nobody sees it. It
+     * may still ask for the grade, which can come from the last mark they gave.
      */
     leave() {
       isLeaving = true;
@@ -145,6 +165,7 @@
     }
     const [, block, handler] = REQUEST_OF_A_LESSON.exec(url) ?? [];
     calls.set(this, {
+      rules: REQUESTS[handler] ?? {},
       opened: arguments,
       headers: [],
       block: block && decodeURIComponent(block),
@@ -163,13 +184,13 @@
   XMLHttpRequest.prototype.send = function (body) {
     const call = calls.get(this);
     if (call?.handler) {
-      if (isLeaving && call.handler !== 'save_submission') return;
+      if (isLeaving && call.handler !== 'render_grade') return;
       waiting++;
       call.body = body;
-      if (SENDS_ANSWERS.test(call.handler)) {
+      if (call.rules.sendsAnswer) {
         call.answers = answersIn(call.block);
         sending.add(call);
-        checkUnsent();
+        tellAnswers();
       }
     }
     return send.apply(this, arguments);
@@ -186,26 +207,30 @@
       if (event.type === 'loadend') hold(() => repeat(request, call));
       return;
     }
-    if (event.type === 'load' && fits(COMPLETES, call.handler, request)) {
+    const { completes, keeps, savesText, failsSilently } = call.rules;
+    if (event.type === 'load' && fits(completes, request)) {
       tellApp({ type: 'completed', block: call.block });
     }
     // The page has done its part by now.
     if (event.type === 'loadend') {
       sending.delete(call);
-      if (fits(KEEPS, call.handler, request)) keep(call.answers);
-      if (fits(SAVES_TEXT, call.handler, request)) isTextUnsaved = false;
-      else if (call.handler === 'save_submission') isTextUnsaved = true;
-      if (request.status !== 200 && FAILS_SILENTLY.test(call.handler)) {
+      if (fits(keeps, request)) keep(call.answers);
+      if (savesText) isTextUnsaved = !fits(savesText, request);
+      if (request.status !== 200 && failsSilently) {
         tellApp({ type: 'failed', isOffline: request.status === 0 });
-        // A poll waits for its answer for ever.
-        document
-          .querySelectorAll('.poll-block button.submit')
-          .forEach((button) => (button.disabled = false));
       }
-      checkUnsent();
+      if (request.status !== 200 && call.handler === 'vote') letVoteAgain(call.block);
+      tellAnswers();
       waiting--;
       tellIfLeft();
     }
+  }
+
+  /** The poll called `block` would wait for its answer for ever. */
+  function letVoteAgain(block) {
+    document.querySelectorAll('.poll-block button.submit').forEach((submit) => {
+      if (isIn(block, submit)) submit.disabled = false;
+    });
   }
 
   function repeat(request, call) {
@@ -215,11 +240,22 @@
     send.call(request, call.body);
   }
 
-  // Whether the learner filled in something that the server doesn't have.
-  let hasUnsent = false;
+  /** Whether `part` of the page belongs to the block called `block`. */
+  const isIn = (block, part) =>
+    part.closest('[data-usage-id]')?.dataset.usageId === block;
 
-  // The requests on their way that send answers. What they send isn't lost.
+  // What the app knows about the answers on the page.
+  let told = 'safe';
+
+  // The requests on their way that send answers.
   const sending = new Set();
+
+  // Whether the server didn't take the text of a written assignment. The page
+  // tries again every few seconds.
+  let isTextUnsaved = false;
+
+  /** Whether there is a written assignment that the learner can still write. */
+  const isWriting = () => document.querySelector('.step--response textarea') !== null;
 
   /** Where the learner can fill in something, in the parts for answers. */
   const answerFields = () =>
@@ -253,21 +289,29 @@
   const isOnItsWay = (field) =>
     [...sending].some((call) => call.answers.some((answer) => answer.field === field));
 
-  function checkUnsent() {
-    const isUnsent =
-      isTextUnsaved ||
-      answerFields().some(
-        (field) => isChanged(field) && canSubmit(field) && !isOnItsWay(field),
-      );
-    if (isUnsent === hasUnsent) return;
-    hasUnsent = isUnsent;
-    tellApp({ type: 'unsent', isUnsent });
+  /** What would happen to the learner's answers if they left now. */
+  function answersAre() {
+    const isUnsent = answerFields().some(
+      (field) => isChanged(field) && canSubmit(field) && !isOnItsWay(field),
+    );
+    if (isUnsent || (isTextUnsaved && isWriting())) return 'unsent';
+    // The page warns whoever leaves until it has saved what they wrote, which it
+    // does by itself within seconds.
+    const isSavedSoon = Boolean(window.onbeforeunload) && isWriting();
+    return sending.size > 0 || isSavedSoon ? 'sending' : 'safe';
+  }
+
+  function tellAnswers() {
+    const are = answersAre();
+    if (are === told) return;
+    told = are;
+    tellApp({ type: 'answers', are });
   }
 
   /** What is filled in in `block` now. */
   const answersIn = (block) =>
     answerFields()
-      .filter((field) => field.closest('[data-usage-id]')?.dataset.usageId === block)
+      .filter((field) => isIn(block, field))
       .map((field) => ({
         field,
         checked: field.checked,
@@ -286,8 +330,21 @@
     }
   }
 
-  document.addEventListener('input', checkUnsent);
-  document.addEventListener('change', checkUnsent);
+  document.addEventListener('input', tellAnswers);
+  document.addEventListener('change', tellAnswers);
+
+  // No event says that the page begins or stops to warn whoever leaves. It stops
+  // just before it saves, so this looks again once the page has done both.
+  const warning = Object.getOwnPropertyDescriptor(window, 'onbeforeunload');
+  if (warning?.set && warning.configurable) {
+    Object.defineProperty(window, 'onbeforeunload', {
+      ...warning,
+      set(warn) {
+        warning.set.call(window, warn);
+        queueMicrotask(tellAnswers);
+      },
+    });
+  }
 
   // An iPhone never begins to load a recording that says it shouldn't be loaded
   // early, not even when someone presses play.

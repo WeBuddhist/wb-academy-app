@@ -137,10 +137,9 @@ class Contents {
   /// Whether that is so of the subsection called [id].
   bool isLocked(String id) => subsection(id)?.subsection.isLocked ?? false;
 
-  /// Whether the block called [id] gives points for an answer.
+  /// Whether there are problems that give points in the block called [id].
   bool givesPoints(String id) => places.any(
-    (place) =>
-        place.unit.everything.any((it) => it.id == id && it._givesPoints),
+    (place) => place.unit.everything.any((it) => it.id == id && it.givesPoints),
   );
 
   /// The place of the block called [id], or null if it is no longer there.

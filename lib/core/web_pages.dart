@@ -32,7 +32,7 @@ class WebPages {
   bool get needTextSize => defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Makes a web view in which videos play in their place, and pages can ask for
-  /// files.
+  /// files. A page that the learner left can still send what they did.
   WebViewController newView() {
     final view = WebViewController.fromPlatformCreationParams(
       WebViewPlatform.instance is WebKitWebViewPlatform
@@ -42,9 +42,17 @@ class WebPages {
             )
           : const PlatformWebViewControllerCreationParams(),
     );
-    // An iPhone's lets the learner choose files by itself.
-    if (view.platform case final AndroidWebViewController android) {
-      unawaited(android.setOnShowFileSelector(_chooseFiles));
+    switch (view.platform) {
+      // An iPhone's lets the learner choose files by itself.
+      case final AndroidWebViewController android:
+        unawaited(android.setOnShowFileSelector(_chooseFiles));
+      // Android's runs on by itself when nobody sees it.
+      case final WebKitWebViewController iPhone:
+        unawaited(
+          _native.invokeMethod<void>('keepRunning', {
+            'webView': iPhone.webViewIdentifier,
+          }),
+        );
     }
     return view;
   }

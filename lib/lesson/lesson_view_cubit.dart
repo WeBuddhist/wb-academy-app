@@ -9,6 +9,7 @@ import '../core/problem.dart';
 import '../core/server/server_connection.dart';
 import '../core/server/web_session.dart';
 import '../core/web_pages.dart';
+import 'lesson_events.dart';
 
 class LessonViewState {
   const LessonViewState({
@@ -35,11 +36,9 @@ class LessonViewCubit extends Cubit<LessonViewState> {
   LessonViewCubit(
     this._pages,
     this._session,
-    this._address, {
-    required this._onComplete,
-    required this._onUnsent,
+    this._address,
+    this._events, {
     required this._onLink,
-    required this._onFailure,
     required this._tell,
     required this._ask,
   }) : super(const LessonViewState(busy: true));
@@ -47,27 +46,18 @@ class LessonViewCubit extends Cubit<LessonViewState> {
   /// Says that a page that we stopped ourselves didn't load, on an iPhone.
   static const _stoppedByUs = {102, -999};
 
-  /// How long a page that the learner left may still wait for the server. The
-  /// script in it gives up sooner.
+  /// How long a page that the learner left may still wait for the server. That is
+  /// longer than the script in it waits for a new sign-in.
   static const _patience = Duration(seconds: 20);
 
   final WebPages _pages;
   final WebSession _session;
   final Uri _address;
 
-  /// Called with the id of each block that the learner completes on the page.
-  final void Function(String block) _onComplete;
-
-  /// Called when the learner fills in something that would be lost if they left,
-  /// and with false when nothing is.
-  final void Function(bool isUnsent) _onUnsent;
+  final LessonEvents _events;
 
   /// Called when the learner presses a link to another page.
   final void Function(Uri address) _onLink;
-
-  /// Called when the server didn't take something that the learner sent. It is
-  /// still on the page.
-  final void Function(Problem problem) _onFailure;
 
   /// Shows what the page has to say.
   final Future<void> Function(String message) _tell;
@@ -210,21 +200,23 @@ class LessonViewCubit extends Cubit<LessonViewState> {
     switch (message) {
       // These also come after the learner left.
       case {'type': 'completed', 'block': final String block}:
-        _onComplete(block);
+        _events.onComplete(block);
       case {'type': 'signedOut'}:
         unawaited(_signInAgain());
       case {'type': 'left'}:
         if (!_left.isCompleted) _left.complete();
       case _ when isClosed:
         break;
-      case {'type': 'unsent', 'isUnsent': final bool isUnsent}:
-        _onUnsent(isUnsent);
+      case {'type': 'answers', 'are': final String are}:
+        _events.onAnswers(LearnerAnswers.values.byName(are));
       case {'type': 'failed', 'isOffline': final bool isOffline}:
-        _onFailure(isOffline ? ServerFailure.offline : ServerFailure.other);
+        _events.onFailure(
+          isOffline ? ServerFailure.offline : ServerFailure.other,
+        );
       case {'type': 'page', 'isLesson': true}:
         _hasRenewed = false;
         // It can also be the page once more, with nothing filled in.
-        _onUnsent(false);
+        _events.onAnswers(LearnerAnswers.safe);
         unawaited(_show());
       case {'type': 'page'}:
         unawaited(_try(_signInAgainAndLoad));

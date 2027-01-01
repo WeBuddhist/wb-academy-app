@@ -54,7 +54,7 @@ The finished lesson page of step 3, with a learner account, on the iPhone Air si
 | Poll, survey | Yes, on both | Yes |
 | Written assignment with a file, marked by staff | Yes, on both, with a photo on the iPhone | Yes, once it has its final grade |
 | Written assignment, marked by another learner | Yes. Tried on the iPhone | Yes, once the other learner marked it |
-| Written assignment, marked by the learner | Yes. Tried on Android | Yes, at once |
+| Written assignment, marked by the learner | Yes, on both. The iPhone on 1 January 2027 | Yes, at once, also if the learner leaves right after the last mark |
 | Problem bank that gives two of its three questions | Yes. Answered on Android, only opened on the iPhone | No. The server waits for the third one, which the learner never gets |
 | A subsection that opens at a certain score | Yes, on both | A wrong answer leaves it locked, and a better one opens it within some seconds |
 
@@ -67,4 +67,4 @@ Found there, and mended in the app:
 
 ### On real phones
 
-Not done. Simulators can't answer for real phones. Use a new lesson for each phone: a finished one doesn't report itself again. Still to see: the camera, a sign-in that is lost while a written assignment or drag and drop is open, and the oldest Android phone that the app supports.
+Not done. Simulators can't answer for real phones. Use a new lesson for each phone: a finished one doesn't report itself again. Still to see: the camera, whether an iPhone lets a page that the learner left hear from the server, a sign-in that is lost while a written assignment or drag and drop is open, and the oldest Android phone that the app supports.

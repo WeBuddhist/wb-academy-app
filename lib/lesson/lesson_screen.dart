@@ -10,6 +10,7 @@ import '../core/parts/ask.dart';
 import '../core/parts/buttons.dart';
 import '../core/parts/filled_page.dart';
 import '../core/parts/next_page.dart';
+import '../core/problem.dart';
 import '../core/replace_screen.dart';
 import '../core/theme.dart';
 import '../course/content_groups.dart';
@@ -17,6 +18,7 @@ import '../course/contents.dart';
 import '../course/course_cubit.dart';
 import '../course/subsection_screen.dart';
 import '../l10n/texts.dart';
+import 'lesson_events.dart';
 import 'lesson_place.dart';
 import 'lesson_view.dart';
 
@@ -56,18 +58,30 @@ class _LessonScreenState extends State<LessonScreen> {
   /// Whether they went on from the lesson that they opened.
   bool _hasMoved = false;
 
-  /// Whether the app is finding out if the next subsection is open.
-  bool _isFindingOut = false;
+  /// How long the app waits for an answer that is on its way, before it asks
+  /// whether the learner would rather leave without it.
+  static const _patience = Duration(seconds: 10);
 
-  /// Whether the learner filled in something here that would be lost if they
-  /// left.
-  bool _hasUnsent = false;
+  LearnerAnswers _answers = LearnerAnswers.safe;
+
+  /// Done when an answer that the learner waits for has arrived, or with false
+  /// when it got lost.
+  Completer<bool>? _arrival;
+
+  /// Whether the learner wants to go on, and the app waits for the server first.
+  bool _isWaiting = false;
+
+  @override
+  void dispose() {
+    _endWaiting(hasArrived: false);
+    super.dispose();
+  }
 
   void _show(Lesson lesson) {
     setState(() {
       _blockId = lesson.id;
       _hasMoved = true;
-      _hasUnsent = false;
+      _answers = LearnerAnswers.safe;
     });
     announce(context, _inWords(lesson));
   }
@@ -79,7 +93,8 @@ class _LessonScreenState extends State<LessonScreen> {
 
   /// Asks the learner, if there is something to lose.
   Future<bool> _mayLeave() async {
-    if (!_hasUnsent) return true;
+    if (!await _answersArrive() || !mounted) return false;
+    if (_answers == LearnerAnswers.safe) return true;
     final texts = Texts.of(context);
     return ask(
       context,
@@ -88,6 +103,41 @@ class _LessonScreenState extends State<LessonScreen> {
       yes: texts.coreAlertLeave,
       no: texts.courseCoursewareStay,
     );
+  }
+
+  /// Waits for an answer that is on its way to the server, but not for ever.
+  /// Answers false if the app said that it got lost. It is still on the page then.
+  Future<bool> _answersArrive() async {
+    if (_answers != LearnerAnswers.sending) return true;
+    // The learner asked for this already.
+    if (_arrival != null) return false;
+    final arrival = _arrival = Completer();
+    setState(() => _isWaiting = true);
+    final hasArrived = await arrival.future.timeout(
+      _patience,
+      onTimeout: () => true,
+    );
+    _arrival = null;
+    if (mounted) setState(() => _isWaiting = false);
+    return hasArrived;
+  }
+
+  void _endWaiting({required bool hasArrived}) {
+    if (_arrival case final arrival? when !arrival.isCompleted) {
+      arrival.complete(hasArrived);
+    }
+  }
+
+  void _hearAnswers(LearnerAnswers answers) {
+    if (!mounted || answers == _answers) return;
+    setState(() => _answers = answers);
+    if (answers != LearnerAnswers.sending) _endWaiting(hasArrived: true);
+  }
+
+  void _hearFailure(Problem problem) {
+    if (!mounted) return;
+    _endWaiting(hasArrived: false);
+    unawaited(tell(context, problem.explain(Texts.of(context))));
   }
 
   /// Which lesson it is, for a screen reader.
@@ -121,9 +171,13 @@ class _LessonScreenState extends State<LessonScreen> {
     return place != null && standing.isLessonDone(place.lesson);
   }
 
-  Future<void> _finish(LessonPlace place) async {
+  Future<void> _finish() async {
+    // What they submitted last can complete the subsection.
+    if (!await _answersArrive() || !mounted) return;
     final texts = Texts.of(context);
     final standing = context.read<CourseCubit>().state.answer!;
+    final place = LessonPlace.find(standing.contents, _blockId);
+    if (place == null) return;
     final LessonPlace(:subsection, :nextSubsection) = place;
     final isDone = standing.isSubsectionDone(subsection);
     final answer = await offer(
@@ -143,7 +197,7 @@ class _LessonScreenState extends State<LessonScreen> {
       case _AfterEnd.nextSubsection:
         await _goTo(nextSubsection!.id);
       case _AfterEnd.backToOutline:
-        Navigator.pop(context);
+        await _tryToLeave(() => Navigator.pop(context));
       case null:
     }
   }
@@ -154,26 +208,25 @@ class _LessonScreenState extends State<LessonScreen> {
     final cubit = context.read<CourseCubit>();
     Contents contents() => cubit.state.answer!.contents;
     if (contents().isLocked(id)) {
-      // They were asked about that already.
-      final hadUnsent = _hasUnsent;
-      setState(() => _isFindingOut = true);
+      setState(() => _isWaiting = true);
       await cubit.findOutIfOpen(id);
       if (!mounted) return;
-      setState(() => _isFindingOut = false);
-      // The page is still there, so they can give an answer meanwhile.
-      if (!hadUnsent && !await _mayLeave() || !mounted) return;
+      setState(() => _isWaiting = false);
     }
-    final subsection = contents().subsection(id)?.subsection;
-    if (subsection == null) return;
-    if (subsection.lessons.firstOrNull case final lesson?
-        when !subsection.isLocked) {
-      _show(lesson);
-    } else {
-      replaceScreen(
-        context,
-        SubsectionScreen.route(cubit, id, from: widget.from),
-      );
-    }
+    // The page was still there meanwhile, so they can have given an answer.
+    await _tryToLeave(() {
+      final subsection = contents().subsection(id)?.subsection;
+      if (subsection == null) return;
+      if (subsection.lessons.firstOrNull case final lesson?
+          when !subsection.isLocked) {
+        _show(lesson);
+      } else {
+        replaceScreen(
+          context,
+          SubsectionScreen.route(cubit, id, from: widget.from),
+        );
+      }
+    });
   }
 
   @override
@@ -215,17 +268,16 @@ class _LessonScreenState extends State<LessonScreen> {
           page,
           key: ValueKey(lesson.id),
           browserPage: lesson.browserPage,
-          onComplete: (id) => _complete(cubit, id),
-          onUnsent: (isUnsent) {
-            if (mounted && isUnsent != _hasUnsent) {
-              setState(() => _hasUnsent = isUnsent);
-            }
-          },
+          events: LessonEvents(
+            onComplete: (id) => _complete(cubit, id),
+            onAnswers: _hearAnswers,
+            onFailure: _hearFailure,
+          ),
         ),
         null => _NotShown(lesson),
       },
       bottom: _Buttons(
-        isFindingOut: _isFindingOut,
+        isWaiting: _isWaiting,
         onPrevious: switch (place.previous) {
           final previous? => () => _tryToLeave(() => _show(previous)),
           null => null,
@@ -234,11 +286,11 @@ class _LessonScreenState extends State<LessonScreen> {
           final next? => () => _tryToLeave(() => _show(next)),
           null => null,
         },
-        onFinish: () => _tryToLeave(() => _finish(place)),
+        onFinish: _finish,
       ),
     );
     return PopScope(
-      canPop: !_hasUnsent,
+      canPop: _answers == LearnerAnswers.safe,
       onPopInvokedWithResult: (hasLeft, _) {
         if (!hasLeft) _tryToLeave(() => Navigator.pop(context));
       },
@@ -354,15 +406,15 @@ class _NotShown extends StatelessWidget {
 /// The way to the lesson before and the next.
 class _Buttons extends StatelessWidget {
   const _Buttons({
-    required this.isFindingOut,
+    required this.isWaiting,
     required this.onPrevious,
     required this.onNext,
     required this.onFinish,
   });
 
-  /// Whether the app is finding out what comes next. Nothing can be pressed
-  /// then.
-  final bool isFindingOut;
+  /// Whether the app waits for the server before it goes on. Nothing can be
+  /// pressed then.
+  final bool isWaiting;
 
   /// Null at the beginning of the course.
   final VoidCallback? onPrevious;
@@ -382,14 +434,14 @@ class _Buttons extends StatelessWidget {
           if (onPrevious case final onPrevious?)
             Expanded(
               child: OtherButton(
-                onPressed: isFindingOut ? null : onPrevious,
+                onPressed: isWaiting ? null : onPrevious,
                 child: Text(texts.courseCoursewarePrevious),
               ),
             ),
           Expanded(
             child: MainButton(
               onPressed: onNext ?? onFinish,
-              busy: isFindingOut,
+              busy: isWaiting,
               child: Text(
                 onNext == null
                     ? texts.courseCoursewareFinish

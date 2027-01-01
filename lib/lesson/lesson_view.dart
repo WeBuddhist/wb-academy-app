@@ -11,6 +11,7 @@ import '../core/server/server_client.dart';
 import '../core/server/server_connection.dart';
 import '../core/web_pages.dart';
 import '../l10n/texts.dart';
+import 'lesson_events.dart';
 import 'lesson_view_cubit.dart';
 
 /// Shows a lesson as the web page at [address], which the server makes of it.
@@ -19,8 +20,7 @@ class LessonView extends StatelessWidget {
   const LessonView(
     this.address, {
     required this.browserPage,
-    required this.onComplete,
-    required this.onUnsent,
+    required this.events,
     super.key,
   });
 
@@ -29,13 +29,7 @@ class LessonView extends StatelessWidget {
   /// Where the lesson is on the website, for if it doesn't open here.
   final Uri? browserPage;
 
-  /// Called with the id of each block that the learner completes here. It can
-  /// still come shortly after they left.
-  final void Function(String block) onComplete;
-
-  /// Called when the learner fills in something that would be lost if they left,
-  /// and with false when nothing is.
-  final void Function(bool isUnsent) onUnsent;
+  final LessonEvents events;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -43,13 +37,9 @@ class LessonView extends StatelessWidget {
       context.read<WebPages>(),
       context.read<ServerClient>().webSession,
       address,
-      onComplete: onComplete,
-      onUnsent: onUnsent,
+      events,
       onLink: (address) {
         if (context.mounted) openPage(context, address);
-      },
-      onFailure: (problem) {
-        if (context.mounted) tell(context, problem.explain(Texts.of(context)));
       },
       tell: (message) async {
         if (context.mounted) await tell(context, message);
