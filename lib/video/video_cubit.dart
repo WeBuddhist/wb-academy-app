@@ -78,6 +78,12 @@ class VideoCubit extends Cubit<Playback> {
 
   bool _isReady = false;
 
+  /// Whether YouTube's player is there. Until then it does nothing.
+  bool _hasPlayer = false;
+
+  /// Where the learner wants to go once it is. Null if they haven't said so.
+  Duration? _wanted;
+
   /// Whether the learner is in another app.
   bool _isAway = false;
 
@@ -89,6 +95,7 @@ class VideoCubit extends Cubit<Playback> {
 
   /// Opens the video, or tries again. It starts by itself if it [plays].
   Future<void> open({bool plays = true}) async {
+    _hasPlayer = false;
     _stay(Doing.opening);
     _wait();
     try {
@@ -106,8 +113,13 @@ class VideoCubit extends Cubit<Playback> {
   void pause() => _run('pause()');
 
   /// Goes to [position], and plays from there.
-  void seek(Duration position) =>
+  void seek(Duration position) {
+    if (_hasPlayer) {
       _run('seek(${position.inMilliseconds / 1000})');
+    } else {
+      _wanted = position;
+    }
+  }
 
   void _wait() {
     _waiting?.cancel();
@@ -178,7 +190,10 @@ class VideoCubit extends Cubit<Playback> {
     switch (message) {
       case {'type': 'ready'}:
         _waiting?.cancel();
+        _hasPlayer = true;
         _stay(Doing.paused);
+        if (_wanted case final wanted?) seek(wanted);
+        _wanted = null;
         if (_isAway) pause();
       case {
         'type': 'playback',

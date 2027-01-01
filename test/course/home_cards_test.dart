@@ -64,6 +64,23 @@ void main() {
       },
     );
 
+    testWidgets('doesn’t lead into an exam with a time limit', (tester) async {
+      contents.sections = [
+        FakeBlock.section('Week 1', [
+          FakeBlock.subsection('Exam', kind: 'Exam', isTimed: true, [
+            FakeBlock.unit('Questions', [FakeBlock.video('Case study')]),
+          ]),
+          FakeBlock.subsection('Later', [
+            FakeBlock.unit('More', [FakeBlock.video('Reading aloud')]),
+          ]),
+        ]),
+      ];
+      await openCourse(tester);
+      await nextCard(tester);
+      expect(onScreen('0/2 Completed'), findsOneWidget);
+      expect(row('Reading aloud'), findsOneWidget);
+    });
+
     testWidgets('says when there are none', (tester) async {
       contents.sections = [
         homework([(name: 'Homework 1', days: null, done: false)]),

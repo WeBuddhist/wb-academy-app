@@ -107,16 +107,16 @@ class Contents {
         if (part.isVideo) Video(part, place.at(part.id)),
   ];
 
-  /// Those that the learner can open.
+  /// Those that the app can show.
   late final List<Video> openVideos = [
     for (final video in videos)
-      if (!video.place.subsection.isLocked) video,
+      if (video.isOpen) video,
   ];
 
   /// Null if there are no videos.
   Progress? get videosDone => Progress.of(videos, (it) => it.isComplete);
 
-  /// The first video that the learner can open and hasn't watched.
+  /// The first video that the app can show and the learner hasn't watched.
   Video? get nextVideo =>
       openVideos.where((video) => !video.isComplete).firstOrNull;
 
@@ -236,6 +236,7 @@ class Subsection {
   /// The whole subsection as one block, if it is an exam that must be done
   /// within some minutes. Null if it isn't.
   final Block? _timedExam;
+  bool get _isTimedExam => _timedExam != null;
 
   /// The lessons in its units, in order. The app shows nothing of an exam with
   /// a time limit, so that counts as one.
@@ -447,8 +448,15 @@ class Video {
   String get name => _block.name;
   bool get isComplete => _block.isComplete;
 
+  /// Whether the app can show it. It shows nothing of an exam with a time limit.
+  bool get isOpen =>
+      !place.subsection.isLocked && !place.subsection._isTimedExam;
+
   /// Null if it isn't one that the app can play.
   YouTubeVideo? get onYouTube => _block.onYouTube;
+
+  /// Which video the learner's place is in. Null if the app can't play it.
+  VideoKey? get key => onYouTube?.keyIn(id);
 
   /// Where it is on the website, for the phone's browser.
   Uri? get browserPage => _block.browserPage;

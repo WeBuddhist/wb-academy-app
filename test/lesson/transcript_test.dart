@@ -18,6 +18,7 @@ import 'lesson_steps.dart';
 void main() {
   const title = 'Subtitles';
 
+  late FakeLms lms;
   late FakeContents contents;
   FakeVideo video() => FakeWebView.current.video!;
 
@@ -25,16 +26,20 @@ void main() {
     useNewPhone();
     final accounts = FakeAccounts();
     contents = accounts.contents;
-    (await FakeLms.start()).answer = accounts.answer;
+    lms = await FakeLms.start();
+    lms.answer = accounts.answer;
   });
 
   /// Opens the first of two lessons, each a video with such transcripts. The
-  /// phone's [language] changes just before.
+  /// phone's [language] changes just before. The player is there at once if it
+  /// [arrives].
   Future<void> openVideo(
     WidgetTester tester,
     Map<String, String?> transcripts, {
     Map<String, String?> ofNext = const {},
     Locale? language,
+    bool arrives = true,
+    bool isOnline = true,
   }) async {
     contents
       ..sections = [
@@ -56,8 +61,13 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       await tester.pumpAndSettle();
     }
+    lms.online = isOnline;
     await tester.tap(find.byType(GoOnButton));
     await letRequestsFinish(tester);
+    if (!arrives) {
+      // The page slides in, and a sign turns on it.
+      return tester.pump(const Duration(seconds: 1));
+    }
     video().arrive();
     await tester.pumpAndSettle();
   }
@@ -97,6 +107,42 @@ void main() {
     await openVideo(tester, {'en': english});
     await tester.tap(find.text('Rest.'));
     expect(video().did, ['seek(12.25)']);
+  }, variant: bothPhones);
+
+  testWidgets('leads there as soon as the player is there', (tester) async {
+    await openVideo(tester, {'en': english}, arrives: false);
+    await tester.tap(find.text('Breathe in.'));
+    await tester.tap(find.text('Rest.'));
+    // The player can't go anywhere yet.
+    expect(video().did, isEmpty);
+    video().arrive();
+    await tester.pumpAndSettle();
+    expect(video().did, ['seek(12.25)']);
+
+    // Only once. This is another player, such as after "Try Again".
+    video().fail('other');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Try Again'));
+    await letRequestsFinish(tester);
+    video().arrive();
+    await tester.pumpAndSettle();
+    expect(video().did, isEmpty);
+  }, variant: bothPhones);
+
+  testWidgets('comes too when the learner tries again', (tester) async {
+    await openVideo(tester, {'en': english}, arrives: false, isOnline: false);
+    video().fail('offline');
+    await tester.pumpAndSettle();
+    expect(find.text(title), findsNothing);
+
+    lms.online = true;
+    await tester.tap(find.text('Try Again'));
+    await letRequestsFinish(tester);
+    video().arrive();
+    await tester.pumpAndSettle();
+    expect(find.text(title), findsOneWidget);
+    await playAt(tester, 6);
+    expect(spoken(tester), 'Breathe in.');
   }, variant: bothPhones);
 
   testWidgets('can have what real files have in them', (tester) async {

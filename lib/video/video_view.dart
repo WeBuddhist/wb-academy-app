@@ -41,6 +41,7 @@ class VideoView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final course = context.read<CourseCubit>();
+    final key = video.keyIn(lessonId);
     return MultiBlocProvider(
       providers: [
         BlocProvider(
@@ -50,9 +51,8 @@ class VideoView extends StatelessWidget {
             appId: context.read<AppSettings>().appId,
             language: context.read<PreferencesCubit>().state.language.code,
             start:
-                course.state.answer?.videoPlaces[lessonId]?.start ??
-                Duration.zero,
-            onStop: (place) => course.keepVideoPlace(lessonId, place),
+                course.state.answer?.videoPlaces[key]?.start ?? Duration.zero,
+            onStop: (place) => course.keepVideoPlace(key, place),
             onLink: (address) {
               if (context.mounted) openPage(context, address);
             },
@@ -152,7 +152,15 @@ class _Player extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  ProblemCard(problem, busy: false, onTryAgain: cubit.open),
+                  ProblemCard(
+                    problem,
+                    busy: false,
+                    onTryAgain: () {
+                      cubit.open();
+                      // Without internet, it didn't come either.
+                      context.read<TranscriptCubit>().open();
+                    },
+                  ),
                   // What its owner allows only on YouTube, the website can't
                   // play either.
                   if (problem == VideoProblem.notAllowed

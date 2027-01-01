@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:wb_academy/core/go_on_button.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
@@ -183,26 +184,39 @@ void main() {
       expect(video().start, 42.5);
     });
 
-    testWidgets('also in an app from before it could do so', (tester) async {
-      // The first version of its database.
-      final folder = Directory('${files.path}/support')..createSync();
-      sqlite3.open('${folder.path}/wb_academy.sqlite')
-        ..execute(
-          'CREATE TABLE "kept_answers" ("address" TEXT NOT NULL, "answer" TEXT '
-          'NOT NULL, PRIMARY KEY ("address"));',
-        )
-        ..userVersion = 1
-        ..close();
-      await openTalk(tester);
-      video().play(42.5);
-      await press(tester, 'Next');
-      await tapAndWait(tester, find.byType(GoBack));
-      await tapAndWait(tester, find.byType(GoBack));
-      await pressCard(tester);
-      await letRequestsFinish(tester);
-      await press(tester, 'Start Course');
-      expect(video().start, 42.5);
-    });
+    for (final (version, tables) in [
+      // Before the app knew any places.
+      (1, [_answers]),
+      // Without what video was in the lesson.
+      (
+        2,
+        [
+          _answers,
+          'CREATE TABLE "kept_video_places" ("video" TEXT NOT NULL, "position" '
+              'INTEGER NOT NULL, "duration" INTEGER NOT NULL, PRIMARY KEY '
+              '("video"));',
+          "INSERT INTO kept_video_places VALUES ('a lesson', 5000, 90000);",
+        ],
+      ),
+    ]) {
+      testWidgets('also in an app with database $version', (tester) async {
+        final folder = Directory('${files.path}/support')..createSync();
+        final database = sqlite3.open('${folder.path}/wb_academy.sqlite');
+        tables.forEach(database.execute);
+        database
+          ..userVersion = version
+          ..close();
+        await openTalk(tester);
+        video().play(42.5);
+        await press(tester, 'Next');
+        await tapAndWait(tester, find.byType(GoBack));
+        await tapAndWait(tester, find.byType(GoBack));
+        await pressCard(tester);
+        await letRequestsFinish(tester);
+        await press(tester, 'Start Course');
+        expect(video().start, 42.5);
+      });
+    }
 
     testWidgets('but from the start after its end', (tester) async {
       await openTalk(tester);
@@ -211,6 +225,37 @@ void main() {
       await press(tester, 'Next');
       await press(tester, 'Prev');
       expect(video().start, 0);
+    });
+
+    testWidgets('but not in another video that staff put there', (
+      tester,
+    ) async {
+      await openTalk(tester);
+      video().play(600, length: 900);
+      await press(tester, 'Next');
+      await tapAndWait(tester, find.byType(GoBack));
+      await tapAndWait(tester, find.byType(GoBack));
+
+      talk.youTube = 'shorter-one';
+      await pressCard(tester);
+      await letRequestsFinish(tester);
+      await press(tester, 'Start Course');
+      expect(video().id, 'shorter-one');
+      expect(video().start, 0);
+      video().arrive();
+      await tester.pumpAndSettle();
+
+      // Nor does its picture say that they watched some of it.
+      await tapAndWait(tester, find.byType(GoBack));
+      await choose(tester, 'Content');
+      await choose(tester, 'Videos');
+      expect(
+        find.descendant(
+          of: listed('The talk'),
+          matching: find.byType(LinearProgressIndicator),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('but not where someone else did', (tester) async {
@@ -235,3 +280,8 @@ void main() {
     });
   });
 }
+
+/// The table that each version of the app's database has.
+const _answers =
+    'CREATE TABLE "kept_answers" ("address" TEXT NOT NULL, "answer" TEXT NOT '
+    'NULL, PRIMARY KEY ("address"));';

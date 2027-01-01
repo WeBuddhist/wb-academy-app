@@ -58,7 +58,7 @@ class VideosList extends StatelessWidget {
     final texts = Texts.of(context);
     final done = Progress.of(videos, (it) => it.isComplete);
     if (done == null) return null;
-    VideoPlace? placeIn(Video video) => standing.videoPlaces[video.id];
+    VideoPlace? placeIn(Video video) => standing.videoPlaces[video.key];
     return (
       id: section.id,
       isDone: done.isAll,

@@ -159,7 +159,7 @@ class _Pictures extends StatefulWidget {
   });
 
   final List<Video> videos;
-  final Map<String, VideoPlace> places;
+  final Map<VideoKey, VideoPlace> places;
 
   /// Which one the learner sees now.
   final int shown;
@@ -215,7 +215,7 @@ class _PicturesState extends State<_Pictures> {
           width: _width,
           child: _Picture(
             video,
-            place: widget.places[video.id],
+            place: widget.places[video.key],
             isShown: index == widget.shown,
             onTap: () => widget.onShow(video),
           ),

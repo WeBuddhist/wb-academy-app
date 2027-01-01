@@ -18,13 +18,16 @@ class KeptAnswers extends Table {
 /// How far the learner is in each video that they began, in milliseconds. Only the
 /// phone knows it.
 class KeptVideoPlaces extends Table {
-  /// The server's name for it.
+  /// The server's name for the lesson that it is in.
+  TextColumn get lesson => text()();
+
+  /// Its own name, on YouTube.
   TextColumn get video => text()();
   IntColumn get position => integer()();
   IntColumn get duration => integer()();
 
   @override
-  Set<Column> get primaryKey => {video};
+  Set<Column> get primaryKey => {lesson, video};
 }
 
 /// The app's one database. After changing a table, run `make database`.
@@ -33,12 +36,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(LazyDatabase(_open));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
-      if (from < 2) await migrator.createTable(keptVideoPlaces);
+      // Only testers had the second version. It didn't say which video was in
+      // the lesson, so nobody knows what its places are about.
+      if (from == 2) await migrator.deleteTable('kept_video_places');
+      if (from < 3) await migrator.createTable(keptVideoPlaces);
     },
   );
 

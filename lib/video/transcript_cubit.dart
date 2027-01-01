@@ -25,11 +25,13 @@ class TranscriptCubit extends Cubit<TranscriptState> {
   final Map<String, Uri> _addresses;
 
   /// Gets all of them, because the server promises some that it doesn't have.
-  /// Shows the first as soon as it can't be another one.
+  /// Shows the first as soon as it can't be another one. Again, it gets those that
+  /// didn't come before.
   Future<void> open() async {
     final asked = {
       for (final MapEntry(key: language, value: address) in _addresses.entries)
-        language: _transcripts.at(address),
+        if (!state.all.containsKey(language))
+          language: _transcripts.at(address),
     };
     for (final MapEntry(key: language, value: asked) in asked.entries) {
       final lines = await asked;

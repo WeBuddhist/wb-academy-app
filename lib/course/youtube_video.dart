@@ -1,3 +1,5 @@
+import '../core/video_place.dart';
+
 /// A video that is on YouTube.
 class YouTubeVideo {
   const YouTubeVideo(this.id, {required this.transcripts});
@@ -36,6 +38,10 @@ class YouTubeVideo {
   /// Where its transcript in each language is, such as `zh-HK`. The server also
   /// promises some that it doesn't have.
   final Map<String, Uri> transcripts;
+
+  /// Which video the learner's place is in, if it is in the lesson called
+  /// [lesson].
+  VideoKey keyIn(String lesson) => (lesson: lesson, video: id);
 
   /// Its small picture, which YouTube has for each video. It is 320 wide.
   Uri get picture => Uri.https('i.ytimg.com', '/vi/$id/mqdefault.jpg');

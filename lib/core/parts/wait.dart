@@ -49,7 +49,8 @@ class OutlineBlock extends StatelessWidget {
   );
 }
 
-/// Turns in a button while the app is busy, in place of its text or icon.
+/// Turns while the app is busy: in a button, in place of its text or icon, or
+/// where a video will be.
 class Wait extends StatelessWidget {
   const Wait({this.size = 20, this.color, super.key});
 

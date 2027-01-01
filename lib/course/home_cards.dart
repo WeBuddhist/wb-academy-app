@@ -97,12 +97,12 @@ class VideosCard extends StatelessWidget {
         if (contents.nextVideo case final next?) ...[
           _Label(texts.courseCourseCarouselNextVideo),
           _NextRow(
-            picture: VideoPicture(next, place: standing.videoPlaces[next.id]),
+            picture: VideoPicture(next, place: standing.videoPlaces[next.key]),
             name: next.name,
             note: next.place.subsection.name,
             meaning: howFarInWords(
               texts,
-              next.percentWatched(standing.videoPlaces[next.id]),
+              next.percentWatched(standing.videoPlaces[next.key]),
             ),
             onTap: () => onOpen(next),
           ),

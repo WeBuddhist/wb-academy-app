@@ -45,6 +45,7 @@ function openPage({ start = 0, plays = true, arrives = true } = {}) {
     pauseVideo = () => did.push('pause');
     playVideo = () => did.push('play');
     seekTo = (seconds, alsoUnloaded) => did.push(['seek', seconds, alsoUnloaded]);
+    loadVideoById = (id, start) => did.push(['load', id, start]);
   }
 
   const page = {
@@ -239,6 +240,21 @@ test('goes where the app says, and plays from there', () => {
   app.seek(12.5);
   app.pause();
   assert.deepEqual(did, [['seek', 12.5, true], 'play', 'pause']);
+});
+
+test('goes back to the video from another one that YouTube suggested', () => {
+  const { app, did, become, heard, youTube } = openPage();
+  become(ENDED, { at: 90, length: 90 });
+  youTube.id = 'another-one';
+  become(PLAYING, { at: 5, length: 300 });
+  heard();
+  app.seek(12.5);
+  // That also plays it.
+  assert.deepEqual(did, [['load', WANTED, 12.5]]);
+
+  youTube.id = WANTED;
+  become(PLAYING, { at: 12.5, length: 90 });
+  assert.deepEqual(heard(), [playback('playing', 12.5, 90)]);
 });
 
 test('goes on after Android hid the page on the way to full screen', () => {

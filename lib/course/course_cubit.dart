@@ -31,7 +31,7 @@ class CourseCubit extends AnswerCubit<CourseStanding> {
   final _completed = <String>{};
 
   /// The same for how far they are in the videos that they began.
-  final _videoPlaces = <String, VideoPlace>{};
+  final _videoPlaces = <VideoKey, VideoPlace>{};
 
   late final _watched = WatchedVideos(_repository.complete, complete);
 
@@ -119,13 +119,13 @@ class CourseCubit extends AnswerCubit<CourseStanding> {
     if (!(state.answer?.contents.isCompleted(id) ?? false)) _watched.add(id);
   }
 
-  /// The learner stopped at [place] in the video called [id].
-  void keepVideoPlace(String id, VideoPlace place) {
-    _videoPlaces[id] = place;
-    unawaited(_repository.keepPlace(id, place));
+  /// The learner stopped at [place] in the video with this [key].
+  void keepVideoPlace(VideoKey key, VideoPlace place) {
+    _videoPlaces[key] = place;
+    unawaited(_repository.keepPlace(key, place));
     if (isClosed) return;
     if (state.answer case final standing?) {
-      _show(standing.withVideoPlaces({id: place}));
+      _show(standing.withVideoPlaces({key: place}));
     }
   }
 

@@ -65,15 +65,14 @@ class VideoPlaces {
   final LearnerStore _store;
   final Object _stay;
 
-  /// By the server's name for the video.
-  Future<Map<String, VideoPlace>> read() async {
+  Future<Map<VideoKey, VideoPlace>> read() async {
     final database = _store._database;
     final kept = await LearnerStore._ifItWorks(
       database.select(database.keptVideoPlaces).get,
     );
     return {
       for (final it in kept ?? const <KeptVideoPlace>[])
-        it.video: VideoPlace(
+        (lesson: it.lesson, video: it.video): VideoPlace(
           Duration(milliseconds: it.position),
           Duration(milliseconds: it.duration),
         ),
@@ -82,7 +81,7 @@ class VideoPlaces {
 
   /// Does nothing once the learner has logged out. A video can still be playing
   /// then, and nothing of theirs may stay.
-  Future<void> write(String video, VideoPlace place) async {
+  Future<void> write(VideoKey key, VideoPlace place) async {
     if (!identical(_stay, _store._stay)) return;
     final database = _store._database;
     await LearnerStore._ifItWorks(
@@ -90,7 +89,8 @@ class VideoPlaces {
           .into(database.keptVideoPlaces)
           .insertOnConflictUpdate(
             KeptVideoPlace(
-              video: video,
+              lesson: key.lesson,
+              video: key.video,
               position: place.position.inMilliseconds,
               duration: place.duration.inMilliseconds,
             ),

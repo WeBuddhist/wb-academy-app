@@ -99,8 +99,8 @@ class CourseRepository {
   );
 
   /// Remembers how far the learner is in the video called [id].
-  Future<void> keepPlace(String id, VideoPlace place) =>
-      _videoPlaces.write(id, place);
+  Future<void> keepPlace(VideoKey key, VideoPlace place) =>
+      _videoPlaces.write(key, place);
 
   Future<Results?> _keptResults() async =>
       Results.fromJson(await _server.kept(_resultsPath));

@@ -27,7 +27,7 @@ class CourseStanding {
       };
 
   /// The same, once the learner is at these [places] in videos.
-  CourseStanding withVideoPlaces(Map<String, VideoPlace> places) =>
+  CourseStanding withVideoPlaces(Map<VideoKey, VideoPlace> places) =>
       CourseStanding(
         contents: contents,
         lastDone: lastDone,
@@ -43,8 +43,8 @@ class CourseStanding {
   /// Null if the app doesn't know them yet.
   final Results? results;
 
-  /// How far the learner is in the videos that they began, by the id of each.
-  final Map<String, VideoPlace> videoPlaces;
+  /// How far the learner is in the videos that they began.
+  final Map<VideoKey, VideoPlace> videoPlaces;
 
   /// Whether the learner completed anything. Until then, not even a unit with
   /// nothing to complete counts, as on the website.

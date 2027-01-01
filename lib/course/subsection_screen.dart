@@ -36,14 +36,14 @@ Future<void> openPlace(
   );
 }
 
-/// Opens [video] among the other videos of the course or, if it is locked, the page
-/// that says why. [from] is the name of the page before.
+/// Opens [video] among the other videos of the course or, if the app can't show it,
+/// the page that says why. [from] is the name of the page before.
 Future<void> openVideo(
   BuildContext context,
   Video video, {
   required String from,
 }) {
-  if (video.place.subsection.isLocked) {
+  if (!video.isOpen) {
     return openPlace(context, video.place, from: from);
   }
   final course = context.read<CourseCubit>();

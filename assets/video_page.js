@@ -32,10 +32,14 @@ const wbVideo = (() => {
   // as during an advertisement, its numbers can be about something else.
   let hasBegun = false;
 
+  // Afterwards YouTube can play another one here, if the learner chooses it.
+  const isAnother = () => {
+    const { video_id: id } = player?.getVideoData?.() ?? {};
+    return id && id !== wanted.id;
+  };
+
   const report = () => {
-    // Afterwards YouTube can play another one here, if the learner chooses it.
-    const { video_id: id } = player.getVideoData?.() ?? {};
-    if (id && id !== wanted.id) return;
+    if (isAnother()) return;
     const at = player.getCurrentTime() || 0;
     hasBegun ||= at >= Math.floor(wanted.start);
     say({
@@ -97,6 +101,8 @@ const wbVideo = (() => {
     },
     seek(seconds) {
       hasBegun = true;
+      // This plays it too.
+      if (isAnother()) return player.loadVideoById(wanted.id, seconds);
       player?.seekTo?.(seconds, true);
       player?.playVideo?.();
     },

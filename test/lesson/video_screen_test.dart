@@ -174,6 +174,31 @@ void main() {
     expect(tester.getSize(find.byType(WebViewWidget)).height, greaterThan(200));
   }, variant: bothPhones);
 
+  testWidgets('leaves one in an exam with a time limit to the browser', (
+    tester,
+  ) async {
+    final browser = FakeBrowser.install();
+    final exam = FakeBlock.subsection('Exam', kind: 'Exam', isTimed: true, [
+      FakeBlock.unit('Questions', [
+        FakeBlock.video('Case study', youTube: 'case-study1'),
+      ]),
+    ]);
+    contents.sections.last.parts.insert(0, exam);
+    await openContent(tester, 'Videos');
+    await goToVideo(tester, listed('Case study'));
+    expect(FakeWebView.current.video, isNull);
+    await press(tester, 'Open in browser');
+    expect(browser.opened.single, endsWith('/jump_to/${contents.idOf(exam)}'));
+    await tapAndWait(tester, find.byType(GoBack));
+
+    // The other videos don't lead there either.
+    await goToVideo(tester, listed('Bodhicitta'));
+    expect(small('Patience'), findsOneWidget);
+    expect(small('Case study'), findsNothing);
+    await goToVideo(tester, find.text('Next'));
+    expect(video().id, 'patience-03');
+  }, variant: bothPhones);
+
   testWidgets('opens one of our own in the browser', (tester) async {
     final browser = FakeBrowser.install();
     contents.sections.last.parts.first.parts.first.parts

@@ -221,6 +221,15 @@ class $KeptVideoPlacesTable extends KeptVideoPlaces
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $KeptVideoPlacesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _lessonMeta = const VerificationMeta('lesson');
+  @override
+  late final GeneratedColumn<String> lesson = GeneratedColumn<String>(
+    'lesson',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _videoMeta = const VerificationMeta('video');
   @override
   late final GeneratedColumn<String> video = GeneratedColumn<String>(
@@ -253,7 +262,7 @@ class $KeptVideoPlacesTable extends KeptVideoPlaces
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [video, position, duration];
+  List<GeneratedColumn> get $columns => [lesson, video, position, duration];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -266,6 +275,14 @@ class $KeptVideoPlacesTable extends KeptVideoPlaces
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('lesson')) {
+      context.handle(
+        _lessonMeta,
+        lesson.isAcceptableOrUnknown(data['lesson']!, _lessonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lessonMeta);
+    }
     if (data.containsKey('video')) {
       context.handle(
         _videoMeta,
@@ -294,11 +311,15 @@ class $KeptVideoPlacesTable extends KeptVideoPlaces
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {video};
+  Set<GeneratedColumn> get $primaryKey => {lesson, video};
   @override
   KeptVideoPlace map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return KeptVideoPlace(
+      lesson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lesson'],
+      )!,
       video: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}video'],
@@ -321,11 +342,15 @@ class $KeptVideoPlacesTable extends KeptVideoPlaces
 }
 
 class KeptVideoPlace extends DataClass implements Insertable<KeptVideoPlace> {
-  /// The server's name for it.
+  /// The server's name for the lesson that it is in.
+  final String lesson;
+
+  /// Its own name, on YouTube.
   final String video;
   final int position;
   final int duration;
   const KeptVideoPlace({
+    required this.lesson,
     required this.video,
     required this.position,
     required this.duration,
@@ -333,6 +358,7 @@ class KeptVideoPlace extends DataClass implements Insertable<KeptVideoPlace> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['lesson'] = Variable<String>(lesson);
     map['video'] = Variable<String>(video);
     map['position'] = Variable<int>(position);
     map['duration'] = Variable<int>(duration);
@@ -341,6 +367,7 @@ class KeptVideoPlace extends DataClass implements Insertable<KeptVideoPlace> {
 
   KeptVideoPlacesCompanion toCompanion(bool nullToAbsent) {
     return KeptVideoPlacesCompanion(
+      lesson: Value(lesson),
       video: Value(video),
       position: Value(position),
       duration: Value(duration),
@@ -353,6 +380,7 @@ class KeptVideoPlace extends DataClass implements Insertable<KeptVideoPlace> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return KeptVideoPlace(
+      lesson: serializer.fromJson<String>(json['lesson']),
       video: serializer.fromJson<String>(json['video']),
       position: serializer.fromJson<int>(json['position']),
       duration: serializer.fromJson<int>(json['duration']),
@@ -362,20 +390,27 @@ class KeptVideoPlace extends DataClass implements Insertable<KeptVideoPlace> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'lesson': serializer.toJson<String>(lesson),
       'video': serializer.toJson<String>(video),
       'position': serializer.toJson<int>(position),
       'duration': serializer.toJson<int>(duration),
     };
   }
 
-  KeptVideoPlace copyWith({String? video, int? position, int? duration}) =>
-      KeptVideoPlace(
-        video: video ?? this.video,
-        position: position ?? this.position,
-        duration: duration ?? this.duration,
-      );
+  KeptVideoPlace copyWith({
+    String? lesson,
+    String? video,
+    int? position,
+    int? duration,
+  }) => KeptVideoPlace(
+    lesson: lesson ?? this.lesson,
+    video: video ?? this.video,
+    position: position ?? this.position,
+    duration: duration ?? this.duration,
+  );
   KeptVideoPlace copyWithCompanion(KeptVideoPlacesCompanion data) {
     return KeptVideoPlace(
+      lesson: data.lesson.present ? data.lesson.value : this.lesson,
       video: data.video.present ? data.video.value : this.video,
       position: data.position.present ? data.position.value : this.position,
       duration: data.duration.present ? data.duration.value : this.duration,
@@ -385,6 +420,7 @@ class KeptVideoPlace extends DataClass implements Insertable<KeptVideoPlace> {
   @override
   String toString() {
     return (StringBuffer('KeptVideoPlace(')
+          ..write('lesson: $lesson, ')
           ..write('video: $video, ')
           ..write('position: $position, ')
           ..write('duration: $duration')
@@ -393,42 +429,49 @@ class KeptVideoPlace extends DataClass implements Insertable<KeptVideoPlace> {
   }
 
   @override
-  int get hashCode => Object.hash(video, position, duration);
+  int get hashCode => Object.hash(lesson, video, position, duration);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is KeptVideoPlace &&
+          other.lesson == this.lesson &&
           other.video == this.video &&
           other.position == this.position &&
           other.duration == this.duration);
 }
 
 class KeptVideoPlacesCompanion extends UpdateCompanion<KeptVideoPlace> {
+  final Value<String> lesson;
   final Value<String> video;
   final Value<int> position;
   final Value<int> duration;
   final Value<int> rowid;
   const KeptVideoPlacesCompanion({
+    this.lesson = const Value.absent(),
     this.video = const Value.absent(),
     this.position = const Value.absent(),
     this.duration = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   KeptVideoPlacesCompanion.insert({
+    required String lesson,
     required String video,
     required int position,
     required int duration,
     this.rowid = const Value.absent(),
-  }) : video = Value(video),
+  }) : lesson = Value(lesson),
+       video = Value(video),
        position = Value(position),
        duration = Value(duration);
   static Insertable<KeptVideoPlace> custom({
+    Expression<String>? lesson,
     Expression<String>? video,
     Expression<int>? position,
     Expression<int>? duration,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (lesson != null) 'lesson': lesson,
       if (video != null) 'video': video,
       if (position != null) 'position': position,
       if (duration != null) 'duration': duration,
@@ -437,12 +480,14 @@ class KeptVideoPlacesCompanion extends UpdateCompanion<KeptVideoPlace> {
   }
 
   KeptVideoPlacesCompanion copyWith({
+    Value<String>? lesson,
     Value<String>? video,
     Value<int>? position,
     Value<int>? duration,
     Value<int>? rowid,
   }) {
     return KeptVideoPlacesCompanion(
+      lesson: lesson ?? this.lesson,
       video: video ?? this.video,
       position: position ?? this.position,
       duration: duration ?? this.duration,
@@ -453,6 +498,9 @@ class KeptVideoPlacesCompanion extends UpdateCompanion<KeptVideoPlace> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (lesson.present) {
+      map['lesson'] = Variable<String>(lesson.value);
+    }
     if (video.present) {
       map['video'] = Variable<String>(video.value);
     }
@@ -471,6 +519,7 @@ class KeptVideoPlacesCompanion extends UpdateCompanion<KeptVideoPlace> {
   @override
   String toString() {
     return (StringBuffer('KeptVideoPlacesCompanion(')
+          ..write('lesson: $lesson, ')
           ..write('video: $video, ')
           ..write('position: $position, ')
           ..write('duration: $duration, ')
@@ -651,6 +700,7 @@ typedef $$KeptAnswersTableProcessedTableManager =
     >;
 typedef $$KeptVideoPlacesTableCreateCompanionBuilder =
     KeptVideoPlacesCompanion Function({
+      required String lesson,
       required String video,
       required int position,
       required int duration,
@@ -658,6 +708,7 @@ typedef $$KeptVideoPlacesTableCreateCompanionBuilder =
     });
 typedef $$KeptVideoPlacesTableUpdateCompanionBuilder =
     KeptVideoPlacesCompanion Function({
+      Value<String> lesson,
       Value<String> video,
       Value<int> position,
       Value<int> duration,
@@ -673,6 +724,11 @@ class $$KeptVideoPlacesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get lesson => $composableBuilder(
+    column: $table.lesson,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get video => $composableBuilder(
     column: $table.video,
     builder: (column) => ColumnFilters(column),
@@ -698,6 +754,11 @@ class $$KeptVideoPlacesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get lesson => $composableBuilder(
+    column: $table.lesson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get video => $composableBuilder(
     column: $table.video,
     builder: (column) => ColumnOrderings(column),
@@ -723,6 +784,9 @@ class $$KeptVideoPlacesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get lesson =>
+      $composableBuilder(column: $table.lesson, builder: (column) => column);
+
   GeneratedColumn<String> get video =>
       $composableBuilder(column: $table.video, builder: (column) => column);
 
@@ -770,11 +834,13 @@ class $$KeptVideoPlacesTableTableManager
               $$KeptVideoPlacesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> lesson = const Value.absent(),
                 Value<String> video = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<int> duration = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KeptVideoPlacesCompanion(
+                lesson: lesson,
                 video: video,
                 position: position,
                 duration: duration,
@@ -782,11 +848,13 @@ class $$KeptVideoPlacesTableTableManager
               ),
           createCompanionCallback:
               ({
+                required String lesson,
                 required String video,
                 required int position,
                 required int duration,
                 Value<int> rowid = const Value.absent(),
               }) => KeptVideoPlacesCompanion.insert(
+                lesson: lesson,
                 video: video,
                 position: position,
                 duration: duration,
