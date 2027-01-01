@@ -266,7 +266,11 @@ void main() {
         ..expireToken()
         ..forgetsLearner = true;
       video().play(90);
-      await letRequestsFinish(tester);
+      // The app first deletes what it kept for the learner.
+      await waitUntil(
+        tester,
+        () => find.byType(LessonScreen).evaluate().isEmpty,
+      );
       await tester.pumpAndSettle();
       expect(find.byType(LessonScreen), findsNothing);
 

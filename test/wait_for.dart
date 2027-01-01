@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_lms.dart';
@@ -26,9 +27,9 @@ Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
 /// expect nothing to change. One answer can lead to the next request, such as for
 /// a picture, so this ends only when it has been quiet for a while.
 ///
-/// It also waits while a page of the app is still asking. The app can be reading
-/// or keeping an answer then, which the server doesn't notice. While a test holds
-/// back an answer, only the quiet counts.
+/// It also waits while a page of the app is still asking, or a picture isn't ready
+/// to show. The app can be reading or keeping an answer then, which the server
+/// doesn't notice. While a test holds back an answer, only the quiet counts.
 Future<void> letRequestsFinish(WidgetTester tester) async {
   final waiting = Stopwatch()..start();
   var before = FakeLms.activity;
@@ -38,7 +39,10 @@ Future<void> letRequestsFinish(WidgetTester tester) async {
     );
     await tester.pump();
     final isWaiting =
-        FakeLms.heldBack == 0 && (FakeLms.unanswered > 0 || PagesAsking.any);
+        FakeLms.heldBack == 0 &&
+        (FakeLms.unanswered > 0 ||
+            PagesAsking.any ||
+            PaintingBinding.instance.imageCache.pendingImageCount > 0);
     if (FakeLms.activity == before && !isWaiting) continue;
     before = FakeLms.activity;
     if (waiting.elapsed < const Duration(seconds: 15)) quiet = 0;
