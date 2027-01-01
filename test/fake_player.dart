@@ -34,6 +34,9 @@ class FakePlayer extends VideoPlayerPlatform {
   /// Whether files can be opened. Otherwise the player gives up at once.
   bool works = true;
 
+  /// How long it takes to go to another place in a file.
+  Duration toMove = Duration.zero;
+
   final _files = <FakeFile>[];
 
   /// The file that is open. Null if there is none any more.
@@ -78,8 +81,10 @@ class FakePlayer extends VideoPlayerPlatform {
   Future<void> pause(int playerId) async => _files[playerId]._run(false);
 
   @override
-  Future<void> seekTo(int playerId, Duration position) async =>
-      _files[playerId]._goTo(position);
+  Future<void> seekTo(int playerId, Duration position) async {
+    if (toMove > Duration.zero) await Future<void>.delayed(toMove);
+    _files[playerId]._goTo(position);
+  }
 
   @override
   Future<Duration> getPosition(int playerId) async => _files[playerId].position;
@@ -201,6 +206,16 @@ class FakeFile {
     _say(VideoEventType.bufferingStart);
     _say(VideoEventType.isPlayingStateUpdate, isPlaying: false);
   }
+
+  /// A little more of the file came, which isn't enough to go on.
+  void trickle() => _events.add(
+    VideoEvent(
+      eventType: VideoEventType.bufferingUpdate,
+      buffered: [
+        DurationRange(_at, _at + _now.difference(_since) * (1 / 1000)),
+      ],
+    ),
+  );
 
   /// More of the file came.
   void goOn() {

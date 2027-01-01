@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
 
@@ -144,17 +143,7 @@ void main() {
       bool isUpright = false,
       bool isPaused = false,
     }) async {
-      turns = [];
-      final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'SystemChrome.setPreferredOrientations') {
-          turns.add(call.arguments);
-        }
-        return null;
-      });
-      addTearDown(
-        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-      );
+      turns = keepTurns(tester);
       await openTalk(tester);
       video().play(5);
       if (isPaused) video().pause();

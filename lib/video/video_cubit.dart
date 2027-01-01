@@ -71,9 +71,13 @@ abstract class VideoCubit extends Cubit<Playback> {
   /// The player says how far it is.
   @protected
   void follow(Playback playback) {
+    final hasWaited = state.doing == Doing.waiting;
     emit(playback);
-    expectNothing();
-    if (playback.doing == Doing.waiting) expectSoon();
+    if (playback.doing != Doing.waiting) {
+      expectNothing();
+    } else if (!hasWaited) {
+      expectSoon();
+    }
     if (!playback.isPlaying) _keepPlace();
     // It can have taken longer to begin than the learner stayed.
     if (playback.isPlaying && _isAway) pause();

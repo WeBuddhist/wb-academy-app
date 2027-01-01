@@ -37,6 +37,9 @@ class _FilePlayerState extends State<FilePlayer> {
   bool _isTouched = true;
   Timer? _going;
 
+  /// Whether a finger is on the buttons, such as on the slider.
+  bool _isHeld = false;
+
   /// Whether someone with a keyboard is at one of the buttons.
   bool _hasFocus = false;
 
@@ -59,8 +62,14 @@ class _FilePlayerState extends State<FilePlayer> {
   void _stayAWhile() {
     _going?.cancel();
     _going = Timer(_patience, () {
-      if (widget.cubit.state.isPlaying) setState(() => _isTouched = false);
+      if (!mounted || _isHeld || !widget.cubit.state.isPlaying) return;
+      setState(() => _isTouched = false);
     });
+  }
+
+  void _letGo(PointerEvent _) {
+    _isHeld = false;
+    _stayAWhile();
   }
 
   void _show() {
@@ -95,7 +104,7 @@ class _FilePlayerState extends State<FilePlayer> {
                   child: VideoPlayer(player),
                 ),
               ),
-              // Otherwise the sign is between the buttons.
+              // Otherwise the sign is on the button to pause.
               if (cubit.state.doing == Doing.waiting && !_isShown)
                 const Center(child: Wait(size: 32, color: Colors.white)),
               Focus(
@@ -109,8 +118,9 @@ class _FilePlayerState extends State<FilePlayer> {
                     opacity: _isShown ? 1 : 0,
                     duration: motion(context, quick),
                     child: Listener(
-                      onPointerDown: (_) => _stayAWhile(),
-                      onPointerMove: (_) => _stayAWhile(),
+                      onPointerDown: (_) => _isHeld = true,
+                      onPointerUp: _letGo,
+                      onPointerCancel: _letGo,
                       child: FilledPage.beside(
                         _Buttons(cubit, isFullScreen: widget._isFullScreen),
                       ),
@@ -187,12 +197,14 @@ class _ButtonsState extends State<_Buttons> {
       String label,
       VoidCallback onPressed, {
       double? size,
+      bool waits = false,
     }) => IconAction(
       icon: icon,
       label: label,
       onPressed: onPressed,
       color: Colors.white,
       size: size,
+      waits: waits,
     );
     return ColoredBox(
       color: Colors.black54,
@@ -211,19 +223,13 @@ class _ButtonsState extends State<_Buttons> {
                       () => _cubit.move(position - _Buttons._step),
                       size: 32,
                     ),
-                    if (doing == Doing.waiting)
-                      const SizedBox.square(
-                        dimension: 64,
-                        child: Center(
-                          child: Wait(size: 32, color: Colors.white),
-                        ),
-                      )
-                    else if (isPlaying)
+                    if (isPlaying)
                       button(
                         AppIcon.pause,
                         texts.courseVideoPause,
                         _cubit.pause,
                         size: 48,
+                        waits: doing == Doing.waiting,
                       )
                     else
                       button(
@@ -249,7 +255,7 @@ class _ButtonsState extends State<_Buttons> {
                   Expanded(
                     child: ExcludeSemantics(
                       child: Text(
-                        '${clock(shown)} / ${clock(duration)}',
+                        clockOf(shown, duration),
                         style: Theme.of(context).textTheme.bodySmall!.copyWith(
                           color: Colors.white,
                           fontFeatures: const [FontFeature.tabularFigures()],

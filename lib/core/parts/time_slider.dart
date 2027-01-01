@@ -14,6 +14,9 @@ String clock(Duration time) {
       : '${time.inMinutes}:$seconds';
 }
 
+/// How far something that plays is, such as 1:05 / 2:30.
+String clockOf(Duration time, Duration end) => '${clock(time)} / ${clock(end)}';
+
 /// Shows how far something that plays is, and lets someone move it. It is light,
 /// to lie on a dark picture.
 class TimeSlider extends StatelessWidget {
@@ -44,7 +47,6 @@ class TimeSlider extends StatelessWidget {
   Widget build(BuildContext context) {
     final most = max(1.0, end.inMilliseconds.toDouble());
     final value = time.inMilliseconds.toDouble().clamp(0.0, most);
-    String said(Duration time) => '${clock(time)} / ${clock(end)}';
     final later = time + step > end ? end : time + step;
     final earlier = time > step ? time - step : Duration.zero;
     void hold(double to) => onHold(Duration(milliseconds: to.round()));
@@ -53,9 +55,9 @@ class TimeSlider extends StatelessWidget {
       container: true,
       slider: true,
       label: label,
-      value: said(time),
-      increasedValue: said(later),
-      decreasedValue: said(earlier),
+      value: clockOf(time, end),
+      increasedValue: clockOf(later, end),
+      decreasedValue: clockOf(earlier, end),
       onIncrease: () => onMove(later),
       onDecrease: () => onMove(earlier),
       excludeSemantics: true,

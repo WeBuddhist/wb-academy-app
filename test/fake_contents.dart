@@ -450,7 +450,7 @@ class FakeContents {
       'encoded_videos': {
         if (file != null)
           'fallback': {
-            'url': '${Uri.parse(site).resolve(file)}',
+            'url': file.startsWith('/') ? '$site$file' : file,
             'file_size': 0,
           },
         if (youTube != null)

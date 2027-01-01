@@ -49,6 +49,9 @@ void main() {
 
   int secondsIn() => file().position.inSeconds;
 
+  /// A transcript with one line.
+  const middle = {'en': '1\n00:00:50,000 --> 00:01:30,000\nThe middle.\n'};
+
   setUp(() async {
     useNewPhone();
     accounts = FakeAccounts();
@@ -156,6 +159,21 @@ void main() {
       expect(button('Pause'), findsNothing);
     });
 
+    testWidgets('that stay while the learner holds the time', (tester) async {
+      await openTalk(tester);
+      if (button('Pause').evaluate().isEmpty) await touch(tester);
+      final slider = tester.getRect(find.byType(TimeSlider));
+      final finger = await tester.startGesture(slider.center);
+      await finger.moveBy(const Offset(30, 0));
+      await tester.pump(const Duration(seconds: 4));
+      expect(button('Pause'), findsOneWidget);
+      await finger.up();
+      await tester.pump(const Duration(seconds: 2));
+      expect(button('Pause'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      expect(button('Pause'), findsNothing);
+    }, variant: bothPhones);
+
     testWidgets('that stay while it is paused', (tester) async {
       await openTalk(tester);
       await pressOnVideo(tester, 'Pause');
@@ -195,6 +213,9 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump(const Duration(milliseconds: 300));
       }
+      await tester.pump(const Duration(seconds: 5));
+      expect(button('Pause'), findsOneWidget);
+      file().stall();
       await tester.pump(const Duration(seconds: 5));
       expect(button('Pause'), findsOneWidget);
     }, variant: bothPhones);
@@ -252,17 +273,7 @@ void main() {
       Size? size,
       Size? screen,
     }) async {
-      turns = [];
-      final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'SystemChrome.setPreferredOrientations') {
-          turns.add(call.arguments);
-        }
-        return null;
-      });
-      addTearDown(
-        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-      );
+      turns = keepTurns(tester);
       await openTalk(tester, size: size);
       if (screen != null) {
         tester.view.physicalSize = screen * 3;
@@ -322,6 +333,10 @@ void main() {
     testWidgets('ends if the video can’t go on', (tester) async {
       await fillScreen(tester);
       file().fail();
+      // Also while the app finds out why.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(onLesson('Listening').hitTestable(), findsOneWidget);
       await letRequestsFinish(tester);
       await tester.pumpAndSettle();
       expect(
@@ -332,7 +347,7 @@ void main() {
   });
 
   group('shows that it waits', () {
-    Finder sign() => find.bySemanticsLabel('Please wait');
+    Finder sign() => find.bySemanticsLabel(RegExp('Please wait'));
 
     testWidgets('until the player is there', (tester) async {
       await openCourse(tester);
@@ -364,6 +379,8 @@ void main() {
 
     testWidgets('but not once the learner paused it', (tester) async {
       await openTalk(tester);
+      file().stall();
+      await tester.pump(const Duration(seconds: 1));
       await pressOnVideo(tester, 'Pause');
       await tester.pump(const Duration(seconds: 30));
       expect(sign(), findsNothing);
@@ -373,6 +390,7 @@ void main() {
 
   group('that can’t play says so,', () {
     const offline = 'Slow or no internet connection';
+    const doesNotPlay = 'This video doesn’t play in the app.';
 
     testWidgets('as when the internet goes, and can play later', (
       tester,
@@ -393,6 +411,18 @@ void main() {
       expect(file().began?.inSeconds, 40);
     }, variant: bothPhones);
 
+    testWidgets('as when too little of it comes', (tester) async {
+      await openTalk(tester);
+      file().stall();
+      for (var i = 0; i < 21; i++) {
+        await tester.pump(const Duration(seconds: 1));
+        FakePlayer.current.file?.trickle();
+      }
+      await tester.pumpAndSettle();
+      await letRequestsFinish(tester);
+      expect(find.text(offline), findsOneWidget);
+    });
+
     testWidgets('as when it never comes', (tester) async {
       await openCourse(tester);
       await tester.tap(find.text('Start Course'));
@@ -402,11 +432,29 @@ void main() {
       expect(find.text(offline), findsOneWidget);
     });
 
-    for (final (why, isOnline, message) in [
-      ('the file is missing', true, 'This video doesn’t play in the app.'),
-      ('there is no internet', false, offline),
+    testWidgets('also once the learner touches the transcript', (tester) async {
+      talk.transcripts = middle;
+      await openCourse(tester);
+      await tester.tap(find.text('Start Course'));
+      await letRequestsFinish(tester);
+      file().fail();
+      await letRequestsFinish(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('The middle.'));
+      await tester.pumpAndSettle();
+      expect(find.text(doesNotPlay), findsOneWidget);
+      await goToVideo(tester, 'Try Again');
+      expect((file().plays, file().began?.inSeconds), (true, 50));
+    }, variant: bothPhones);
+
+    for (final (why, address, isOnline, message) in [
+      ('the file is missing', null, true, doesNotPlay),
+      // Neither phone plays it, however good the internet is.
+      ('it isn’t encrypted', 'http://example.org/a.mp4', true, doesNotPlay),
+      ('there is no internet', null, false, offline),
     ]) {
       testWidgets('as when $why', (tester) async {
+        if (address != null) talk.file = address;
         final browser = FakeBrowser.install();
         await openCourse(tester);
         await tester.tap(find.text('Start Course'));
@@ -534,9 +582,7 @@ void main() {
   testWidgets('begins at the line that the learner touched meanwhile', (
     tester,
   ) async {
-    talk.transcripts = {
-      'en': '1\n00:00:50,000 --> 00:01:30,000\nThe middle.\n',
-    };
+    talk.transcripts = middle;
     await openCourse(tester);
     await tester.tap(find.text('Start Course'));
     await letRequestsFinish(tester);
@@ -545,6 +591,60 @@ void main() {
     file().arrive();
     await tester.pumpAndSettle();
     expect((file().plays, file().began?.inSeconds), (true, 50));
+  });
+
+  group('takes a while to go to a line,', () {
+    setUp(() {
+      talk.transcripts = middle;
+      FakePlayer.current.toMove = const Duration(seconds: 2);
+    });
+
+    testWidgets('also to the one that the learner touched as it began', (
+      tester,
+    ) async {
+      await openCourse(tester);
+      await tester.tap(find.text('Start Course'));
+      await letRequestsFinish(tester);
+      file().arrive();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('The middle.'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect((file().plays, file().began?.inSeconds), (true, 50));
+    }, variant: bothPhones);
+
+    testWidgets('and then plays', (tester) async {
+      await openTalk(tester);
+      await pressOnVideo(tester, 'Pause');
+      await tester.tap(find.text('The middle.'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 2));
+      expect((file().plays, file().began?.inSeconds), (true, 50));
+      await letRequestsFinish(tester);
+    }, variant: bothPhones);
+
+    testWidgets('but not if the learner paused it meanwhile', (tester) async {
+      await openTalk(tester);
+      await tester.tap(find.text('The middle.'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await pressOnVideo(tester, 'Pause');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 2));
+      expect(file().plays, isFalse);
+      expect(button('Play'), findsOneWidget);
+    }, variant: bothPhones);
+
+    testWidgets('and waits there when it has ended', (tester) async {
+      await openTalk(tester);
+      await file().playTo(tester, const Duration(seconds: 101));
+      await pressOnVideo(tester, 'Back 10 seconds');
+      await pressOnVideo(tester, 'Play');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 2));
+      expect((file().plays, file().began?.inSeconds), (true, 90));
+      await letRequestsFinish(tester);
+    }, variant: bothPhones);
   });
 
   testWidgets('follows its transcript, also from its end', (tester) async {

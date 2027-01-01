@@ -16,6 +16,7 @@ import 'fake_contents.dart';
 import 'fake_courses.dart';
 import 'fake_lms.dart';
 import 'fake_web_view.dart';
+import 'lesson/lesson_steps.dart' show beginWith, openTalk;
 import 'lesson/transcript_test.dart' show english;
 import 'open_app.dart';
 import 'real_fonts.dart';
@@ -69,6 +70,7 @@ void main() {
           it is BottomSheet ||
           it is SnackBar ||
           it is CircularProgressIndicator ||
+          it is Slider ||
           it is RefreshIndicator ||
           it is RawChip ||
           (it is InkResponse && !hasCourses),
@@ -150,6 +152,21 @@ void main() {
     FakeWebView.current.video!.arrive();
     await tester.pumpAndSettle();
     expect(find.text('Welcome.'), findsOneWidget);
+    expectNothingFromAndroid();
+  }, variant: onIPhone);
+
+  testWidgets('nor has a video of our own', (tester) async {
+    beginWith(
+      accounts.contents,
+      FakeBlock.video(
+        'The talk',
+        youTube: null,
+        file: 'https://example.org/talk.mp4',
+      ),
+    );
+    await openTalk(tester);
+    expect(iconAction('Full screen').hitTestable(), findsOneWidget);
+    expect(find.byType(CupertinoSlider), findsOneWidget);
     expectNothingFromAndroid();
   }, variant: onIPhone);
 
@@ -297,7 +314,7 @@ void main() {
       r'|AlertDialog|showDialog|showModalBottomSheet|SnackBar|RefreshIndicator'
       r'|CircularProgressIndicator|ListTile|CheckboxListTile|TextField'
       r'|InputDecorat\w+|FilledButton|OutlinedButton|TextButton|IconButton'
-      r'|\w+Chip|showLicensePage|TabBar|SegmentedButton)\b',
+      r'|\w+Chip|showLicensePage|TabBar|SegmentedButton|Slider)\b',
     );
     final wrong = [
       for (final file in Directory('lib').listSync(recursive: true))

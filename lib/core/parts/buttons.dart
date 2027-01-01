@@ -151,12 +151,16 @@ class IconAction extends StatelessWidget {
     required this.onPressed,
     this.color,
     this.size,
+    this.waits = false,
     super.key,
   });
 
   final AppIcon icon;
   final String label;
   final VoidCallback? onPressed;
+
+  /// Whether a sign turns in place of the [icon]. It can still be pressed.
+  final bool waits;
 
   /// The app's own, if none is given. So for the [size] too.
   final Color? color;
@@ -169,7 +173,7 @@ class IconAction extends StatelessWidget {
         tooltip: label,
         color: color,
         iconSize: size,
-        icon: Icon(icon.of(context)),
+        icon: waits ? _wait(size ?? 24) : Icon(icon.of(context)),
         onPressed: onPressed,
       );
     }
@@ -183,10 +187,20 @@ class IconAction extends StatelessWidget {
             ? faded(context)
             : color ?? colors.onSurfaceVariant,
         onPressed: onPressed,
-        child: Icon(icon.of(context), size: size ?? 22, semanticLabel: label),
+        child: waits
+            ? Semantics(label: label, child: _wait(size ?? 22))
+            : Icon(icon.of(context), size: size ?? 22, semanticLabel: label),
       ),
     );
   }
+
+  /// The sign, with as much space as the icon has.
+  Widget _wait(double size) => SizedBox.square(
+    dimension: size,
+    child: Center(
+      child: Wait(size: size * 2 / 3, color: color),
+    ),
+  );
 }
 
 /// Leads back to the page before, named [to] if it has a name.

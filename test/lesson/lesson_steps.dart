@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wb_academy/core/parts/wait.dart';
 import 'package:wb_academy/core/problem_card.dart';
@@ -92,4 +92,21 @@ Future<void> openTalk(
   settles
       ? await tester.pumpAndSettle()
       : await tester.pump(const Duration(seconds: 1));
+}
+
+/// What the app asks of the phone's screen from now on: the directions that it
+/// may turn to, or none to leave that to the learner.
+List<Object?> keepTurns(WidgetTester tester) {
+  final turns = <Object?>[];
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    if (call.method == 'SystemChrome.setPreferredOrientations') {
+      turns.add(call.arguments);
+    }
+    return null;
+  });
+  addTearDown(
+    () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+  );
+  return turns;
 }

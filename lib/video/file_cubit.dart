@@ -5,9 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:video_player/video_player.dart';
 
 import '../core/problem.dart';
-import '../core/server/server_client.dart';
-import '../core/server/server_connection.dart';
 import '../course/video_source.dart';
+import 'file_repository.dart';
 import 'playback.dart';
 import 'playing_phone.dart';
 import 'video_cubit.dart';
@@ -16,7 +15,7 @@ import 'video_cubit.dart';
 class FileCubit extends VideoCubit {
   FileCubit(
     this._video, {
-    required this._server,
+    required this._files,
     required this._phone,
     required this._speed,
     required super.start,
@@ -30,7 +29,7 @@ class FileCubit extends VideoCubit {
   static const _hitch = Duration(milliseconds: 500);
 
   final VideoFile _video;
-  final ServerClient _server;
+  final FileRepository _files;
   final PlayingPhone _phone;
   late final StreamSubscription<void> _unplugged;
 
@@ -67,8 +66,12 @@ class FileCubit extends VideoCubit {
     try {
       await player.initialize();
       if (player != _player) return;
-      await player.seekTo(state.position);
       await player.setPlaybackSpeed(_speed);
+      Duration? there;
+      // The learner can choose another place meanwhile.
+      while (player == _player && there != state.position) {
+        await player.seekTo(there = state.position);
+      }
     } on PlatformException {
       if (player == _player) unawaited(_findProblem());
       return;
@@ -79,14 +82,17 @@ class FileCubit extends VideoCubit {
   }
 
   /// Plays on, or from the beginning if the video is at its end.
-  void play() =>
-      player?.value.isCompleted ?? false ? seek(Duration.zero) : _run();
+  void play() {
+    if (state.doing == Doing.ended) return seek(Duration.zero);
+    _plays = true;
+    // Otherwise it plays once it is there.
+    if (_goal == null) _run();
+  }
 
   void _run() {
     final player = this.player;
     if (player == null) return;
-    _plays = true;
-    _moved();
+    _watch();
     unawaited(player.play());
     _tell();
   }
@@ -99,16 +105,15 @@ class FileCubit extends VideoCubit {
   }
 
   @override
-  void seek(Duration position) => unawaited(() async {
-    await move(position);
-    // Not before it moved. Until then, the player still says that it has ended.
-    _run();
-  }());
+  void seek(Duration position) {
+    _plays = true;
+    unawaited(move(position));
+  }
 
   /// Goes to [position], and only plays on if it did.
   Future<void> move(Duration position) async {
     final player = this.player;
-    final Playback(:doing, :duration) = state;
+    final Playback(:doing, :duration, :problem) = state;
     final goal = position < Duration.zero
         ? Duration.zero
         : player != null && position > duration
@@ -116,12 +121,23 @@ class FileCubit extends VideoCubit {
         : position;
     if (player == null) {
       // It begins there.
-      return emit(Playback(doing: doing, position: goal, duration: duration));
+      return emit(
+        Playback(
+          doing: doing,
+          position: goal,
+          duration: duration,
+          problem: problem,
+        ),
+      );
     }
     _goal = goal;
     _tell();
     await player.seekTo(goal);
-    if (_goal == goal) _goal = null;
+    // Unless the learner went on to another place.
+    if (_goal != goal) return;
+    _goal = null;
+    _listen();
+    if (_plays && !player.value.isPlaying) _run();
   }
 
   void setSpeed(double speed) {
@@ -129,8 +145,8 @@ class FileCubit extends VideoCubit {
     unawaited(_player?.setPlaybackSpeed(speed));
   }
 
-  /// The video goes on.
-  void _moved() {
+  /// From now on, sees whether the video stands still.
+  void _watch() {
     _isStuck = false;
     _still?.cancel();
     _still = Timer.periodic(_hitch, (_) => _standStill());
@@ -140,7 +156,7 @@ class FileCubit extends VideoCubit {
     final value = player?.value;
     if (value == null || !_plays) return;
     // The phone stopped it, such as for a call. Android would go on after that.
-    if (!value.isPlaying && !value.isBuffering) return pause();
+    if (!value.isPlaying && !value.isBuffering && _goal == null) return pause();
     if (_isStuck) return;
     _isStuck = true;
     _tell();
@@ -148,23 +164,24 @@ class FileCubit extends VideoCubit {
 
   /// The player says something.
   void _listen() {
-    final value = _player!.value;
-    if (value.hasError) return unawaited(_findProblem());
-    if (value.isCompleted) _plays = false;
+    if (_player!.value.hasError) return unawaited(_findProblem());
+    if (_hasEnded) _plays = false;
     _tell();
   }
+
+  /// Whether the video is at its end. While it leaves that, the player still says
+  /// that it has ended.
+  bool get _hasEnded => _goal == null && _player!.value.isCompleted;
 
   /// Passes on what the player does.
   void _tell() {
     final player = this.player;
     if (player == null || isClosed) return;
-    final VideoPlayerValue(:isCompleted, :duration, position: at) =
-        player.value;
-    final position = _goal ?? at;
-    if (position != state.position) _moved();
+    final position = _goal ?? player.value.position;
+    if (position != state.position) _watch();
     follow(
       Playback(
-        doing: isCompleted
+        doing: _hasEnded
             ? Doing.ended
             : !_plays
             ? Doing.paused
@@ -172,23 +189,17 @@ class FileCubit extends VideoCubit {
             ? Doing.waiting
             : Doing.playing,
         position: position,
-        duration: duration,
+        duration: player.value.duration,
       ),
     );
   }
 
-  /// The player gave up. It doesn't say whether the file or the internet is to
-  /// blame.
+  /// The player gave up.
   Future<void> _findProblem() async {
     _close();
     stay(Doing.opening);
     expectSoon();
-    Problem problem = VideoProblem.other;
-    try {
-      await _server.sendAsVisitor('HEAD', '${_video.address}');
-    } on ServerFailure catch (failure) {
-      problem = failure;
-    }
+    final problem = await _files.whyNot(_video.address);
     // Unless the learner has tried again meanwhile.
     if (_player == null && state.problem == null) fail(problem);
   }
@@ -196,7 +207,6 @@ class FileCubit extends VideoCubit {
   @override
   void fail(Problem problem) {
     _close();
-    fullScreen.value = null;
     super.fail(problem);
   }
 
@@ -208,6 +218,7 @@ class FileCubit extends VideoCubit {
   }
 
   void _close() {
+    fullScreen.value = null;
     final player = _player;
     _player = _goal = null;
     _isReady = _plays = false;

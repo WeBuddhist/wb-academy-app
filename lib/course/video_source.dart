@@ -8,7 +8,7 @@ sealed class VideoSource {
   /// Returns null if [json], which the server says about a video, is about one
   /// that only the website shows.
   static VideoSource? fromJson(Object? json) {
-    if (json case {'encoded_videos': final Map<String, Object?> places}) {
+    if (json case {'encoded_videos': final Map<String, Object?> formats}) {
       final transcripts = switch (json) {
         {'transcripts': final Map<String, Object?> all} => {
           for (final MapEntry(:key, :value) in all.entries)
@@ -16,18 +16,18 @@ sealed class VideoSource {
         },
         _ => const <String, Uri>{},
       };
-      Uri? at(String place) => switch (places[place]) {
+      Uri? addressOf(String format) => switch (formats[format]) {
         {'url': final url} => Uri.tryParse(textFrom(url) ?? ''),
         _ => null,
       };
       // First YouTube, as on the website. Studio can keep some other text as the
       // address of a file beside it.
-      final onYouTube = at('youtube')?.queryParameters['v'];
+      final onYouTube = addressOf('youtube')?.queryParameters['v'];
       if (onYouTube != null && YouTubeVideo._id.hasMatch(onYouTube)) {
         return YouTubeVideo(onYouTube, transcripts: transcripts);
       }
-      for (final place in VideoFile._places) {
-        if (at(place) case final address? when address.hasAuthority) {
+      for (final format in VideoFile._formats) {
+        if (addressOf(format) case final address? when address.hasAuthority) {
           return VideoFile(address, transcripts: transcripts);
         }
       }
@@ -72,7 +72,7 @@ class VideoFile extends VideoSource {
 
   /// What the server calls its files of a video, the best for a phone first. The
   /// first adapts to the internet. The last is one that the server didn't make.
-  static const _places = [
+  static const _formats = [
     'hls',
     'desktop_mp4',
     'mobile_high',

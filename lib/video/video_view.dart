@@ -17,6 +17,7 @@ import '../course/course_cubit.dart';
 import '../course/video_source.dart';
 import 'file_cubit.dart';
 import 'file_player.dart';
+import 'file_repository.dart';
 import 'full_screen.dart';
 import 'playback.dart';
 import 'playing_phone.dart';
@@ -66,7 +67,7 @@ class VideoView extends StatelessWidget {
             ),
             final VideoFile video => FileCubit(
               video,
-              server: context.read<ServerClient>(),
+              files: FileRepository(context.read<ServerClient>()),
               phone: context.read<PlayingPhone>(),
               speed: context.read<PreferencesCubit>().state.videoSpeed,
               start: start,
