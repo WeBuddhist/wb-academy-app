@@ -11,7 +11,7 @@ check:
 		|| { echo 'Correct the format with: dart format lib test integration_test tool' >&2; exit 1; }
 	@$(FLUTTER) analyze
 	@command -v node > /dev/null || { echo 'Install Node first: docs/LOCAL_SETUP.md' >&2; exit 1; }
-	@node --test --test-reporter=dot test/lesson/lesson_page_test.mjs
+	@node --test --test-reporter=dot test/lesson/lesson_page_test.mjs test/lesson/video_page_test.mjs
 	@$(FLUTTER) test
 
 # Makes Git run `make check` before each push from this copy.

@@ -12,6 +12,7 @@ import '../core/problem_or_outline.dart';
 import '../core/theme.dart';
 import '../l10n/texts.dart';
 import '../lesson/lesson_screen.dart';
+import '../lesson/video_screen.dart';
 import 'content_groups.dart';
 import 'content_row.dart';
 import 'contents.dart';
@@ -32,6 +33,22 @@ Future<void> openPlace(
   // Only the server counts what the learner completes there.
   return course.comeBackFromLesson(
     Navigator.of(context).push(LessonScreen.route(course, place, from: from)),
+  );
+}
+
+/// Opens [video] among the other videos of the course or, if it is locked, the page
+/// that says why. [from] is the name of the page before.
+Future<void> openVideo(
+  BuildContext context,
+  Video video, {
+  required String from,
+}) {
+  if (video.place.subsection.isLocked) {
+    return openPlace(context, video.place, from: from);
+  }
+  final course = context.read<CourseCubit>();
+  return course.comeBackFromLesson(
+    Navigator.of(context).push(VideoScreen.route(course, video, from: from)),
   );
 }
 

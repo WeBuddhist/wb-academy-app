@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../auth/auth_cubit.dart';
 import '../core/comes_back.dart';
 import '../core/course.dart';
+import '../core/learner_store.dart';
 import '../core/parts/next_page.dart';
 import '../core/parts/page_body.dart';
 import '../core/parts/tab_row.dart';
@@ -18,9 +19,9 @@ import 'course_cubit.dart';
 import 'course_header.dart';
 import 'course_repository.dart';
 import 'course_standing.dart';
-import 'late_completions.dart';
 import 'course_tab.dart';
 import 'home_tab.dart';
+import 'late_completions.dart';
 import 'subsection_screen.dart';
 
 /// A course that the learner joined.
@@ -41,6 +42,7 @@ class CourseScreen extends StatefulWidget {
                 create: (context) => CourseCubit(
                   CourseRepository(
                     context.read<ServerClient>(),
+                    context.read<LearnerStore>().videoPlaces,
                     course,
                     username: (context.read<AuthCubit>().state as SignedIn)
                         .learner

@@ -296,18 +296,6 @@ void main() {
     expect(completedMark, findsOneWidget);
   });
 
-  testWidgets('a video in the list opens as the lesson that it is', (
-    tester,
-  ) async {
-    contents.sections.last.parts.single.parts.single.parts.add(
-      FakeBlock.video('Reading aloud'),
-    );
-    await openContent(tester, 'Videos');
-    await press(tester, 'Reading aloud');
-    expect(onLesson('One more verse'), findsOneWidget);
-    expect(onLesson('2 of 2'), findsOneWidget);
-  });
-
   testWidgets('what a library gives the learner is a lesson each', (
     tester,
   ) async {

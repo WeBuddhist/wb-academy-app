@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 /// How a page loads.
@@ -72,6 +74,10 @@ class FakeWebView extends WebViewPlatform {
   /// Whether a page still waits for the server when the learner leaves it.
   bool isSending = false;
 
+  /// The app's own page with a video that it opened last. Null if there is none
+  /// any more.
+  FakeVideo? video;
+
   _Controller? _page;
 
   /// The pages that the learner left while they waited for the server.
@@ -90,11 +96,8 @@ class FakeWebView extends WebViewPlatform {
 
   /// The learner presses a link to [address]. Returns whether it opens in the
   /// same place, instead of the page.
-  Future<bool> press(String address, {bool inFrame = false}) async =>
-      await _page!.navigation!.decide!(
-        NavigationRequest(url: address, isMainFrame: !inFrame),
-      ) ==
-      NavigationDecision.navigate;
+  Future<bool> press(String address, {bool inFrame = false}) =>
+      _page!.press(address, inFrame: inFrame);
 
   /// The learner fills in something on the page.
   void fillIn() => say({'type': 'answers', 'are': 'unsent'});
@@ -124,18 +127,14 @@ class FakeWebView extends WebViewPlatform {
 
   /// An iPhone takes the memory of a page away, such as while someone uses
   /// other apps.
-  void crash() => _page!.navigation!.fail!(
-    const WebResourceError(
-      errorCode: 2,
-      description: 'The web content process was terminated.',
-      errorType: WebResourceErrorType.webContentProcessTerminated,
-      isForMainFrame: true,
-    ),
-  );
+  void crash() => _page!.crash();
 
   void _open(_Controller page, String address) {
     opened.add(address);
-    if (address == 'about:blank') return;
+    if (address == 'about:blank') {
+      if (video?._page == page) video = null;
+      return;
+    }
     _page = page;
     // The page takes a moment, as a real one does.
     scheduleMicrotask(() async {
@@ -182,7 +181,9 @@ class FakeWebView extends WebViewPlatform {
   @override
   PlatformWebViewController createPlatformWebViewController(
     PlatformWebViewControllerCreationParams params,
-  ) => _Controller(params, this);
+  ) => defaultTargetPlatform == TargetPlatform.android
+      ? _AndroidController(params, this)
+      : _Controller(params, this);
 
   @override
   PlatformNavigationDelegate createPlatformNavigationDelegate(
@@ -193,6 +194,94 @@ class FakeWebView extends WebViewPlatform {
   PlatformWebViewWidget createPlatformWebViewWidget(
     PlatformWebViewWidgetCreationParams params,
   ) => _Widget(params);
+}
+
+/// The app's own page with YouTube's player in it. A test plays the video. The
+/// messages are those of `assets/video_page.js`, which has tests of its own.
+class FakeVideo {
+  FakeVideo._(this._page, this.html, this.address);
+
+  final _Controller _page;
+  final String html;
+
+  /// Where the page says it is. YouTube reads from it which app this is.
+  final String? address;
+
+  late final Map<String, Object?> _wanted = jsonDecode(
+    RegExp(r'const wanted = (\{.*?\});').firstMatch(html)![1]!,
+  ) as Map<String, Object?>;
+
+  /// The name of the video on YouTube.
+  String get id => _wanted['id']! as String;
+
+  /// Where it begins, in seconds.
+  num get start => _wanted['start']! as num;
+
+  /// Whether it starts by itself.
+  bool get plays => _wanted['plays']! as bool;
+
+  /// The language of YouTube's buttons.
+  String get language => _wanted['language']! as String;
+
+  /// What the app had the player do, such as `seek(12.5)`.
+  final did = <String>[];
+
+  num _length = 100;
+  num _at = 0;
+
+  /// The video plays, and is [at] so many seconds of its [length].
+  void play(num at, {num? length}) =>
+      _say('playing', at: at, length: length ?? _length);
+
+  void pause() => _say('paused', at: _at, length: _length);
+
+  /// The internet is too slow for it.
+  void wait() => _say('waiting', at: _at, length: _length);
+  void end() => _say('ended', at: _length, length: _length);
+
+  void _say(String doing, {required num at, required num length}) {
+    _at = at;
+    _length = length;
+    _page.say({
+      'type': 'playback',
+      'is': doing,
+      'position': at,
+      'duration': length,
+    });
+  }
+
+  /// YouTube's player is there, with its own sign that the video loads.
+  void arrive() => _page.say({'type': 'ready'});
+
+  /// The learner presses a link, as in [FakeWebView.press].
+  Future<bool> press(String address, {bool inFrame = false}) =>
+      _page.press(address, inFrame: inFrame);
+
+  /// As in [FakeWebView.crash].
+  void crash() => _page.crash();
+
+  /// The learner presses the button for full screen. An iPhone does the rest by
+  /// itself, and Android leaves it to the app.
+  void fillScreen({bool isUpright = false}) {
+    _page.say({'type': 'shape', 'isUpright': isUpright});
+    (_page as _AndroidController).show!(
+      const ColoredBox(
+        key: fullScreen,
+        color: Color(0xFF000000),
+        child: SizedBox.expand(),
+      ),
+      leaveFullScreen,
+    );
+  }
+
+  /// They press it again, or the app has the player do the same.
+  void leaveFullScreen() => (_page as _AndroidController).hide!();
+
+  /// What the player shows in full screen.
+  static const fullScreen = Key('full screen');
+
+  /// The video doesn't play. [why] is `offline`, `notAllowed` or `other`.
+  void fail(String why) => _page.say({'type': 'failed', 'why': why});
 }
 
 class _Controller extends PlatformWebViewController {
@@ -222,11 +311,34 @@ class _Controller extends PlatformWebViewController {
   Future<void> loadRequest(LoadRequestParams params) async =>
       _fake._open(this, '${params.uri}');
 
+  @override
+  Future<void> loadHtmlString(String html, {String? baseUrl}) async =>
+      _fake.video = FakeVideo._(this, html, baseUrl);
+
+  void crash() => navigation!.fail!(
+    const WebResourceError(
+      errorCode: 2,
+      description: 'The web content process was terminated.',
+      errorType: WebResourceErrorType.webContentProcessTerminated,
+      isForMainFrame: true,
+    ),
+  );
+
   void say(Map<String, Object?> message) =>
       hear!(JavaScriptMessage(message: jsonEncode(message)));
 
+  Future<bool> press(String address, {required bool inFrame}) async =>
+      await navigation!.decide!(
+        NavigationRequest(url: address, isMainFrame: !inFrame),
+      ) ==
+      NavigationDecision.navigate;
+
   @override
   Future<void> runJavaScript(String javaScript) async {
+    if (javaScript.startsWith('wbVideo.')) {
+      _fake.video?.did.add(javaScript.substring('wbVideo.'.length));
+      return;
+    }
     if (javaScript != 'wbLesson.leave()') {
       _fake.ran.add(javaScript);
     } else if (_fake.isSending) {
@@ -250,6 +362,39 @@ class _Controller extends PlatformWebViewController {
   Future<void> setPlatformNavigationDelegate(
     PlatformNavigationDelegate handler,
   ) async => navigation = handler as _NavigationDelegate;
+}
+
+/// What only Android's can do.
+class _AndroidController extends _Controller
+    implements AndroidWebViewController {
+  _AndroidController(super.params, super._fake);
+
+  void Function(Widget, void Function())? show;
+  void Function()? hide;
+
+  @override
+  int get webViewIdentifier => 1;
+
+  @override
+  Future<void> setCustomWidgetCallbacks({
+    required void Function(Widget, void Function())? onShowCustomWidget,
+    required void Function()? onHideCustomWidget,
+  }) async {
+    show = onShowCustomWidget;
+    hide = onHideCustomWidget;
+  }
+
+  @override
+  Future<void> setMediaPlaybackRequiresUserGesture(bool require) async {}
+
+  @override
+  Future<void> setOnShowFileSelector(
+    Future<List<String>> Function(FileSelectorParams)? onShowFileSelector,
+  ) async {}
+
+  @override
+  Object? noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 class _NavigationDelegate extends PlatformNavigationDelegate {

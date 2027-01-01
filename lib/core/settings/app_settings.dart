@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Settings that differ between the local, staging and production versions.
 ///
 /// Everything here is public: it ships inside the app and is in a public
@@ -5,6 +7,7 @@
 class AppSettings {
   const AppSettings._({
     required this.appName,
+    required this.appId,
     required this.server,
     required this.clientId,
     required this.googleServerId,
@@ -22,6 +25,7 @@ class AppSettings {
     return switch (version) {
       'local' => AppSettings._(
         appName: 'WB Academy Local',
+        appId: 'org.webuddhist.academy.local',
         server: Uri.parse(
           localServer.isEmpty ? 'http://local.openedx.io:8000' : localServer,
         ),
@@ -34,6 +38,7 @@ class AppSettings {
       ),
       'staging' => AppSettings._(
         appName: 'WB Academy Staging',
+        appId: 'org.webuddhist.academy.staging',
         server: Uri.parse('https://staging.sherab.org'),
         clientId: 't4wl2xIDtveBhbB7uqSMGZ2EwTPpx6MEFGAgPyra',
         googleServerId:
@@ -48,6 +53,9 @@ class AppSettings {
       ),
       'production' => AppSettings._(
         appName: 'WB Academy',
+        appId: defaultTargetPlatform == TargetPlatform.iOS
+            ? 'org.sherab.app.stage'
+            : 'org.sherab.app',
         server: Uri.parse('https://webuddhistacademy.com'),
         clientId: null,
         googleServerId: null,
@@ -65,6 +73,9 @@ class AppSettings {
   }
 
   final String appName;
+
+  /// What the stores call this app. Each phone's project says it again.
+  final String appId;
   final Uri server;
 
   /// The page that says what happens with a learner's details.

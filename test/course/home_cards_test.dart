@@ -27,7 +27,7 @@ void main() {
       expect(onScreen('Videos'), findsOneWidget);
       expect(onScreen('1/2 Completed'), findsOneWidget);
       expect(onScreen('Next Video'), findsOneWidget);
-      await expectLeadsTo(tester, row('Reading aloud'), 'How to read');
+      await expectLeadsTo(tester, row('Reading aloud'), 'Reading aloud');
     });
 
     testWidgets('says when all are watched', (tester) async {

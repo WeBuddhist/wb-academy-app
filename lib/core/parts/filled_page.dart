@@ -37,9 +37,22 @@ class FilledPage extends StatelessWidget {
   final Widget body;
   final Widget bottom;
 
-  /// With very large letters, these would leave the page no space.
-  static Widget _beside(Widget child) =>
-      MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child);
+  /// How much letters can grow in what is beside the page.
+  static const _mostGrowth = 1.3;
+
+  /// With very large letters, [child] would leave the page no space.
+  static Widget beside(Widget child) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: _mostGrowth,
+    child: child,
+  );
+
+  /// Whether the screen is as low as that of a phone held sideways, for letters of
+  /// this size. Little should be beside the page then.
+  static bool isLow(BuildContext context) =>
+      MediaQuery.heightOf(context) <
+      MediaQuery.textScalerOf(context)
+          .clamp(maxScaleFactor: _mostGrowth)
+          .scale(500);
 
   @override
   Widget build(BuildContext context) => BarPage(
@@ -62,11 +75,11 @@ class FilledPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (top case final top?) _beside(top),
+          if (top case final top?) beside(top),
           Expanded(child: body),
           // The keyboard leaves little space. This is outside the page, which
           // no longer says what covers it.
-          if (MediaQuery.viewInsetsOf(context).bottom == 0) _beside(bottom),
+          if (MediaQuery.viewInsetsOf(context).bottom == 0) beside(bottom),
         ],
       ),
     ),

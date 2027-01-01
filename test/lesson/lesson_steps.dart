@@ -5,6 +5,7 @@ import 'package:wb_academy/core/problem_card.dart';
 import 'package:wb_academy/lesson/lesson_view.dart';
 import 'package:wb_academy/lesson/lesson_screen.dart';
 
+import '../course/course_steps.dart';
 import '../fake_accounts.dart';
 import '../fake_contents.dart';
 import '../fake_web_view.dart';
@@ -60,3 +61,25 @@ Finder get completedMark => find.descendant(
   of: find.byType(LessonScreen),
   matching: find.bySemanticsLabel('Completed'),
 );
+
+/// Makes the course begin with [talk], and end with a text after it.
+void beginWith(FakeContents contents, FakeBlock talk) => contents
+  ..sections = [
+    FakeBlock.section('Week 1', [
+      FakeBlock.subsection('Getting started', [
+        FakeBlock.unit('Listening', [talk]),
+        FakeBlock.unit('How to read', [FakeBlock.text()]),
+      ]),
+    ]),
+  ]
+  ..last = null;
+
+/// Opens the video that the course begins with.
+Future<void> openTalk(WidgetTester tester) async {
+  await openCourse(tester);
+  await tester.tap(find.text('Start Course'));
+  await letRequestsFinish(tester);
+  // Until then a sign turns.
+  FakeWebView.current.video?.arrive();
+  await tester.pumpAndSettle();
+}

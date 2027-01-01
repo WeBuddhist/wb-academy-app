@@ -52,6 +52,7 @@ dev_dependencies:
   sign_in_with_apple_platform_interface: ^2.0.0
   webview_flutter_platform_interface: ^2.15.1
   drift_dev: ^2.36.0
+  sqlite3: ^3.9.4
   build_runner: ^2.17.2
 
 flutter:
@@ -75,4 +76,6 @@ flutter:
   assets:
     - assets/images/
     - assets/lesson_page.js
+    - assets/video_frame.js
+    - assets/video_page.js
     - assets/licences/

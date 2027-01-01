@@ -1,35 +1,46 @@
 import '../core/course.dart';
+import '../core/learner_store.dart';
 import '../core/server/read_json.dart';
 import '../core/server/server_client.dart';
+import '../core/video_place.dart';
 import 'contents.dart';
 import 'course_standing.dart';
 import 'results.dart';
 
-/// Knows what is in a [Course], and how far the learner called [username] is.
+/// Knows what is in a [Course], and how far the learner is.
 class CourseRepository {
-  CourseRepository(this._server, Course course, {required String username})
-    : _contentsPath = Uri(
-        path: '/api/mobile/v4/course_info/blocks/',
-        queryParameters: {
-          'course_id': course.id,
-          'username': username,
-          'depth': 'all',
-          // Down to what is in a unit.
-          'nav_depth': '4',
-          // Without the last three, the server leaves out what is locked and
-          // exams with a time limit, but counts them.
-          'requested_fields':
-              'completion,graded,format,due,has_score,weight,'
-              'gated_content,show_gated_sections,special_exam_info',
-        },
-      ).toString(),
-      _lastDonePath =
-          '/api/mobile/v1/users/${Uri.encodeComponent(username)}'
-          '/course_status_info/${Uri.encodeComponent(course.id)}',
-      _resultsPath =
-          '/api/course_home/progress/${Uri.encodeComponent(course.id)}';
+  CourseRepository(
+    this._server,
+    this._videoPlaces,
+    this._course, {
+    required this._username,
+  }) : _contentsPath = Uri(
+         path: '/api/mobile/v4/course_info/blocks/',
+         queryParameters: {
+           'course_id': _course.id,
+           'username': _username,
+           'depth': 'all',
+           // Down to what is in a unit.
+           'nav_depth': '4',
+           // Without the last three, the server leaves out what is locked and
+           // exams with a time limit, but counts them.
+           'requested_fields':
+               'completion,graded,format,due,has_score,weight,'
+               'gated_content,show_gated_sections,special_exam_info',
+           // Where each video is, and its transcripts.
+           'student_view_data': 'video',
+         },
+       ).toString(),
+       _lastDonePath =
+           '/api/mobile/v1/users/${Uri.encodeComponent(_username)}'
+           '/course_status_info/${Uri.encodeComponent(_course.id)}',
+       _resultsPath =
+           '/api/course_home/progress/${Uri.encodeComponent(_course.id)}';
 
   final ServerClient _server;
+  final VideoPlaces _videoPlaces;
+  final Course _course;
+  final String _username;
   final String _contentsPath;
   final String _lastDonePath;
   final String _resultsPath;
@@ -44,6 +55,7 @@ class CourseRepository {
       contents: contents,
       lastDone: lastDone.id,
       results: await _keptResults(),
+      videoPlaces: await _videoPlaces.read(),
     );
   }
 
@@ -64,14 +76,31 @@ class CourseRepository {
     final before = await _keptResults();
     final contents = await askedContents;
     final lastDone = (await askedLastDone).id;
+    final videoPlaces = await _videoPlaces.read();
     CourseStanding withResults(Results? results) => CourseStanding(
       contents: contents,
       lastDone: lastDone,
       results: results,
+      videoPlaces: videoPlaces,
     );
     yield withResults(before);
     yield withResults(await askedResults);
   }
+
+  /// Tells the server that the learner completed the block called [id], when it
+  /// can't see that for itself. Throws a `Problem` if it doesn't work.
+  Future<void> complete(String id) => _server.post(
+    '/api/completion/v1/completion-batch',
+    json: {
+      'username': _username,
+      'course_key': _course.id,
+      'blocks': {id: 1.0},
+    },
+  );
+
+  /// Remembers how far the learner is in the video called [id].
+  Future<void> keepPlace(String id, VideoPlace place) =>
+      _videoPlaces.write(id, place);
 
   Future<Results?> _keptResults() async =>
       Results.fromJson(await _server.kept(_resultsPath));

@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import '../core/server/answer_cubit.dart';
-import 'course_standing.dart';
+import '../core/video_place.dart';
 import 'course_repository.dart';
+import 'course_standing.dart';
 import 'late_completions.dart';
 import 'results.dart';
+import 'watched_videos.dart';
 
 /// What is in a course, and how far the learner is, for its page.
 class CourseCubit extends AnswerCubit<CourseStanding> {
@@ -28,6 +30,11 @@ class CourseCubit extends AnswerCubit<CourseStanding> {
   /// server answers can be from before that.
   final _completed = <String>{};
 
+  /// The same for how far they are in the videos that they began.
+  final _videoPlaces = <String, VideoPlace>{};
+
+  late final _watched = WatchedVideos(_repository.complete, complete);
+
   /// Whether the learner is in a lesson. The app asks for the server's numbers
   /// when they come back from it.
   bool _isInLesson = false;
@@ -40,7 +47,9 @@ class CourseCubit extends AnswerCubit<CourseStanding> {
 
   @override
   Stream<CourseStanding> newest() => _repository.newest().map(
-    (standing) => _completed.fold(standing, (it, id) => it.withCompleted(id)),
+    (standing) => _completed
+        .fold(standing, (it, id) => it.withCompleted(id))
+        .withVideoPlaces(_videoPlaces),
   );
 
   @override
@@ -99,20 +108,35 @@ class CourseCubit extends AnswerCubit<CourseStanding> {
       _waitForOpening();
     }
     if (!isFirst) return;
-    emit(
-      AnswerState(
-        answer: standing.withCompleted(id),
-        busy: state.busy,
-        problem: state.problem,
-      ),
-    );
+    _show(standing.withCompleted(id));
     // One of them may open now. Otherwise the server can wait until the learner
     // comes back from the lesson.
     if (contents.isAnyLocked || !_isInLesson) unawaited(comeBack());
   }
 
+  /// The learner watched the video called [id].
+  void watched(String id) {
+    if (!(state.answer?.contents.isCompleted(id) ?? false)) _watched.add(id);
+  }
+
+  /// The learner stopped at [place] in the video called [id].
+  void keepVideoPlace(String id, VideoPlace place) {
+    _videoPlaces[id] = place;
+    unawaited(_repository.keepPlace(id, place));
+    if (isClosed) return;
+    if (state.answer case final standing?) {
+      _show(standing.withVideoPlaces({id: place}));
+    }
+  }
+
+  /// Shows what changed on the phone. The app may be asking the server still.
+  void _show(CourseStanding standing) => emit(
+    AnswerState(answer: standing, busy: state.busy, problem: state.problem),
+  );
+
   @override
   Future<void> close() {
+    _watched.close();
     _opening?.cancel();
     _opening = null;
     return super.close();

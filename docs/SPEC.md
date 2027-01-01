@@ -218,7 +218,7 @@ Learners sign in once after updating, download their videos again, and carry on.
 - A lesson has a page of its own. The bar has the name of its **Unit**. If the **Unit** has more lessons, the page also says which one this is, such as "2 of 5", and its name.
 - "Prev" and "Next" go from lesson to lesson and straight on to the next **Unit**. They leave out empty **Units**, and "Prev" leaves out what is locked.
 - The last lesson of a **Subsection** has "Finish" instead of "Next". It says whether the learner has completed the **Subsection**, and leads to the next one or back. If the next one is locked, the app first asks the server whether it still is, and the button turns meanwhile. If it is, or there is no answer, it leads to the page that says what to complete first.
-- "Resume" opens the lesson that the learner completed last. On the Learn tab it does the same, with the course below the lesson. "Start Course" only opens the course there. A video in the list of videos opens as the lesson that it is.
+- "Resume" opens the lesson that the learner completed last. On the Learn tab it does the same, with the course below the lesson. "Start Course" only opens the course there. A video in the list of videos has a page of its own, see [Video](#video).
 - A completed lesson has a mark at the end of the bar. One with nothing to complete, such as a discussion, has it once the learner has completed something, as with units.
 - Text, problems, written assignments, Multilingual Text and similar lessons are shown as the web page Open edX already renders. Only video and discussion are native (decision record 0002).
 - The lesson page needs a web session. The app gets one with its token, copies only the session cookie, unchanged, and keeps it until a page shows it no longer works.
@@ -258,22 +258,19 @@ Learners sign in once after updating, download their videos again, and carry on.
 
 - One player on both platforms for MP4 and HLS, plus a YouTube player. As decided after [Trial B](trials/video.md), that is Flutter's own `video_player` with a small native part of ours for picture-in-picture, and a page of our own around YouTube's player.
 - A downloaded copy always plays before a stream.
-- A video counts as watched at 80%, reported once.
 - Picture-in-picture covers course videos, not YouTube. There is no Chromecast.
-
-Decided for YouTube videos on 1 January 2027, and not built yet:
-
+- Until our own videos are built, a lesson with one keeps the page that opens it in the browser. A video that has a file beside one on YouTube counts as our own, because Studio can keep the name of another video there. What follows is how YouTube's work.
 - A video starts by itself when its lesson opens, as in today's apps. When it ends, it stops, and "Next" leads on.
-- The transcript is under the video and follows it. Tapping a line goes to that place. It starts in the app's language if the video has it, and otherwise in the first language there is. The app remembers the language that the learner chooses, for the next videos too. The button for that only shows if there is more than one. A video without a transcript shows nothing about it.
-- A video goes on from where the learner stopped. Only the phone remembers that place, not the website. One that was watched to the end begins at its start again.
-- A video counts as watched once the learner is past 80% of it, also if they skipped ahead, as in today's apps. The website does the same at 95%.
-- If a video can't play, because it was removed, its owner doesn't allow it in apps or there is no internet, a short message takes its place, with "Try again" and "Open in browser".
+- The transcript is under the video and follows it. Tapping a line goes to that place. It starts in the app's language if the video has it, and otherwise in the first language there is. The app remembers the language that the learner chooses, for the next videos too. The button for that only shows if there is more than one. A video without a transcript shows nothing about it, also if the server promised one and doesn't have it.
+- If the learner moves the transcript, it stays there for a few seconds, or until the video goes on. With a screen reader it never moves by itself.
+- A video goes on from where the learner stopped. Only the phone remembers that place, not the website. One that was watched to the end begins at its start again. Logging out deletes the places, like everything else.
+- A video counts as watched once the learner is past 80% of it, also if they skipped ahead, as in today's apps. The website does the same at 95%. The app reports it once, and tries again until the server has it, for as long as the course is open. Another video that YouTube suggests doesn't count.
+- If a video can't play, because it was removed, its owner doesn't allow it in apps or there is no internet, a short message takes its place, with "Try again" and "Open in browser". If YouTube hasn't answered after 20 seconds, or the video waited that long, that counts as no internet. If the video goes on after all, the message disappears.
 - The list of videos keeps its rows. Each begins with a small picture of the video, and a line on it shows how far the learner watched. The next video on Home has a picture too.
-- A video that was opened from that list has a row of small pictures above it, and "Prev" and "Next" lead from video to video.
-- With the phone held sideways, the video is on the left and the transcript on the right. Full screen has its own button.
+- A video that was opened from that list or from Home has a row of small pictures above it, and "Prev" and "Next" lead from video to video, leaving out what is locked. The place in the course is below the pictures. A screen that is too low for all this leaves the pictures and the place out. A lesson with a video leaves out which lesson of the **Unit** it is then.
+- With the phone held sideways, the video is on the left and the transcript on the right. Full screen has its own button. On Android the app shows it, and turns the screen for a wide video.
 - The buttons on the video are YouTube's own, and speed and quality are in its menu, because YouTube allows nothing drawn over its player. Its links, such as "Watch on YouTube", open in the browser.
-- The video stops when the learner leaves the lesson or the app.
-- Until our own videos are built, a lesson with one keeps the page that opens it in the browser.
+- The video stops when the learner leaves the lesson or the app, and doesn't begin if they left before it could. So the app closes the small window that an iPhone offers in full screen.
 
 ### Data on the device
 
@@ -340,7 +337,7 @@ No new backend code is needed for launch. The app uses the standard Open edX API
 
 ## Testing Decisions
 
-**What makes a good test here:** it does what a learner does and checks what a learner sees. It doesn't know about Cubits, repositories or tables, so we can rearrange the code without rewriting tests. There is one exception, which no test uses itself: to wait until a page has its answer, however slow the computer is, `test/pages_asking.dart` watches the Cubits.
+**What makes a good test here:** it does what a learner does and checks what a learner sees. It doesn't know about Cubits, repositories or tables, so we can rearrange the code without rewriting tests. There are two exceptions. To wait until a page has its answer, however slow the computer is, `test/pages_asking.dart` watches the Cubits. And to see that an update of the app keeps working with the database of an earlier one, a test makes that older database itself.
 
 ### The main seam: the whole app against a fake server
 
@@ -367,13 +364,15 @@ A fake can't prove that a real lesson page or video works. Before each test buil
 
 - signing in;
 - completing one lesson of each kind;
+- a YouTube video on an iPhone: that it goes on from where the learner stopped, where a simulator often gets stuck, and that its full screen has no small window;
+- a YouTube video that begins with an advertisement: watching only that must not count as watching the video;
 - downloading a video and playing it in flight mode;
 - choosing a file for a written assignment, because the phone's own picker covers the app and no test can press in it;
 - before launch, installing over the live app.
 
 ### Tested on its own
 
-The script of ours in a lesson page runs inside a web page, so it has its own tests. `make pull_translations` isn't part of the app, so it is tested against a small made-up translations repository. The server client has a small test of its own too: when several requests need a new token at once, they share one renewal. On a screen they only meet by chance.
+Our scripts in a lesson page and around YouTube's player run inside web pages, so they have their own tests. `make pull_translations` isn't part of the app, so it is tested against a small made-up translations repository. The server client has a small test of its own too: when several requests need a new token at once, they share one renewal. On a screen they only meet by chance.
 
 ### Prior art
 

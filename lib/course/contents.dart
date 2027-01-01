@@ -1,5 +1,7 @@
 import '../core/progress.dart';
 import '../core/server/read_json.dart';
+import '../core/video_place.dart';
+import 'youtube_video.dart';
 
 /// What is in a course, in order, and what of it the learner has completed.
 class Contents {
@@ -54,6 +56,12 @@ class Contents {
     _ => null,
   };
 
+  /// Whether the learner completed the block called [id].
+  bool isCompleted(String id) => switch (_blocks[id]) {
+    {'completion': 1} => true,
+    _ => false,
+  };
+
   /// Those that have something the learner can see.
   final List<Section> sections;
 
@@ -99,13 +107,18 @@ class Contents {
         if (part.isVideo) Video(part, place.at(part.id)),
   ];
 
+  /// Those that the learner can open.
+  late final List<Video> openVideos = [
+    for (final video in videos)
+      if (!video.place.subsection.isLocked) video,
+  ];
+
   /// Null if there are no videos.
   Progress? get videosDone => Progress.of(videos, (it) => it.isComplete);
 
   /// The first video that the learner can open and hasn't watched.
-  Video? get nextVideo => videos
-      .where((video) => !video.place.subsection.isLocked && !video.isComplete)
-      .firstOrNull;
+  Video? get nextVideo =>
+      openVideos.where((video) => !video.isComplete).firstOrNull;
 
   /// The subsection called [id], or null if the learner can't see it.
   PlacedSubsection? subsection(String id) =>
@@ -263,6 +276,7 @@ class Block {
     required this.parts,
     required this.page,
     required this.browserPage,
+    required this.onYouTube,
     required this._completion,
     required this._givesPoints,
   });
@@ -281,6 +295,7 @@ class Block {
     ],
     page: _addressFrom(json['student_view_url']),
     browserPage: _addressFrom(json['lms_web_url']),
+    onYouTube: YouTubeVideo.fromJson(json['student_view_data']),
     completion: switch (json['completion']) {
       final num completion => completion,
       _ => null,
@@ -298,6 +313,9 @@ class Block {
 
   /// Where it is on the website, for the phone's browser.
   final Uri? browserPage;
+
+  /// The video, if this is one and the app can play it.
+  final YouTubeVideo? onYouTube;
 
   /// From 0 to 1. Null if there is nothing to complete, as with a discussion.
   final num? _completion;
@@ -404,7 +422,10 @@ class Lesson {
   String get name => _block.name;
   bool get isComplete => _block.isComplete;
 
-  /// Its web page, or null if the app can't show it.
+  /// The video, if it is one that the app can play.
+  YouTubeVideo? get onYouTube => _block.onYouTube;
+
+  /// Its web page, or null if the app doesn't show that.
   Uri? get page => _pages.contains(_block.type) ? _block.page : null;
 
   /// Where it is on the website, for the phone's browser.
@@ -415,14 +436,27 @@ class Lesson {
   bool has(String id) => _block.has(id);
 }
 
+/// A video in a course, among the others.
 class Video {
   const Video(this._block, this.place);
 
   final Block _block;
   final Place place;
 
+  String get id => _block.id;
   String get name => _block.name;
   bool get isComplete => _block.isComplete;
+
+  /// Null if it isn't one that the app can play.
+  YouTubeVideo? get onYouTube => _block.onYouTube;
+
+  /// Where it is on the website, for the phone's browser.
+  Uri? get browserPage => _block.browserPage;
+
+  /// How much of it the learner watched, if they are at [place] in it. Whoever
+  /// completed it watched all.
+  int percentWatched(VideoPlace? place) =>
+      isComplete ? 100 : ((place?.part ?? 0) * 100).floor();
 }
 
 /// The parts of the block called [id], in order.

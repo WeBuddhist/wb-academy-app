@@ -28,7 +28,7 @@ We assume the people who maintain the native apps will build this, that they are
 
 ## How the app is built
 
-- **One app, one folder per feature:** `auth`, `learn`, `course`, `lesson`, `discover`, `discussion`, `downloads`, `profile`, plus `home` for the tabs and `core` for what they share. We don't copy the native apps' separate modules.
+- **One app, one folder per feature:** `auth`, `learn`, `course`, `lesson`, `video`, `discover`, `discussion`, `downloads`, `profile`, plus `home` for the tabs and `core` for what they share. We don't copy the native apps' separate modules.
 - **Three layers in each feature:** screens, a Cubit that holds the screen's state, and a repository that talks to the server and the database. A Cubit plays the same part as a ViewModel. One for a page about what the server knows extends `AnswerCubit`, which shows the answer from last time and asks for the newest. Screens never call the server directly, except the server status that only testers see. Pictures come from the `PictureStore`, which keeps them on the phone. When something doesn't work, the repository throws a `Problem`, which knows what to tell the learner, and the screen shows it, usually in a `ProblemText`. Above courses it is a `ProblemCard`, with a button to try again.
 - **Storage:** one SQLite database through Drift for courses, downloads and unsent work. Sign-in tokens go in the phone's secure storage. The chosen language and theme go in its ordinary settings. Table design leaves room for offline lessons.
 - **Two looks:** `core/parts` has the parts that look different on an iPhone and on Android. Screens use those, and never ask which phone it is to choose a look.

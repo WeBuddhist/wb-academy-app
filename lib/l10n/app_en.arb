@@ -212,6 +212,15 @@
       }
     }
   },
+  "courseAccessibilityVideoPercentageCompleted": "{percent} percent completed",
+  "@courseAccessibilityVideoPercentageCompleted": {
+    "description": "Read aloud for a video in a list that the learner has begun.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "courseAccessibilityVideoProgressSection": "Video progress {done} of {total} Completed.",
   "@courseAccessibilityVideoProgressSection": {
     "description": "Read aloud for how many videos of a course the learner watched.",
@@ -221,6 +230,36 @@
       },
       "total": {
         "type": "int"
+      }
+    }
+  },
+  "courseAccessibilityVideoThumbnailCompleted": "{videoName}, completed",
+  "@courseAccessibilityVideoThumbnailCompleted": {
+    "description": "Read aloud for the small picture of a video.",
+    "placeholders": {
+      "videoName": {
+        "type": "String"
+      }
+    }
+  },
+  "courseAccessibilityVideoThumbnailInProgress": "{videoName}, {percent}% watched",
+  "@courseAccessibilityVideoThumbnailInProgress": {
+    "description": "Read aloud for the small picture of a video.",
+    "placeholders": {
+      "videoName": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "courseAccessibilityVideoThumbnailNotStarted": "{videoName}, not started",
+  "@courseAccessibilityVideoThumbnailNotStarted": {
+    "description": "Read aloud for the small picture of a video.",
+    "placeholders": {
+      "videoName": {
+        "type": "String"
       }
     }
   },
@@ -439,6 +478,14 @@
     "description": "Shows in place of a part of a course that the app can't show."
   },
   "courseOutlineCourseHasntStarted": "This course hasn't started yet.",
+  "courseSubtitlesTitle": "Subtitles",
+  "@courseSubtitlesTitle": {
+    "description": "Above what is said in a video, which the learner can read."
+  },
+  "courseVideoNotPlayable": "This video doesn’t play in the app.",
+  "@courseVideoNotPlayable": {
+    "description": "Shows in place of a video, such as one that was removed."
+  },
   "dashboardEmptySubtitle": "You are not enrolled in any courses yet.",
   "dashboardHeaderCourses": "Courses",
   "@dashboardHeaderCourses": {

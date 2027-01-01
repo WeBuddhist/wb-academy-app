@@ -67,15 +67,24 @@ Future<void> openApp(WidgetTester tester, String version) async {
   await tester.pump(Duration.zero);
 }
 
-/// Leaves the app for another one, and opens it again.
-void leaveAndComeBack(WidgetTester tester) => [
+/// Leaves the app for another one.
+void leave(WidgetTester tester) => [
   AppLifecycleState.inactive,
   AppLifecycleState.hidden,
   AppLifecycleState.paused,
+].forEach(tester.binding.handleAppLifecycleStateChanged);
+
+/// Opens the app again after that.
+void comeBack(WidgetTester tester) => [
   AppLifecycleState.hidden,
   AppLifecycleState.inactive,
   AppLifecycleState.resumed,
 ].forEach(tester.binding.handleAppLifecycleStateChanged);
+
+void leaveAndComeBack(WidgetTester tester) {
+  leave(tester);
+  comeBack(tester);
+}
 
 class _Folders extends PathProviderPlatform {
   _Folders(this._path);

@@ -114,8 +114,8 @@ class HomeTab extends StatelessWidget {
                 onOpenList: onOpenList,
               ),
               texts.courseCourseContentVideos: VideosCard(
-                contents,
-                onOpen: open,
+                standing,
+                onOpen: (video) => openVideo(context, video, from: course.name),
                 onOpenList: onOpenList,
               ),
               texts.courseCourseContentAssignments: AssignmentsCard(

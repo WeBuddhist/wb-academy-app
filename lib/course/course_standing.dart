@@ -1,4 +1,5 @@
 import '../core/progress.dart';
+import '../core/video_place.dart';
 import 'contents.dart';
 import 'results.dart';
 
@@ -9,6 +10,7 @@ class CourseStanding {
     required this.contents,
     required this.lastDone,
     required this.results,
+    required this.videoPlaces,
   });
 
   /// The same, once the learner completed the block called [id]. Nothing
@@ -19,9 +21,19 @@ class CourseStanding {
           contents: contents,
           lastDone: id,
           results: results,
+          videoPlaces: videoPlaces,
         ),
         null => this,
       };
+
+  /// The same, once the learner is at these [places] in videos.
+  CourseStanding withVideoPlaces(Map<String, VideoPlace> places) =>
+      CourseStanding(
+        contents: contents,
+        lastDone: lastDone,
+        results: results,
+        videoPlaces: {...videoPlaces, ...places},
+      );
 
   final Contents contents;
 
@@ -30,6 +42,9 @@ class CourseStanding {
 
   /// Null if the app doesn't know them yet.
   final Results? results;
+
+  /// How far the learner is in the videos that they began, by the id of each.
+  final Map<String, VideoPlace> videoPlaces;
 
   /// Whether the learner completed anything. Until then, not even a unit with
   /// nothing to complete counts, as on the website.

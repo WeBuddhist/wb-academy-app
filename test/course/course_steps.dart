@@ -5,6 +5,7 @@ import 'package:wb_academy/core/parts/buttons.dart';
 import 'package:wb_academy/core/parts/cupertino_rows.dart';
 import 'package:wb_academy/core/parts/notice_row.dart';
 import 'package:wb_academy/lesson/lesson_screen.dart';
+import 'package:wb_academy/lesson/video_screen.dart';
 
 import '../auth/sign_in_steps.dart';
 import '../both_phones.dart';
@@ -88,15 +89,21 @@ Finder onScreen(String text) => find.text(text).hitTestable();
 /// The row with [title] on the card that shows.
 Finder row(String title) => find.widgetWithText(NoticeRow, title).hitTestable();
 
-/// Whether [button] leads to the page of [unit]. Goes back afterwards.
+/// Whether [button] leads to the page called [title], of a unit or a video. Goes
+/// back afterwards.
 Future<void> expectLeadsTo(
   WidgetTester tester,
   Finder button,
-  String unit,
+  String title,
 ) async {
   await tapAndWait(tester, button);
   expect(
-    find.descendant(of: find.byType(LessonScreen), matching: find.text(unit)),
+    find.descendant(
+      of: find.byWidgetPredicate(
+        (it) => it is LessonScreen || it is VideoScreen,
+      ),
+      matching: find.text(title),
+    ),
     findsOneWidget,
   );
   // The course asks the server again then.

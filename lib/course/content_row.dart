@@ -6,14 +6,17 @@ import '../core/theme.dart';
 import '../l10n/texts.dart';
 
 /// Makes a row for something in a course, called [name]. Its [icon] gives way to
-/// a mark if it [isDone] or [isLocked]. [about] says what kind it is or where it
-/// is, and [due] when it is due.
+/// a mark if it [isDone] or [isLocked], or to a [picture] that shows that itself.
+/// [howFar] says to a screen reader how far the learner is, if it isn't done.
+/// [about] says what kind it is or where it is, and [due] when it is due.
 GroupRow contentRow(
   BuildContext context,
   String name, {
-  required AppIcon icon,
+  AppIcon? icon,
   required bool isDone,
   required Future<void> Function() onTap,
+  Widget? picture,
+  String? howFar,
   bool isLocked = false,
   String? about,
   String? due,
@@ -23,12 +26,14 @@ GroupRow contentRow(
   final last = isLocked ? texts.courseCourseContainerProgressLocked : due;
   return GroupRow(
     icon: switch (null) {
+      _ when picture != null => null,
       _ when isLocked => AppIcon.locked,
       _ when isDone => AppIcon.done,
       _ => icon,
     },
+    picture: picture,
     title: Text(name, style: const TextStyle().forNames),
-    meaning: isDone ? texts.courseCourseContainerProgressCompleted : null,
+    meaning: isDone ? texts.courseCourseContainerProgressCompleted : howFar,
     note: about == null && last == null
         ? null
         : Text.rich(

@@ -51,11 +51,7 @@ class ContentTab extends StatelessWidget {
         if (standing != null)
           switch (list) {
             ContentList.all => AllContents(course, standing, sides: sides),
-            ContentList.videos => VideosList(
-              course,
-              standing.contents,
-              sides: sides,
-            ),
+            ContentList.videos => VideosList(course, standing, sides: sides),
             ContentList.assignments => AssignmentsList(
               course,
               standing,

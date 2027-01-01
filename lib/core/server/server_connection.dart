@@ -31,10 +31,12 @@ enum ServerFailure implements Problem {
 }
 
 class ServerAnswer {
-  const ServerAnswer(this.status, this._body, {this.cookies = const []});
+  const ServerAnswer(this.status, this.text, {this.cookies = const []});
 
   final int status;
-  final String _body;
+
+  /// All of it, as it came.
+  final String text;
 
   /// Those that the server set, as it wrote them.
   final List<String> cookies;
@@ -43,7 +45,7 @@ class ServerAnswer {
   /// page of a hotel's Wi-Fi.
   Object? get json {
     try {
-      return jsonDecode(_body);
+      return jsonDecode(text);
     } on FormatException {
       return null;
     }
@@ -61,12 +63,15 @@ class ServerConnection {
 
   final _client = PatientClient();
 
+  /// Sends either a [form] or some [json], if anything.
+  ///
   /// Throws [ServerFailure.offline] if no complete answer comes.
   Future<ServerAnswer> send(
     String method,
     String path, {
     Map<String, String> headers = const {},
     Map<String, String>? form,
+    Object? json,
   }) async {
     try {
       final (:status, headers: received, :bytes) = await _client.send(
@@ -75,14 +80,22 @@ class ServerConnection {
         prepare: (request) {
           request.headers.set(HttpHeaders.acceptLanguageHeader, language());
           headers.forEach(request.headers.set);
-          if (form == null) return;
-          final body = utf8.encode(Uri(queryParameters: form).query);
+          final (kind, text) = switch ((form, json)) {
+            (final form?, _) => (
+              'x-www-form-urlencoded',
+              Uri(queryParameters: form).query,
+            ),
+            (_, final json?) => ('json', jsonEncode(json)),
+            _ => (null, ''),
+          };
+          if (kind == null) return;
+          final body = utf8.encode(text);
           request.headers.contentType = ContentType(
             'application',
-            'x-www-form-urlencoded',
+            kind,
             charset: 'utf-8',
           );
-          // Without its length, Open edX sees an empty form.
+          // Without its length, Open edX sees nothing in it.
           request.contentLength = body.length;
           request.add(body);
         },

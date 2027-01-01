@@ -13,6 +13,12 @@ Text videosInWords(Texts texts, Progress videos) {
   );
 }
 
+/// Says to a screen reader that the learner watched [percent] of a video. Null if
+/// they haven't begun.
+String? howFarInWords(Texts texts, int percent) => percent > 0
+    ? texts.courseAccessibilityVideoPercentageCompleted(percent)
+    : null;
+
 /// Says how many assignments of a kind the learner completed and, if the app knows
 /// their [weight], how many percent of the grade they are. Only a screen reader
 /// says that it is about assignments.

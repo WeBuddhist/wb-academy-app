@@ -2,9 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../core/open_in_browser.dart';
 import '../core/open_page.dart';
 import '../core/parts/ask.dart';
-import '../core/parts/buttons.dart';
 import '../core/parts/wait.dart';
 import '../core/problem_card.dart';
 import '../core/server/server_client.dart';
@@ -116,19 +116,6 @@ class _PageState extends State<_Page> {
       ],
     );
   }
-}
-
-/// Leads to a lesson on the website, at [page].
-class OpenInBrowser extends StatelessWidget {
-  const OpenInBrowser(this.page, {super.key});
-
-  final Uri page;
-
-  @override
-  Widget build(BuildContext context) => LinkButton(
-    onPressed: () => openPage(context, page),
-    child: Text(Texts.of(context).courseNotAvaliableButton),
-  );
 }
 
 /// Where the text will be, while the app waits for it.

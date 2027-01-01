@@ -16,6 +16,7 @@ import 'course_standing.dart';
 import 'course_tab.dart';
 import 'progress_in_words.dart';
 import 'results.dart';
+import 'video_picture.dart';
 
 /// How much of the course the learner has completed, and what comes next.
 class CompletionCard extends StatelessWidget {
@@ -64,20 +65,21 @@ class CompletionCard extends StatelessWidget {
 /// How many videos the learner watched, and which one is next.
 class VideosCard extends StatelessWidget {
   const VideosCard(
-    this.contents, {
+    this.standing, {
     required this.onOpen,
     required this.onOpenList,
     super.key,
   });
 
-  final Contents contents;
-  final ValueChanged<Place> onOpen;
+  final CourseStanding standing;
+  final ValueChanged<Video> onOpen;
   final ValueChanged<ContentList> onOpenList;
 
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final title = texts.courseCourseContentVideos;
+    final contents = standing.contents;
     final done = contents.videosDone;
     if (done == null) {
       return _HomeCard(
@@ -95,10 +97,14 @@ class VideosCard extends StatelessWidget {
         if (contents.nextVideo case final next?) ...[
           _Label(texts.courseCourseCarouselNextVideo),
           _NextRow(
-            icon: AppIcon.video,
+            picture: VideoPicture(next, place: standing.videoPlaces[next.id]),
             name: next.name,
             note: next.place.subsection.name,
-            onTap: () => onOpen(next.place),
+            meaning: howFarInWords(
+              texts,
+              next.percentWatched(standing.videoPlaces[next.id]),
+            ),
+            onTap: () => onOpen(next),
           ),
         ] else if (done.isAll)
           Text(texts.courseCourseCarouselAllVideosCompleted),
@@ -319,16 +325,20 @@ class _Label extends StatelessWidget {
 /// Says what is next, and leads there.
 class _NextRow extends StatelessWidget {
   const _NextRow({
-    required this.icon,
     required this.name,
     required this.note,
     required this.onTap,
+    this.icon,
+    this.picture,
+    this.meaning,
     this.urgent = false,
   });
 
-  final AppIcon icon;
+  final AppIcon? icon;
+  final Widget? picture;
   final String name;
   final String note;
+  final String? meaning;
   final bool urgent;
   final VoidCallback onTap;
 
@@ -337,6 +347,7 @@ class _NextRow extends StatelessWidget {
     final ThemeData(colorScheme: colors, :textTheme) = Theme.of(context);
     return NoticeRow(
       icon: icon,
+      picture: picture,
       urgent: urgent,
       title: Text(
         name,
@@ -346,6 +357,7 @@ class _NextRow extends StatelessWidget {
       ),
       // Often a name too.
       note: Text(note, style: const TextStyle().forNames),
+      meaning: meaning,
       onTap: onTap,
     );
   }

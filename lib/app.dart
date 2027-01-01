@@ -8,9 +8,9 @@ import 'auth/auth_repository.dart';
 import 'auth/phone_accounts.dart';
 import 'auth/sign_in_screen.dart';
 import 'auth/welcome_screen.dart';
+import 'core/learner_store.dart';
 import 'core/licences.dart';
 import 'core/pictures/picture_store.dart';
-import 'core/server/answer_store.dart';
 import 'core/server/https_only.dart';
 import 'core/server/server_client.dart';
 import 'core/settings/app_language.dart';
@@ -19,9 +19,9 @@ import 'core/settings/preferences_cubit.dart';
 import 'core/theme.dart';
 import 'core/tibetan_dates.dart';
 import 'core/web_pages.dart';
+import 'course/late_completions.dart';
 import 'home/home_screen.dart';
 import 'l10n/texts.dart';
-import 'course/late_completions.dart';
 import 'learn/learn_cubit.dart';
 import 'learn/learn_repository.dart';
 
@@ -33,9 +33,10 @@ Future<void> startApp(AppSettings settings) async {
   final preferences = await PreferencesCubit.open();
   final pictures = PictureStore();
   final pages = WebPages();
+  final learnerStore = LearnerStore();
   final server = ServerClient(
     settings,
-    answers: AnswerStore(),
+    learnerStore: learnerStore,
     pictures: pictures,
     pages: pages,
     language: () => preferences.state.language.code,
@@ -45,6 +46,7 @@ Future<void> startApp(AppSettings settings) async {
       providers: [
         RepositoryProvider.value(value: settings),
         RepositoryProvider.value(value: server),
+        RepositoryProvider.value(value: learnerStore),
         RepositoryProvider.value(value: pictures),
         RepositoryProvider.value(value: pages),
         RepositoryProvider(create: (_) => LateCompletions()),

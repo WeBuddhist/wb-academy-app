@@ -4,7 +4,7 @@ A throwaway app played real course videos and showed what we learned about each 
 
 [The tag `trials`](https://github.com/WeBuddhist/wb-academy-app/tree/trials) is the last version that has it, with [how to run it](https://github.com/WeBuddhist/wb-academy-app/blob/trials/docs/trials/video.md#try-it).
 
-An iPhone simulator has no small window, but an iPad simulator does. YouTube never starts in either, not even in Safari, so only a real iPhone can answer for YouTube.
+An iPhone simulator has no small window, but an iPad simulator does. YouTube didn't start in either then, not even in Safari, so only a real iPhone could answer for YouTube. Step 3 found that a simulator does play some videos, such as those of our courses on staging, but often gets stuck when one begins in the middle.
 
 The trial's device test didn't pass on a real iPhone: the app couldn't sign in to the pretend server on the phone, and we don't know why.
 
@@ -93,7 +93,7 @@ This Nokia is the oldest Android phone tried so far.
 Found on the way, for step 3 of the plan:
 
 - **Staging offers an English transcript for videos that have none**, and then answers 404. The server's code adds English to the list without looking for the file. The trial shows "The transcript didn't load (404)", but the real app should treat that answer as "no transcript" and show nothing. On 1 January 2027 we asked for one transcript in each of 40 courses there: 11 came, 28 answered 404 and one 500.
-- **YouTube's full screen on an iPhone has a small window button.** The iPhone draws that full screen, not our app. YouTube forbids a small window, so find a way to switch the button off.
+- **YouTube's full screen on an iPhone has a small window button.** The iPhone draws that full screen, not our app. YouTube forbids a small window, so find a way to switch the button off. Step 3 closes the window as soon as it opens, which still has to be seen on a real iPhone.
 - **On an iPhone the small window stays open after the learner comes back**, and covers the top of the lesson, with its Back button. Close it then.
 - **Loading needs a sign.** While a video loads, the screen is black and the length says 0:00. On the iPhone this took several seconds.
 - **Downloads are large.** A video of 3 minutes and 15 seconds was 159 MB. Show the size before the download starts. For videos whose address was typed in Studio the server gives one file, no other qualities, and 0 as its size, so the app has to ask the file's own server.

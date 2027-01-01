@@ -16,6 +16,7 @@ import 'fake_contents.dart';
 import 'fake_courses.dart';
 import 'fake_lms.dart';
 import 'fake_web_view.dart';
+import 'lesson/transcript_test.dart' show english;
 import 'open_app.dart';
 import 'real_fonts.dart';
 import 'wait_for.dart';
@@ -129,6 +130,26 @@ void main() {
     expectNothingFromAndroid();
     await tapAndWait(tester, find.text('Finish'));
     expect(find.text('Back to outline'), findsOneWidget);
+    expectNothingFromAndroid();
+  }, variant: onIPhone);
+
+  testWidgets('nor has a video with others above it', (tester) async {
+    accounts.contents.sections.first.parts.first.parts.add(
+      FakeBlock.unit('More', [
+        FakeBlock.video(
+          'The talk',
+          transcripts: {'en': english, 'bo': english},
+        ),
+      ]),
+    );
+    await openContent(tester, 'Videos');
+    await tester.ensureVisible(find.text('The talk'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The talk'));
+    await letRequestsFinish(tester);
+    FakeWebView.current.video!.arrive();
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome.'), findsOneWidget);
     expectNothingFromAndroid();
   }, variant: onIPhone);
 

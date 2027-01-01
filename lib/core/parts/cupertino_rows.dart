@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
 import 'app_icon.dart';
+import 'beside_picture.dart';
 import 'keyboard_press.dart';
 
 /// Rows that belong together, in one white block, as in the iPhone's settings.
@@ -37,9 +38,13 @@ class CupertinoRows extends StatelessWidget {
             separatorColor: colors.outlineVariant,
             // Lines start where the text does.
             dividerMargin: CupertinoRow._side,
-            additionalDividerMargin: children.any((row) => row.icon != null)
-                ? CupertinoRow._iconSize + CupertinoRow._iconToTitle
-                : 0,
+            additionalDividerMargin: switch (null) {
+              _ when children.any((row) => row.picture != null) =>
+                BesidePicture.width + BesidePicture.space,
+              _ when children.any((row) => row.icon != null) =>
+                CupertinoRow._iconSize + CupertinoRow._iconToTitle,
+              _ => 0,
+            },
             children: children,
           ),
         ],
@@ -54,6 +59,7 @@ class CupertinoRow extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.icon,
+    this.picture,
     this.value,
     this.valueBelow = false,
     this.trailing,
@@ -76,6 +82,9 @@ class CupertinoRow extends StatelessWidget {
 
   final Widget title;
   final AppIcon? icon;
+
+  /// In place of the [icon].
+  final Widget? picture;
 
   /// What is chosen now, or what else to know.
   final Widget? value;
@@ -111,6 +120,11 @@ class CupertinoRow extends StatelessWidget {
       ),
       null => null,
     };
+    final title = WholeText(
+      style: risky ? style.copyWith(color: colors.error) : style,
+      align: risky ? TextAlign.center : null,
+      child: this.title,
+    );
     return RowButton(
       onPress: onTap,
       chosen: chosen,
@@ -128,14 +142,11 @@ class CupertinoRow extends StatelessWidget {
           final icon? => Icon(icon.of(context), color: colors.secondary),
           null => null,
         },
-        title: risky
-            ? WholeText(
-                style: style.copyWith(color: colors.error),
-                align: TextAlign.center,
-                child: title,
-              )
-            : WholeText(style: style, child: title),
-        subtitle: beside ? null : value,
+        title: switch (picture) {
+          final picture? => BesidePicture(picture, words: [title, ?value]),
+          null => title,
+        },
+        subtitle: beside || picture != null ? null : value,
         additionalInfo: beside && value != null
             ? ConstrainedBox(
                 constraints: BoxConstraints(

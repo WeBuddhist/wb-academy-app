@@ -48,11 +48,19 @@ class FakeBlock {
       kind = null,
       due = null;
 
-  FakeBlock.video(this.name, {this.done = false})
-    : type = 'video',
-      parts = const [],
-      kind = null,
-      due = null;
+  /// [youTube] is its name there, if it is there. [file] is the address of our
+  /// own. [transcripts] has the file for each language, or null for one that the
+  /// server only promises.
+  FakeBlock.video(
+    this.name, {
+    this.done = false,
+    this.youTube = 'abcDEF_-123',
+    this.file,
+    this.transcripts = const {},
+  }) : type = 'video',
+       parts = const [],
+       kind = null,
+       due = null;
 
   FakeBlock.problem({this.done = false})
     : type = 'problem',
@@ -109,6 +117,12 @@ class FakeBlock {
   bool? done;
   final String? kind;
   final String? due;
+
+  /// Where a video is. It can also be on the website alone, and then the server
+  /// says nothing else about it.
+  String? youTube;
+  String? file;
+  Map<String, String?> transcripts = const {};
 
   /// Whether the learner must first complete another subsection.
   bool isLocked = false;
@@ -179,6 +193,7 @@ class FakeBlock {
 class FakeContents {
   static const _blocks = '/api/mobile/v4/course_info/blocks/';
   static const _progress = '/api/course_home/progress/';
+  static const _transcript = '/handler_noauth/transcript/download';
 
   /// Whether this part of the server answers for [path], if the learner is called
   /// [username].
@@ -240,11 +255,20 @@ class FakeContents {
   /// Which addresses the server has trouble with, by a part of them.
   String? troubleWith;
 
+  /// What the app may not say is completed, though it should be.
+  FakeBlock? refuses;
+
   /// Holds back only how far the learner is.
   Completer<void>? holdsProgress;
 
   /// Holds back only what is in the course.
   Completer<void>? holdsContents;
+
+  /// Holds back only the answer to what the app says is completed.
+  Completer<void>? holdsReports;
+
+  /// Holds back only the transcripts of videos.
+  Completer<void>? holdsTranscripts;
 
   /// The courses that the app asked about, in order.
   final asked = <String>[];
@@ -261,6 +285,58 @@ class FakeContents {
   void complete(FakeBlock block) {
     block.done = true;
     last = block;
+  }
+
+  /// What the app itself said that the learner completed, in order.
+  final reported = <String>[];
+
+  /// Takes in what the app says that the learner completed, if [json] says it as
+  /// the real server wants it.
+  Future<void> answerReport(HttpRequest request, Object? json) async {
+    await FakeLms.holdBack(holdsReports);
+    if (troubleWith case final part? when request.uri.path.contains(part)) {
+      request.response.statusCode = trouble;
+      return;
+    }
+    if (json
+        case {
+          'username': 'tashi',
+          'course_key': final String course,
+          'blocks': final Map<String, Object?> blocks,
+        }
+        when asked.contains(course) &&
+            blocks.values.every((it) => it == 1) &&
+            !blocks.keys.any((it) => refuses != null && it == idOf(refuses!))) {
+      for (final id in blocks.keys) {
+        complete(_all.singleWhere((it) => idOf(it) == id));
+        reported.add(id);
+      }
+      request.response.write('{"detail": "ok"}');
+    } else {
+      request.response.statusCode = HttpStatus.badRequest;
+    }
+  }
+
+  /// Whether [answerWithTranscript] is for [path].
+  static bool isTranscript(String path) => path.endsWith(_transcript);
+
+  /// Anyone may have one. The server promises more of them than it has.
+  Future<void> answerWithTranscript(HttpRequest request) async {
+    final block = request.uri.pathSegments[3];
+    final video = _all.singleWhere((it) => idOf(it) == block);
+    await FakeLms.holdBack(holdsTranscripts);
+    switch (video.transcripts[request.uri.queryParameters['lang']]) {
+      case final file?:
+        request.response
+          ..headers.contentType = ContentType(
+            'application',
+            'x-subrip',
+            charset: 'utf-8',
+          )
+          ..write(file);
+      case null:
+        request.response.statusCode = HttpStatus.notFound;
+    }
   }
 
   Future<void> answer(HttpRequest request) async {
@@ -334,6 +410,8 @@ class FakeContents {
         'display_name': block.name,
         'student_view_url': '$site/xblock/${idOf(block)}',
         'lms_web_url': '$site/courses/course-v1:Demo/jump_to/${idOf(block)}',
+        if (asks['student_view_data'] == 'video' && block.type == 'video')
+          'student_view_data': _videoData(block),
         for (final field in fields) field: ?all[field],
         if (deep) 'descendants': [for (final part in parts) idOf(part)],
       };
@@ -353,6 +431,32 @@ class FakeContents {
             .where((it) => it.isHandedIn)
             .length,
       },
+    };
+  }
+
+  Map<String, Object?> _videoData(FakeBlock video) {
+    final FakeBlock(:youTube, :file, :transcripts) = video;
+    if (youTube == null && file == null) return {'only_on_web': true};
+    return {
+      'only_on_web': false,
+      // The server doesn't know it of one that is on YouTube.
+      'duration': 0,
+      'transcripts': {
+        for (final language in transcripts.keys)
+          language:
+              '$site/courses/course-v1:Demo/xblock/${idOf(video)}'
+              '$_transcript?lang=$language',
+      },
+      'encoded_videos': {
+        if (file != null) 'fallback': {'url': file, 'file_size': 0},
+        if (youTube != null)
+          'youtube': {
+            'url': 'https://www.youtube.com/watch?v=$youTube',
+            'file_size': 0,
+            'stream_priority': 0,
+          },
+      },
+      'all_sources': [?file],
     };
   }
 

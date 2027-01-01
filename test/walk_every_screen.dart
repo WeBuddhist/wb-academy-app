@@ -60,6 +60,18 @@ void testEveryScreen(
   }
 }
 
+const _aloud = 'Reading aloud, slowly and clearly';
+
+const _transcript = '''
+1
+00:00:01,000 --> 00:00:05,000
+བཀྲ་ཤིས་བདེ་ལེགས། Welcome.
+
+2
+00:00:05,000 --> 00:00:20,000
+Today we read the verses that the teacher recited, slowly and clearly.
+''';
+
 const _longAgo = '2026-01-05T12:00:00Z';
 
 /// Gives the courses long names inside, a late assignment, and grades.
@@ -85,7 +97,10 @@ void _fillCourse(FakeAccounts accounts) {
           FakeBlock.unit('བྱིས་སྒྲུང་ཚད་ལྡན་འབྲི་སྟངས། An introduction', [
             reading,
             FakeBlock.video('A greeting', done: true),
-            FakeBlock.video('Reading aloud, slowly and clearly'),
+            FakeBlock.video(
+              _aloud,
+              transcripts: {'en': _transcript, 'bo': _transcript},
+            ),
           ]),
         ]),
         homework,
@@ -241,6 +256,18 @@ Future<void> _walk(
     await check();
   }
 
+  /// Goes to a page with a video. A sign turns there until the player has come.
+  Future<void> tapToVideo(Finder finder) async {
+    // In the middle, where nothing lies over it.
+    await Scrollable.maybeOf(tester.element(finder))?.position
+        .ensureVisible(tester.renderObject(finder), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await letRequestsFinish(tester);
+    FakeWebView.current.video!.arrive();
+    await check();
+  }
+
   // The current course and the others.
   await tapAndWait(tester, find.text(currentCourse));
   await check();
@@ -251,6 +278,11 @@ Future<void> _walk(
     if (tester.widget<IconAction>(next).onPressed == null) break;
     await tap(next);
     cards++;
+    if (cards != 2) continue;
+    // This one has the next video, which opens among the others.
+    await moveTo(find.text(_aloud));
+    await tapToVideo(find.text(_aloud));
+    await goBack();
   }
   expect(cards, 4);
   await moveTo(find.byType(MainButton), down: -200);
@@ -267,9 +299,15 @@ Future<void> _walk(
   await tap(find.text(texts.courseCoursewareStay));
   FakeWebView.current.arrive();
   FakeWebView.current.complete(accounts.contents.idOf(accounts.contents.last!));
-  await tap(find.text(texts.courseCoursewareNext));
-  await tap(find.text(texts.courseCoursewareNext));
-  expect(find.text(texts.courseNotAvaliableTitle), findsOneWidget);
+  // Two videos. The second has a transcript, and then doesn't play.
+  await tapToVideo(find.text(texts.courseCoursewareNext));
+  await tapToVideo(find.text(texts.courseCoursewareNext));
+  FakeWebView.current.video!.play(7);
+  await check();
+  await tap(findAppIcon(AppIcon.language).hitTestable());
+  await tap(findAppIcon(AppIcon.chosen));
+  FakeWebView.current.video!.fail('notAllowed');
+  await check();
   await tap(find.text(texts.courseCoursewareFinish));
   await tapAndWait(tester, find.text(texts.courseCoursewareBackToOutline));
   await check();

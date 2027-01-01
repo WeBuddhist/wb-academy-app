@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
@@ -53,6 +54,35 @@ class WebPages {
             'webView': iPhone.webViewIdentifier,
           }),
         );
+    }
+    return view;
+  }
+
+  /// Makes a web view for a page with a video, which plays in its place and may
+  /// start by itself.
+  ///
+  /// Android's leaves full screen to the app. It calls [onFullScreen] with what to
+  /// show then, and with what ends it, and [onFullScreenEnd] when it is over.
+  WebViewController newVideoView({
+    required void Function(Widget video, VoidCallback end) onFullScreen,
+    required VoidCallback onFullScreenEnd,
+  }) {
+    final view = WebViewController.fromPlatformCreationParams(
+      WebViewPlatform.instance is WebKitWebViewPlatform
+          ? WebKitWebViewControllerCreationParams(
+              allowsInlineMediaPlayback: true,
+              mediaTypesRequiringUserAction: const {},
+            )
+          : const PlatformWebViewControllerCreationParams(),
+    );
+    if (view.platform case final AndroidWebViewController android) {
+      unawaited(android.setMediaPlaybackRequiresUserGesture(false));
+      unawaited(
+        android.setCustomWidgetCallbacks(
+          onShowCustomWidget: onFullScreen,
+          onHideCustomWidget: onFullScreenEnd,
+        ),
+      );
     }
     return view;
   }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
 import 'app_icon.dart';
+import 'beside_picture.dart';
 import 'cupertino_rows.dart';
 import 'look.dart';
 
@@ -10,17 +11,25 @@ import 'look.dart';
 /// about.
 class NoticeRow extends StatelessWidget {
   const NoticeRow({
-    required this.icon,
     required this.title,
     required this.onTap,
+    this.icon,
+    this.picture,
     this.note,
+    this.meaning,
     this.urgent = false,
     super.key,
-  });
+  }) : assert(icon == null || picture == null, 'There is room for one of them');
 
-  final AppIcon icon;
+  final AppIcon? icon;
+
+  /// In place of the [icon].
+  final Widget? picture;
   final Text title;
   final Text? note;
+
+  /// What a screen reader says after the words, for what the [picture] only shows.
+  final String? meaning;
 
   /// Red, for what must not be missed.
   final bool urgent;
@@ -31,19 +40,43 @@ class NoticeRow extends StatelessWidget {
     final ThemeData(colorScheme: colors, :textTheme) = Theme.of(context);
     final background = urgent ? colors.errorContainer : colors.surface;
     final letters = urgent ? colors.onErrorContainer : null;
+    final title = WholeText(
+      style: textTheme.bodyMedium!.copyWith(color: letters),
+      child: this.title,
+    );
+    final note = switch (this.note) {
+      final note? => WholeText(
+        style: textTheme.bodyMedium!.copyWith(
+          color: letters ?? colors.onSurfaceVariant,
+        ),
+        child: note,
+      ),
+      null => null,
+    };
+    final besidePicture = switch (picture) {
+      final picture? => BesidePicture(picture, words: [title, ?note]),
+      null => null,
+    };
     if (!usesCupertino(context)) {
-      return ListTile(
-        shape: const RoundedRectangleBorder(borderRadius: Brand.controlCorners),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-        horizontalTitleGap: 12,
-        tileColor: background,
-        textColor: letters,
-        iconColor: letters,
-        leading: Icon(icon.of(context)),
-        title: title,
-        subtitle: note,
-        trailing: Icon(AppIcon.leadsOn.of(context)),
-        onTap: onTap,
+      return MergeSemantics(
+        child: ListTile(
+          shape: const RoundedRectangleBorder(
+            borderRadius: Brand.controlCorners,
+          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          horizontalTitleGap: 12,
+          tileColor: background,
+          textColor: letters,
+          iconColor: letters,
+          leading: switch (icon) {
+            final icon? => Icon(icon.of(context)),
+            null => null,
+          },
+          title: besidePicture ?? this.title,
+          subtitle: besidePicture == null ? this.note : null,
+          trailing: Icon(AppIcon.leadsOn.of(context), semanticLabel: meaning),
+          onTap: onTap,
+        ),
       );
     }
     return ClipRSuperellipse(
@@ -55,25 +88,17 @@ class NoticeRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           leadingSize: 24,
           leadingToTitle: 12,
-          leading: Icon(
-            icon.of(context),
-            size: 22,
-            color: letters ?? colors.onSurfaceVariant,
-          ),
-          title: WholeText(
-            style: textTheme.bodyMedium!.copyWith(color: letters),
-            child: title,
-          ),
-          subtitle: switch (note) {
-            final note? => WholeText(
-              style: textTheme.bodyMedium!.copyWith(
-                color: letters ?? colors.onSurfaceVariant,
-              ),
-              child: note,
+          leading: switch (icon) {
+            final icon? => Icon(
+              icon.of(context),
+              size: 22,
+              color: letters ?? colors.onSurfaceVariant,
             ),
             null => null,
           },
-          trailing: LeadsOn(color: letters),
+          title: besidePicture ?? title,
+          subtitle: besidePicture == null ? note : null,
+          trailing: LeadsOn(color: letters, meaning: meaning),
           backgroundColor: background,
           backgroundColorActivated: colors.surfaceDim,
           onTap: onTap,

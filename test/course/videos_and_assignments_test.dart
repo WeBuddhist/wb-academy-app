@@ -55,7 +55,7 @@ void main() {
       expect(listed('Talks of Week 1'), findsNWidgets(2));
       expect(doneMark('Refuge'), findsOneWidget);
       expect(doneMark('Bodhicitta'), findsNothing);
-      await expectLeadsTo(tester, find.text('Patience'), 'Page of Patience');
+      await expectLeadsTo(tester, find.text('Patience'), 'Patience');
     }, variant: bothPhones);
 
     testWidgets('leave out sections without any', (tester) async {

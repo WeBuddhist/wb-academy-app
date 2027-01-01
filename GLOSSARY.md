@@ -38,6 +38,10 @@ _Avoid_: Vertical, page
 One thing in a **Unit**, such as a text, a problem or a video. The app shows each on a page of its own. A text in several languages is one **Lesson**.
 _Avoid_: Component, block, activity. Only the message about what the app can't show, "This interactive component isn't available on mobile", keeps the word of today's apps, because it is translated already.
 
+**Transcript**:
+What is said in a video, as text that the learner can read and press. A video can have one in several languages.
+_Avoid_: Captions. Only its heading, "Subtitles", keeps the word of today's apps, because it is translated already.
+
 ### Where a learner stands in a course
 
 **In Progress**:

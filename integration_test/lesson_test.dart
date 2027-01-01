@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:wb_academy/core/parts/buttons.dart';
@@ -213,6 +214,56 @@ void main() {
       find.text('You have already voted in this poll.'),
     );
     await closeMessage(tester);
+
+    for (var page = 0; page < 2; page++) {
+      await tester.tap(find.byType(GoBack));
+      await tester.pumpAndSettle();
+    }
+    await logOutOnPhone(tester);
+  });
+
+  // This needs the internet. An iPhone simulator plays only some videos, and often
+  // gets stuck when one begins in the middle.
+  testWidgets('a learner watches a video', skip: !Platform.isAndroid, (
+    tester,
+  ) async {
+    final (accounts, _) = await openCourseWith(tester, [
+      // From a course, three minutes long.
+      FakeBlock.video(
+        'A film',
+        youTube: 'APamat8joWI',
+        transcripts: {
+          'en':
+              '1\n00:00:01,000 --> 00:00:09,000\nIt begins.\n\n'
+              '2\n00:00:40,000 --> 00:00:44,000\nMuch later.\n\n'
+              '3\n00:00:44,000 --> 00:00:49,000\nLater still.\n',
+        },
+      ),
+    ]);
+    Future<void> waitForLine(String line) => waitOnPhone(
+      tester,
+      find.ancestor(
+        of: find.text(line),
+        matching: find.byWidgetPredicate(
+          (it) => it is Semantics && it.properties.selected == true,
+        ),
+      ),
+    );
+
+    // It starts by itself.
+    await tester.tap(find.text('Start Course'));
+    await waitForLine('It begins.');
+    await tester.tap(find.text('Much later.'));
+    await waitForLine('Later still.');
+
+    // It goes on from there.
+    await tester.tap(find.text('Much later.'));
+    await waitForLine('Much later.');
+    await tester.tap(find.byType(GoBack));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start Course'));
+    await waitForLine('Later still.');
+    expect(accounts.contents.reported, isEmpty);
 
     for (var page = 0; page < 2; page++) {
       await tester.tap(find.byType(GoBack));

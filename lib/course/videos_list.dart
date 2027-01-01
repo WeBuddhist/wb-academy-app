@@ -1,27 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/course.dart';
-import '../core/parts/app_icon.dart';
 import '../core/parts/row_group.dart';
 import '../core/progress.dart';
+import '../core/video_place.dart';
 import '../l10n/texts.dart';
 import 'content_groups.dart';
 import 'content_row.dart';
 import 'contents.dart';
+import 'course_standing.dart';
 import 'progress_in_words.dart';
 import 'subsection_screen.dart';
+import 'video_picture.dart';
 
 /// The videos of a course, by section.
 class VideosList extends StatelessWidget {
   const VideosList(
     this.course,
-    this.contents, {
+    this.standing, {
     required this.sides,
     super.key,
   });
 
   final Course course;
-  final Contents contents;
+  final CourseStanding standing;
 
   /// The space to leave on both sides, from the page.
   final EdgeInsets sides;
@@ -29,7 +31,7 @@ class VideosList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final Contents(:sections, :videos, :videosDone) = contents;
+    final Contents(:sections, :videos, :videosDone) = standing.contents;
     if (videos.isEmpty) {
       return NothingListed(texts.courseErrorVideosUnavailable, sides: sides);
     }
@@ -56,6 +58,7 @@ class VideosList extends StatelessWidget {
     final texts = Texts.of(context);
     final done = Progress.of(videos, (it) => it.isComplete);
     if (done == null) return null;
+    VideoPlace? placeIn(Video video) => standing.videoPlaces[video.id];
     return (
       id: section.id,
       isDone: done.isAll,
@@ -70,15 +73,19 @@ class VideosList extends StatelessWidget {
         ),
         group: RowGroup(
           rows: [
-            for (final Video(:name, :place, :isComplete) in videos)
+            for (final video in videos)
               contentRow(
                 context,
-                name,
-                icon: AppIcon.video,
-                isDone: isComplete,
-                isLocked: place.subsection.isLocked,
-                about: place.subsection.name,
-                onTap: () => openPlace(context, place, from: course.name),
+                video.name,
+                picture: VideoPicture(video, place: placeIn(video)),
+                howFar: howFarInWords(
+                  texts,
+                  video.percentWatched(placeIn(video)),
+                ),
+                isDone: video.isComplete,
+                isLocked: video.place.subsection.isLocked,
+                about: video.place.subsection.name,
+                onTap: () => openVideo(context, video, from: course.name),
               ),
           ],
         ),

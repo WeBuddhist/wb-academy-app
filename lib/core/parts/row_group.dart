@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_icon.dart';
+import 'beside_picture.dart';
 import 'cupertino_rows.dart';
 import 'look.dart';
 
@@ -24,6 +25,7 @@ class RowGroup extends StatelessWidget {
             CupertinoRow(
               // Apple's own have words alone for what can't be undone.
               icon: row.risky ? null : row.icon,
+              picture: row.picture,
               title: row.title,
               value: row.note ?? row.value,
               valueBelow: row.note != null,
@@ -50,8 +52,14 @@ class RowGroup extends StatelessWidget {
                     final icon? => Icon(icon.of(context)),
                     null => null,
                   },
-                  title: row.title,
-                  subtitle: row.note ?? row.value,
+                  title: switch (row.picture) {
+                    final picture? => BesidePicture(
+                      picture,
+                      words: [row.title, ?row._below(context)],
+                    ),
+                    null => row.title,
+                  },
+                  subtitle: row.picture == null ? row.note ?? row.value : null,
                   trailing: switch (row._trailing) {
                     final trailing? => Icon(
                       trailing.of(context),
@@ -76,15 +84,20 @@ class GroupRow {
     required this.title,
     required this.onTap,
     this.icon,
+    this.picture,
     this.value,
     this.note,
     this.meaning,
     this.leadsOn = true,
     this.isOpen,
     this.risky = false,
-  }) : assert(value == null || note == null, 'There is room for one of them');
+  }) : assert(value == null || note == null, 'There is room for one of them'),
+       assert(icon == null || picture == null, 'There is room for one of them');
 
   final AppIcon? icon;
+
+  /// In place of the [icon].
+  final Widget? picture;
   final Text title;
 
   /// What is chosen now, for a setting.
@@ -107,6 +120,16 @@ class GroupRow {
   /// Whether someone could regret it, such as logging out.
   final bool risky;
   final Future<void> Function() onTap;
+
+  /// As below the title of a row without a picture.
+  Widget? _below(BuildContext context) => switch (note ?? value) {
+    final below? => DefaultTextStyle.merge(
+      style: Theme.of(context).textTheme.bodyMedium!
+          .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      child: below,
+    ),
+    null => null,
+  };
 
   AppIcon? get _trailing => switch (isOpen) {
     true => AppIcon.less,

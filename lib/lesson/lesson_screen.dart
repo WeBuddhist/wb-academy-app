@@ -4,10 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/announce.dart';
-import '../core/motion.dart';
-import '../core/parts/app_icon.dart';
 import '../core/parts/ask.dart';
-import '../core/parts/buttons.dart';
 import '../core/parts/filled_page.dart';
 import '../core/parts/next_page.dart';
 import '../core/problem.dart';
@@ -18,9 +15,13 @@ import '../course/contents.dart';
 import '../course/course_cubit.dart';
 import '../course/subsection_screen.dart';
 import '../l10n/texts.dart';
+import '../video/video_view.dart';
+import 'completed_mark.dart';
+import 'lesson_buttons.dart';
 import 'lesson_events.dart';
 import 'lesson_place.dart';
 import 'lesson_view.dart';
+import 'not_shown.dart';
 
 /// One lesson at a time, and the way to the one before and the next.
 class LessonScreen extends StatefulWidget {
@@ -150,27 +151,6 @@ class _LessonScreenState extends State<LessonScreen> {
     ],
   ].join(', ');
 
-  /// The learner completed the block called [id]. They may have gone on to
-  /// another lesson since, or out of all of them.
-  void _complete(CourseCubit cubit, String id) {
-    final before = _isDone(cubit);
-    cubit.complete(id);
-    if (mounted && !before && _isDone(cubit)) {
-      announce(
-        context,
-        Texts.of(context).courseCourseContainerProgressCompleted,
-      );
-    }
-  }
-
-  /// Whether the learner completed the lesson that shows.
-  bool _isDone(CourseCubit cubit) {
-    final standing = cubit.state.answer;
-    if (standing == null) return false;
-    final place = LessonPlace.find(standing.contents, _blockId);
-    return place != null && standing.isLessonDone(place.lesson);
-  }
-
   Future<void> _finish() async {
     // What they submitted last can complete the subsection.
     if (!await _answersArrive() || !mounted) return;
@@ -253,30 +233,35 @@ class _LessonScreenState extends State<LessonScreen> {
       from: widget.from,
       title: lesson.unit.name,
       isTitleLive: _hasMoved,
-      mark: AnimatedSwitcher(
-        duration: motion(context, gentle),
-        // With nothing in it, it would take the whole bar from the name.
-        child: _isDone(cubit)
-            ? const _CompletedMark()
-            : const SizedBox.shrink(),
+      mark: CompletedMark(
+        of: lesson.id,
+        isDone: cubit.state.answer!.isLessonDone(lesson),
       ),
-      top: lesson.count > 1
+      top:
+          lesson.count > 1 &&
+              (lesson.onYouTube == null || !FilledPage.isLow(context))
           ? LiveRegion(isLive: _hasMoved, child: _Position(lesson))
           : null,
-      body: switch (lesson.page) {
-        final page? => LessonView(
+      body: switch (lesson) {
+        Lesson(:final onYouTube?) => VideoView(
+          onYouTube,
+          key: ValueKey(lesson.id),
+          lessonId: lesson.id,
+          browserPage: lesson.browserPage,
+        ),
+        Lesson(:final page?) => LessonView(
           page,
           key: ValueKey(lesson.id),
           browserPage: lesson.browserPage,
           events: LessonEvents(
-            onComplete: (id) => _complete(cubit, id),
+            onComplete: cubit.complete,
             onAnswers: _hearAnswers,
             onFailure: _hearFailure,
           ),
         ),
-        null => _NotShown(lesson),
+        _ => NotShown(lesson.browserPage),
       },
-      bottom: _Buttons(
+      bottom: LessonButtons(
         isWaiting: _isWaiting,
         onPrevious: switch (place.previous) {
           final previous? => () => _tryToLeave(() => _show(previous)),
@@ -297,20 +282,6 @@ class _LessonScreenState extends State<LessonScreen> {
       child: page,
     );
   }
-}
-
-/// Says that the learner completed the lesson.
-class _CompletedMark extends StatelessWidget {
-  const _CompletedMark();
-
-  @override
-  Widget build(BuildContext context) => LiveRegion(
-    child: Icon(
-      AppIcon.done.of(context),
-      color: Theme.of(context).colorScheme.secondary,
-      semanticLabel: Texts.of(context).courseCourseContainerProgressCompleted,
-    ),
-  );
 }
 
 /// Which lesson of its unit this is.
@@ -364,91 +335,6 @@ class _Position extends StatelessWidget {
             ],
           ),
           Text(name, style: textTheme.titleSmall!.forNames),
-        ],
-      ),
-    );
-  }
-}
-
-/// Stands in for a lesson that the app can't show.
-class _NotShown extends StatelessWidget {
-  const _NotShown(this.lesson);
-
-  final Lesson lesson;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          spacing: 12,
-          children: [
-            Text(
-              texts.courseNotAvaliableTitle,
-              style: textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            Text(
-              texts.courseNotAvaliableDescription,
-              textAlign: TextAlign.center,
-            ),
-            if (lesson.browserPage case final page?) OpenInBrowser(page),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The way to the lesson before and the next.
-class _Buttons extends StatelessWidget {
-  const _Buttons({
-    required this.isWaiting,
-    required this.onPrevious,
-    required this.onNext,
-    required this.onFinish,
-  });
-
-  /// Whether the app waits for the server before it goes on. Nothing can be
-  /// pressed then.
-  final bool isWaiting;
-
-  /// Null at the beginning of the course.
-  final VoidCallback? onPrevious;
-
-  /// Null at the end of a subsection.
-  final VoidCallback? onNext;
-  final VoidCallback onFinish;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: Row(
-        spacing: 12,
-        children: [
-          if (onPrevious case final onPrevious?)
-            Expanded(
-              child: OtherButton(
-                onPressed: isWaiting ? null : onPrevious,
-                child: Text(texts.courseCoursewarePrevious),
-              ),
-            ),
-          Expanded(
-            child: MainButton(
-              onPressed: onNext ?? onFinish,
-              busy: isWaiting,
-              child: Text(
-                onNext == null
-                    ? texts.courseCoursewareFinish
-                    : texts.courseCoursewareNext,
-              ),
-            ),
-          ),
         ],
       ),
     );

@@ -15,13 +15,32 @@ class KeptAnswers extends Table {
   Set<Column> get primaryKey => {address};
 }
 
+/// How far the learner is in each video that they began, in milliseconds. Only the
+/// phone knows it.
+class KeptVideoPlaces extends Table {
+  /// The server's name for it.
+  TextColumn get video => text()();
+  IntColumn get position => integer()();
+  IntColumn get duration => integer()();
+
+  @override
+  Set<Column> get primaryKey => {video};
+}
+
 /// The app's one database. After changing a table, run `make database`.
-@DriftDatabase(tables: [KeptAnswers])
+@DriftDatabase(tables: [KeptAnswers, KeptVideoPlaces])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(LazyDatabase(_open));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) await migrator.createTable(keptVideoPlaces);
+    },
+  );
 
   static Future<File> get _file async => File(
     '${(await getApplicationSupportDirectory()).path}/wb_academy.sqlite',

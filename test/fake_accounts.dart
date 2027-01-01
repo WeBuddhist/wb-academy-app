@@ -93,7 +93,9 @@ class FakeAccounts {
   void expireToken() => _validToken = '';
 
   Future<void> answer(HttpRequest request) async {
-    if (request.uri.path.startsWith(FakeCourses.pictures)) {
+    // Those of videos are on YouTube.
+    if (request.uri.path.startsWith(FakeCourses.pictures) ||
+        request.uri.path.startsWith('/vi/')) {
       return courses.answerPicture(request);
     }
     if (request.uri.path != '/heartbeat') {
@@ -175,6 +177,18 @@ class FakeAccounts {
         }
       case '/api/mobile/v1/users/tashi':
         response.write('{"username": "tashi", "name": "Tashi Dolma"}');
+      case '/api/completion/v1/completion-batch':
+        if (!_isSignedIn(request)) {
+          _refuse(response);
+        } else if (request.contentLength <= 0 ||
+            request.headers.contentType?.mimeType != 'application/json') {
+          // As the real one does when it sees no body.
+          response.statusCode = HttpStatus.forbidden;
+        } else {
+          await contents.answerReport(request, jsonDecode(sent));
+        }
+      case final path when FakeContents.isTranscript(path):
+        await contents.answerWithTranscript(request);
       case final path when path == FakeCourses.path(_signedIn?.username):
         if (_isSignedIn(request)) {
           await courses.answer(request);
